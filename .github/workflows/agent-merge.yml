@@ -1,0 +1,65 @@
+name: agent-merge
+
+# Agents push only agent/<name>/<topic> branches (their deploy keys cannot push main, which needs a PR).
+# This runs the site checks, opens the PR and merges it only when every check passes, then redeploys
+# (pushes made with GITHUB_TOKEN do not start other workflows, a dispatch does).
+on:
+  push:
+    branches: ["agent/**"]
+
+concurrency:
+  group: agent-merge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npx --yes html-validate@8 "**/*.html"
+      - run: python3 scripts/check.py
+      - run: for f in $(git ls-files '*.js'); do node --check "$f"; done
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --include-fragments '**/*.html'
+          fail: true
+
+  merge:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Skip branches with nothing new
+        id: ahead
+        run: |
+          n=$(git rev-list --count origin/main..HEAD)
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+          if [ "$n" = 0 ]; then git push origin --delete "$BRANCH" || true; fi
+      - name: Open the pull request
+        if: steps.ahead.outputs.count != '0'
+        run: |
+          gh pr view "$BRANCH" --json number >/dev/null 2>&1 || \
+            gh pr create --base main --head "$BRANCH" --title "$(git log -1 --format=%s)" \
+              --body "Opened automatically for agent branch \`$BRANCH\`. All checks passed on $(git rev-parse --short HEAD)."
+      - name: Merge it
+        if: steps.ahead.outputs.count != '0'
+        run: gh pr merge "$BRANCH" --squash --delete-branch
+      - name: Redeploy
+        if: steps.ahead.outputs.count != '0'
+        run: gh workflow run pages.yml --ref main
