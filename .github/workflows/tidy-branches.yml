@@ -1,0 +1,37 @@
+name: tidy-branches
+
+# Keeps the branch list short. A branch with no open pull request that has not moved for 24 hours is
+# first saved as the tag archive/<branch> (nothing is lost; restore with `git push origin
+# archive/<branch>:refs/heads/<branch>`), then removed from the branch list.
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Archive idle branches
+        run: |
+          cutoff=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          open=$(gh pr list -R "$REPO" --state open --json headRefName --jq '.[].headRefName')
+          for b in $(gh api "repos/$REPO/branches" --paginate --jq '.[].name'); do
+            case "$b" in main|gh-pages) continue ;; esac
+            if printf '%s\n' "$open" | grep -qxF "$b"; then continue; fi
+            sha=$(gh api "repos/$REPO/commits/$b" --jq .sha)
+            when=$(gh api "repos/$REPO/commits/$b" --jq .commit.committer.date)
+            if [[ "$when" > "$cutoff" ]]; then continue; fi
+            tag="archive/$b"
+            gh api "repos/$REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$sha" >/dev/null 2>&1 \
+              || gh api "repos/$REPO/git/refs/tags/$tag" >/dev/null 2>&1 || { echo "could not tag $b, keeping it"; continue; }
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$b" >/dev/null && echo "archived $b ($when) as $tag"
+          done
