@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GCC Startup Eligibility Checker — Dulabx Labs</title>
+<meta name="description" content="Check which GCC funding programmes your startup qualifies for based on country, sector, and stage.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:auto;padding:1.5rem}
+  .controls{display:flex:flex-wrap:wrap;gap:1rem;margin:1rem 0}
+  .controls label{display:flex:flex-direction:column;font-size:.9rem;color:var(--muted);gap:.25rem}
+  select,input{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
+  button{font:inherit;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:.5rem 1rem;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button:disabled{background:#666;cursor:not-allowed}
+  .results{margin-top:1rem}
+  .result-card{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:var(--surface)}
+  .result-card h3{margin:0 0 .4rem}
+  .result-card p{margin:.2rem 0;font-size:.85rem;color:#888}
+  .match-reason{font-style:italic;color:var(--muted);font-size:.8rem;margin-top:.4rem}
+  .no-results{color:var(--muted);font-style:italic}
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>GCC Startup Eligibility Checker</h1>
+    <p class="tagline">Find funding programmes your GCC startup qualifies for.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+
+  <section id="checker">
+    <div class="controls">
+      <label>Country / Region
+        <select id="country">
+          <option value="">Select a country</option>
+          <option value="UAE">UAE</option>
+          <option value="Saudi Arabia">Saudi Arabia</option>
+          <option value="Qatar">Qatar</option>
+          <option value="Bahrain">Bahrain</option>
+          <option value="Oman">Oman</option>
+          <option value="Kuwait">Kuwait</option>
+        </select>
+      </label>
+
+      <label>Sector / Area
+        <input type="text" id="sector" placeholder="e.g. fintech, health, AI, sustainability...">
+      </label>
+
+      <label>Stage
+        <select id="stage">
+          <option value="">Any stage</option>
+          <option value="idea">Idea / Pre-seed</option>
+          <option value="startup">Startup</option>
+          <option value="growth">Growth / Scale-up</option>
+          <option value="research">Research / R&amp;D</option>
+        </select>
+      </label>
+
+      <button id="check" type="button">Check Eligibility</button>
+    </div>
+
+    <div id="results" class="results" hidden>
+      <div id="count"></div>
+      <div class="results-list" id="list"></div>
+    </div>
+  </section>
+</main>
+
+<script src="grants.js"></script>
+<script>
+// Match grants against user's country, sector and stage
+function normalize(s){return (s||'').toLowerCase().trim()}
+
+function sectorMatches(grantSectors, sectorTerm){
+  if(!sectorTerm) return true;
+  const term = normalize(sectorTerm);
+  return grantSectors.some(s => normalize(s).includes(term) || term.includes(normalize(s)));
+}
+
+function stageMatches(grant, stage){
+  if(!stage) return '';
+  const text = normalize(grant.title) + ' ' + normalize(grant.summary);
+  const ideas = ['idea','pre-seed','seed','concept','prototype','proof-of-concept','early'];
+  const startups = ['startup','start-up','founder','launch','early-stage'];
+  const growth = ['scale','growth','expansion','series','established','later-stage'];
+  const research = ['research','researcher','phd','doctorate','study','analysis','fellowship','scholar'];
+  if(stage === 'idea' && ideas.some(k => text.includes(k))) return 'Seems early-stage';
+  if(stage === 'startup' && startups.some(k => text.includes(k))) return 'Startup-focused';
+  if(stage === 'growth' && growth.some(k => text.includes(k))) return 'Growth/Scale-up focused';
+  if(stage === 'research' && research.some(k => text.includes(k))) return 'Research-oriented';
+  return '';
+}
+
+document.getElementById('check').addEventListener('click', () => {
+  const country = document.getElementById('country').value;
+  const sector = document.getElementById('sector').value;
+  const stage = document.getElementById('stage').value;
+  const resultsDiv = document.getElementById('results');
+  const countDiv = document.getElementById('count');
+  const listDiv = document.getElementById('list');
+  countDiv.textContent = '';
+  listDiv.innerHTML = '';
+  resultsDiv.hidden = false;
+  let found = 0;
+
+  for(const g of window.GCC_GRANTS){
+    // Region filter
+    if(country && g.region !== country && g.region !== 'GCC') continue;
+    // Sector filter
+    if(!sectorMatches(g.sectors, sector)) continue;
+
+    found++;
+    const reason = stageMatches(g, stage);
+    const li = document.createElement('div');
+    li.className = 'result-card';
+    li.innerHTML = `
+      <h3><a href="${g.url}" target="_blank" rel="noopener">${g.title}</a></h3>
+      <p><strong>Funder:</strong> ${g.funder} | <strong>Region:</strong> ${g.region} | <strong>Deadline:</strong> ${g.deadline}</p>
+      <p>${g.summary}</p>
+      ${reason ? '<p class="match-reason">' + reason + '</p>' : ''}
+    `;
+    listDiv.appendChild(li);
+  }
+
+  if(found === 0){
+    countDiv.textContent = 'No matching programmes found — try adjusting your selection.';
+  } else {
+    countDiv.textContent = found + ' matching programme' + (found > 1 ? 's' : '') + '.';
+  }
+});
+</script>
+</body>
+</html>
