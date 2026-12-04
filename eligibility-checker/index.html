@@ -54,7 +54,7 @@
           <option value="idea">Idea / Pre-seed</option>
           <option value="startup">Startup</option>
           <option value="growth">Growth / Scale-up</option>
-          <option value="research">Research / R&amp;D</option>
+          <option value="research">Research / R&D</option>
         </select>
       </label>
 
@@ -72,6 +72,17 @@
 <script>
 // Match grants against user's country, sector and stage
 function normalize(s){return (s||'').toLowerCase().trim()}
+
+// Grant data is public and trusted, but fields are interpolated into an HTML
+// template, so every value goes through escapeHtml before it reaches the DOM.
+function escapeHtml(v){
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, ''');
+}
 
 function sectorMatches(grantSectors, sectorTerm){
   if(!sectorTerm) return true;
@@ -115,12 +126,25 @@ document.getElementById('check').addEventListener('click', () => {
     const reason = stageMatches(g, stage);
     const li = document.createElement('div');
     li.className = 'result-card';
-    li.innerHTML = `
-      <h3><a href="${g.url}" target="_blank" rel="noopener">${g.title}</a></h3>
-      <p><strong>Funder:</strong> ${g.funder} | <strong>Region:</strong> ${g.region} | <strong>Deadline:</strong> ${g.deadline}</p>
-      <p>${g.summary}</p>
-      ${reason ? '<p class="match-reason">' + reason + '</p>' : ''}
-    `;
+    const title = escapeHtml(g.title);
+    const funder = escapeHtml(g.funder);
+    const region = escapeHtml(g.region);
+    const deadline = escapeHtml(g.deadline);
+    const summary = escapeHtml(g.summary);
+    const url = escapeHtml(g.url);
+    li.innerHTML = [
+      '<h3><a href="', url, '" target="_blank" rel="noopener">', title, '</a></h3>',
+      '<p><strong>Funder:</strong> ', funder,
+      ' | <strong>Region:</strong> ', region,
+      ' | <strong>Deadline:</strong> ', deadline, '</p>',
+      '<p>', summary, '</p>'
+    ].join('');
+    if(reason){
+      const reasonP = document.createElement('p');
+      reasonP.className = 'match-reason';
+      reasonP.textContent = reason;
+      li.appendChild(reasonP);
+    }
     listDiv.appendChild(li);
   }
 
