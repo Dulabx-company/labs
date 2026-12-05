@@ -100,7 +100,10 @@ function matches(p){
   if (c && p.country !== c) return false;
   if (a && p.activityType !== a) return false;
   if (s && String(p.sme) !== s) return false;
-  if (t && !(p.programme.toLowerCase().includes(t) || p.projectTitle.toLowerCase().includes(t) || p.activityType.toLowerCase().includes(t))) return false;
+  if (t) {
+    const hay = [p.name, p.programme, p.projectTitle, p.activityType, p.country, p.website || ''].join(' ').toLowerCase();
+    if (!hay.includes(t)) return false;
+  }
   return true;
 }
 
@@ -127,7 +130,7 @@ function render(){
     card.innerHTML = `
       <h3><a href="${p.projectUrl}" target="_blank" rel="noopener">${p.name}</a></h3>
       <div>${badges.join(' ')}</div>
-      <p><strong>Project:</strong> ${p.projectTitle || 'EMBRIC (H2020 marine research infrastructure)'}</p>
+      <p><strong>Project:</strong> ${p.projectTitle} <em>(${p.programme})</em></p>
       <p><strong>CORDIS:</strong> <a href="${p.projectUrl}" target="_blank" rel="noopener">${p.projectUrl}</a></p>
       ${p.website ? '<p><strong>Website:</strong> <a href="' + p.website + '" target="_blank" rel="noopener">' + p.website + '</a></p>' : ''}
     `;
