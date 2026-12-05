@@ -12,7 +12,8 @@ call / criteria / rubric — and the tool produces three things:
 - an **evaluation-criteria mapping** that pairs each criterion it detects in the call
   with the outline section that should answer it.
 
-A "Copy outline as Markdown" button exports the whole result to the clipboard.
+A "Copy outline as Markdown" button exports the whole result to the clipboard, and a
+"Print / save as PDF" button gives you a clean print layout of the result.
 
 **Who it is for:** founders, researchers and grant writers who have picked a funder's
 call and need a first draft of the structure — before they open the official call page
