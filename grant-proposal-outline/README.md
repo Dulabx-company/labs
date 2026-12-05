@@ -1,0 +1,33 @@
+# Grant Proposal Outline Generator
+
+Turn a public funder call into a structured grant proposal outline you can start writing from.
+
+**What it does:** pick a real public call from the GrantScout dataset — or paste a funder
+call / criteria / rubric — and the tool produces three things:
+
+- a sectioned **proposal outline** with suggested word counts and what each section
+  should answer,
+- a **required evidence & attachments** checklist, assembled by matching the call text
+  against common grant requirements (plus the items every application needs),
+- an **evaluation-criteria mapping** that pairs each criterion it detects in the call
+  with the outline section that should answer it.
+
+A "Copy outline as Markdown" button exports the whole result to the clipboard.
+
+**Who it is for:** founders, researchers and grant writers who have picked a funder's
+call and need a first draft of the structure — before they open the official call page
+and confirm its specific rules.
+
+**How it is built:** plain HTML, CSS and JavaScript. No build step, no server, no API
+key, no tracking, free on GitHub Pages. `calls.js` is a curated set of real public
+calls generated from GrantScout's public `grants.json` (each entry keeps the official
+funder link). The outline, word counts and evidence/criteria lists are transparent
+keyword/template logic — a starting point, never invented funder numbers.
+
+**Status:** alpha.
+
+**Project structure:**
+- `index.html` — the generator UI
+- `outline.js` — outline template, evidence and criteria rules, rendering
+- `calls.js` — curated real public calls from the GrantScout dataset
+- `README.md` — this file
