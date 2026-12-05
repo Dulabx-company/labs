@@ -14,6 +14,12 @@
   select,button{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
   button{cursor:pointer}
   button:hover{border-color:var(--accent)}
+  @media print{
+    body{max-width:none;padding:0;background:#fff}
+    #hero,.controls,footer{display:none}
+    .block{border:none;padding:0;margin:0;background:none}
+    .note,.caption{color:#555}
+  }
   textarea{width:100%;min-height:9rem;box-sizing:border-box;font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.6rem;margin:.5rem 0}
   .caption{color:var(--muted);font-size:.85rem;margin:.25rem 0}
   .caption a{color:var(--accent)}
@@ -54,6 +60,7 @@
       </label>
       <button id="generate" type="button">Generate outline</button>
       <button id="copy" type="button" hidden>Copy outline as Markdown</button>
+      <button id="print" type="button" hidden>Print / save as PDF</button>
     </div>
 
     <label for="caltext" class="field-label">Funder call text, criteria or evaluation rubric</label>

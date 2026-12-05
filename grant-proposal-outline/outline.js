@@ -150,7 +150,10 @@ function generate() {
   $('critnote').hidden = critCount > 0;
   $('results').hidden = false;
   $('copy').hidden = false;
+  $('print').hidden = false;
 }
+
+$('print').addEventListener('click', () => window.print());
 
 function outlineMarkdown() {
   const lines = ['# Grant proposal outline', ''];
