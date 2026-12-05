@@ -9,8 +9,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -21,8 +21,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "https://www.ukri.org/",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -33,8 +33,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.sams.ac.uk",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -45,8 +45,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.szn.it",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -57,8 +57,8 @@ window.EU_PARTNERS = [
     "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
     "sme": false,
     "website": "http://www.scotland.gov.uk/marinescotland",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -69,8 +69,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": true,
     "website": "http://www.mba.ac.uk",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -81,8 +81,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.fv-berlin.de",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -93,8 +93,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.cnr.it",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -105,8 +105,8 @@ window.EU_PARTNERS = [
     "activityType": "Higher or Secondary Education Establishments",
     "sme": false,
     "website": "http://www.st-andrews.ac.uk",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -117,8 +117,8 @@ window.EU_PARTNERS = [
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": true,
     "website": "",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -129,8 +129,8 @@ window.EU_PARTNERS = [
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": true,
     "website": "",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -141,8 +141,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.inra.fr",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -153,8 +153,8 @@ window.EU_PARTNERS = [
     "activityType": "Higher or Secondary Education Establishments",
     "sme": false,
     "website": "http://uit.no/",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -165,8 +165,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.cabi.org",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -177,8 +177,8 @@ window.EU_PARTNERS = [
     "activityType": "Higher or Secondary Education Establishments",
     "sme": false,
     "website": "http://www.ugent.be",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -189,8 +189,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.pasteur.fr",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -201,8 +201,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.helmholtz-hzi.de",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -213,8 +213,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.embl.org",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -225,8 +225,8 @@ window.EU_PARTNERS = [
     "activityType": "Higher or Secondary Education Establishments",
     "sme": false,
     "website": "",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -237,8 +237,8 @@ window.EU_PARTNERS = [
     "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
     "sme": false,
     "website": "",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -249,8 +249,8 @@ window.EU_PARTNERS = [
     "activityType": "Higher or Secondary Education Establishments",
     "sme": false,
     "website": "http://www.tau.ac.il/",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -261,8 +261,8 @@ window.EU_PARTNERS = [
     "activityType": "Higher or Secondary Education Establishments",
     "sme": false,
     "website": "",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -273,8 +273,8 @@ window.EU_PARTNERS = [
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": true,
     "website": "",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -285,8 +285,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "https://www.dsmz.de",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -297,8 +297,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.hcmr.gr",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -309,8 +309,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "http://www.cnrs.fr",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -321,8 +321,8 @@ window.EU_PARTNERS = [
     "activityType": "Higher or Secondary Education Establishments",
     "sme": false,
     "website": "http://www.uib.no",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -333,8 +333,8 @@ window.EU_PARTNERS = [
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": false,
     "website": "",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -345,8 +345,8 @@ window.EU_PARTNERS = [
     "activityType": "Higher or Secondary Education Establishments",
     "sme": false,
     "website": "http://www.ehu.es",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -357,8 +357,8 @@ window.EU_PARTNERS = [
     "activityType": "Higher or Secondary Education Establishments",
     "sme": false,
     "website": "http://www.uvigo.es",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   },
   {
@@ -369,8 +369,8 @@ window.EU_PARTNERS = [
     "activityType": "Research Organisations",
     "sme": false,
     "website": "",
-    "programme": "",
-    "projectTitle": "",
+    "programme": "Horizon 2020 (H2020)",
+    "projectTitle": "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy",
     "projectUrl": "https://cordis.europa.eu/project/id/654008"
   }
 ];
