@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant Proposal Outline Generator — Dulabx Labs</title>
+<meta name="description" content="Turn a public funder call into a structured grant proposal outline: sections, suggested word counts, a required-evidence checklist and an evaluation-criteria mapping.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+  body{max-width:920px;margin:auto;padding:1.5rem}
+  .controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;align-items:flex-end}
+  .controls label{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);gap:.25rem}
+  .field-label{color:var(--muted);font-size:.9rem;margin:.2rem 0}
+  select,button{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
+  button{cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  textarea{width:100%;min-height:9rem;box-sizing:border-box;font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.6rem;margin:.5rem 0}
+  .caption{color:var(--muted);font-size:.85rem;margin:.25rem 0}
+  .caption a{color:var(--accent)}
+  .block{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:var(--surface)}
+  .block h2{margin:0 0 .5rem;font-size:1.05rem}
+  .sec{padding:.5rem 0;border-bottom:1px solid #1a2133}
+  .sec:last-child{border-bottom:none}
+  .sec h3{margin:0 0 .2rem;font-size:.95rem}
+  .sec .wc{color:var(--accent);font-size:.8rem;font-variant-numeric:tabular-nums}
+  .sec p{margin:.25rem 0;font-size:.85rem;color:#9aa}
+  .tag{display:inline-block;background:#1a2133;color:#9aa;border-radius:4px;padding:.1rem .4rem;font-size:.75rem;margin-left:.4rem}
+  ul.ev{list-style:none;padding:0;margin:.25rem 0}
+  ul.ev li{padding:.25rem 0;font-size:.88rem;border-bottom:1px solid #1a2133}
+  ul.ev li:last-child{border-bottom:none}
+  ul.ev .why{color:var(--muted);font-size:.75rem}
+  .always{color:var(--accent);font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  table.crit{border-collapse:collapse;width:100%;font-size:.85rem}
+  table.crit th,table.crit td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid #1a2133;vertical-align:top}
+  table.crit th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+  .note{color:var(--muted);font-style:italic;font-size:.85rem;margin:.4rem 0}
+  footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>Grant Proposal Outline Generator</h1>
+    <p class="tagline">Turn a public funder call into a structured proposal outline you can start writing from.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+
+  <section id="tool">
+    <div class="controls">
+      <label>Start from a public call
+        <select id="call">
+          <option value="">Paste my own call text</option>
+        </select>
+      </label>
+      <button id="generate" type="button">Generate outline</button>
+      <button id="copy" type="button" hidden>Copy outline as Markdown</button>
+    </div>
+
+    <label for="caltext" class="field-label">Funder call text, criteria or evaluation rubric</label>
+    <textarea id="caltext" placeholder="Paste the funder's call, what it funds, and any selection / evaluation criteria. Picked calls are pre-filled; confirm every requirement on the official funder page."></textarea>
+    <p id="caption" class="caption" hidden></p>
+
+    <div id="results" hidden>
+      <div class="block" id="outline-block">
+        <h2>Proposal outline <span class="tag">starting template</span></h2>
+        <p class="note">Standard sections with suggested word counts and what each should answer. Word counts are a starting point, not a funder rule — match the call's own limits.</p>
+        <div id="outline"></div>
+      </div>
+
+      <div class="block" id="evidence-block">
+        <h2>Required evidence &amp; attachments</h2>
+        <p class="note">Assembled by matching the call text against common grant requirements. Items marked <span class="always">always</span> belong to every application.</p>
+        <ul class="ev" id="evidence"></ul>
+      </div>
+
+      <div class="block" id="criteria-block">
+        <h2>Evaluation criteria mapping</h2>
+        <p class="note">Criteria detected in the call text, and where in the outline each is answered.</p>
+        <table class="crit">
+          <thead><tr><th scope="col">Criterion</th><th scope="col">Answer it in</th><th scope="col">Matched by</th></tr></thead>
+          <tbody id="criteria"></tbody>
+        </table>
+        <p id="critnote" class="note" hidden>The call text had no explicit scoring criteria — open the official call and map its published criteria here.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open. Public calls come from the
+  <a href="https://dulabx-company.github.io/grantscout/">GrantScout</a> dataset; the outline is a starting template —
+  confirm every requirement on the official funder page before you apply.</p>
+</footer>
+
+<script src="calls.js"></script>
+<script src="outline.js" defer></script>
+</body>
+</html>
