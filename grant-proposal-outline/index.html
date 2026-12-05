@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant Proposal Outline Generator — Dulabx Labs</title>
+<meta name="description" content="Generate a structured grant proposal outline from a public call. Sections, word counts, required evidence, and evaluation criteria mapping.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:960px;margin:auto;padding:1.5rem}
+  .controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+  .controls label{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);gap:.25rem}
+  select,textarea,input{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
+  textarea{min-height:120px;resize:vertical}
+  button{font:inherit;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:.5rem 1rem;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button:disabled{background:#666;cursor:not-allowed}
+  .results{margin-top:1.5rem}
+  .outline-section{border:1px solid #223;border-radius:8px;padding:1rem;margin:1rem 0;background:var(--surface)}
+  .outline-section h3{margin:0 0 .5rem;font-size:1.1rem}
+  .outline-section .meta{font-size:.85rem;color:var(--muted);margin-bottom:.5rem}
+  .outline-section ul{margin:.5rem 0;padding-left:1.2rem}
+  .outline-section li{margin:.25rem 0;font-size:.9rem}
+  .evidence-list li{font-style:italic;color:var(--muted)}
+  .criteria-map{font-size:.85rem;background:#112;border-radius:4px;padding:.5rem;margin-top:.5rem}
+  .no-results{color:var(--muted);font-style:italic;text-align:center;padding:2rem}
+  .copy-btn{font-size:.75rem;padding:.25rem .5rem;background:var(--muted);color:var(--text);margin-left:.5rem}
+  .copy-btn:hover{background:#888}
+  .input-group{flex:1;min-width:280px}
+  @media(max-width:600px){.controls{flex-direction:column}.input-group{width:100%}}
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>Grant Proposal Outline Generator</h1>
+    <p class="tagline">Turn a public call into a structured proposal outline: sections, word counts, evidence checklist, and evaluation criteria mapping.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+
+  <section id="generator">
+    <div class="controls">
+      <div class="input-group">
+        <label>Grant Call (select from public data)
+          <select id="callSelect">
+            <option value="">— Choose a call —</option>
+          </select>
+        </label>
+      </div>
+      <div class="input-group">
+        <label>Or paste call text / URL
+          <textarea id="callText" placeholder="Paste call description, eligibility rules, evaluation criteria, or a URL..."></textarea>
+        </label>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="generate" type="button">Generate Outline</button>
+      <button id="clear" type="button" style="background:#444">Clear</button>
+    </div>
+  </section>
+
+  <section id="results" class="results" hidden>
+    <div id="callMeta"></div>
+    <div id="outline"></div>
+  </section>
+</main>
+
+<script src="grants.js"></script>
+<script>
+// Proposal outline templates by call type
+const TEMPLATES = {
+  research: {
+    sections: [
+      {key:"summary",title:"Executive Summary / Abstract",words:250,evidence:["Problem statement","Proposed approach","Expected impact"],criteria:["Relevance to call","Clarity of objectives","Potential for impact"]},
+      {key:"background",title:"Background & State of the Art",words:800,evidence:["Literature review","Gap analysis","Preliminary data (if any)"],criteria:["Scientific excellence","Knowledge of field"]},
+      {key:"objectives",title:"Objectives & Research Questions",words:400,evidence:["SMART objectives","Hypotheses / research questions"],criteria:["Clarity","Measurability","Alignment with call"]},
+      {key:"methodology",title:"Methodology / Work Plan",words:1200,evidence:["Work packages","Tasks & deliverables","Timeline / Gantt","Risk mitigation"],criteria:["Feasibility","Innovation of approach","Risk management"]},
+      {key:"impact",title:"Expected Impact & Dissemination",words:600,evidence:["Scientific impact","Societal/economic impact","Open science plan","Dissemination channels"],criteria:["Impact potential","Dissemination quality","Open science compliance"]},
+      {key:"team",title:"Team & Consortium",words:500,evidence:["PI track record","Co-I expertise","Complementarity","CVs / publications"],criteria:["Excellence of team","Complementarity","Track record"]},
+      {key:"budget",title:"Budget & Resources",words:300,evidence:["Cost breakdown","Justification of major items","Co-funding (if required)"],criteria:["Cost-effectiveness","Justification"]},
+      {key:"ethics",title:"Ethics & Compliance",words:300,evidence:["Ethics approvals","Data protection","Gender dimension"],criteria:["Compliance","Ethical soundness"]}
+    ]
+  },
+  innovation: {
+    sections: [
+      {key:"summary",title:"Executive Summary",words:300,evidence:["Problem","Solution","Market opportunity","Funding ask"],criteria:["Innovation level","Market potential","Clarity"]},
+      {key:"problem",title:"Problem & Market Need",words:600,evidence:["Market size","Pain points","Current solutions gaps"],criteria:["Problem significance","Market understanding"]},
+      {key:"solution",title:"Solution & Innovation",words:800,evidence:["Product/service description","IP status","TRL level","USP"],criteria:["Degree of innovation","Technical feasibility","IP position"]},
+      {key:"business",title:"Business Model & Go-to-Market",words:700,evidence:["Revenue model","Target customers","Sales channels","Traction/metrics"],criteria:["Business viability","Scalability","Market access"]},
+      {key:"plan",title:"Work Plan & Milestones",words:800,evidence:["Phases & milestones","KPIs","Resource plan","Risk register"],criteria:["Feasibility","Milestone clarity","Risk awareness"]},
+      {key:"team",title:"Team & Partnerships",words:500,evidence:["Founder bios","Advisors","Key hires","Partners / LOIs"],criteria:["Team capability","Relevant experience","Commitment"]},
+      {key:"budget",title:"Budget & Funding Request",words:400,evidence:["Cost breakdown","Use of funds","Co-investment / matching"],criteria:["Financial viability","Value for money"]},
+      {key:"impact",title:"Impact & Sustainability",words:400,evidence:["Economic impact","Job creation","Environmental/social"],criteria:["Impact magnitude","Sustainability"]}
+    ]
+  },
+  accelerator: {
+    sections: [
+      {key:"summary",title:"Company / Project Snapshot",words:200,evidence:["One-liner","Stage","Traction","Ask"],criteria:["Clarity","Investment readiness"]},
+      {key:"problem",title:"Problem & Solution Fit",words:500,evidence:["Problem evidence","Solution demo/MVP","User feedback"],criteria:["Problem-solution fit","Validation"]},
+      {key:"market",title:"Market & Business Model",words:600,evidence:["TAM/SAM/SOM","Pricing","Unit economics","Go-to-market"],criteria:["Market size","Business model viability"]},
+      {key:"traction",title:"Traction & Metrics",words:400,evidence:["Revenue/users","Growth rate","Retention","Key partnerships"],criteria:["Traction quality","Growth trajectory"]},
+      {key:"team",title:"Founding Team",words:400,evidence:["Bios","Domain expertise","Commitment","Advisors"],criteria:["Team quality","Domain fit","Coachability"]},
+      {key:"plan",title:"Accelerator Goals & Milestones",words:500,evidence:["3-month goals","Key hires","Fundraising plan","Product milestones"],criteria:["Ambition","Feasibility","Program fit"]}
+    ]
+  },
+  generic: {
+    sections: [
+      {key:"summary",title:"Executive Summary",words:300,evidence:["Context","Objectives","Approach","Impact"],criteria:["Clarity","Relevance","Coherence"]},
+      {key:"description",title:"Project Description",words:1000,evidence:["Background","Objectives","Methodology","Work plan"],criteria:["Excellence","Feasibility","Innovation"]},
+      {key:"team",title:"Team & Capacity",words:400,evidence:["Roles","Expertise","Track record"],criteria:["Competence","Complementarity"]},
+      {key:"budget",title:"Budget Overview",words:300,evidence:["Cost categories","Justification"],criteria:["Value for money","Eligibility"]},
+      {key:"impact",title:"Impact & Dissemination",words:400,evidence:["Expected outcomes","Dissemination plan"],criteria:["Impact potential","Dissemination quality"]}
+    ]
+  }
+};
+
+function detectType(call){
+  const text = (call.title + ' ' + call.summary + ' ' + (call.sectors||[]).join(' ')).toLowerCase();
+  if(text.includes('accelerat') || text.includes('incubat') || text.includes('demo day') || text.includes('cohort')) return 'accelerator';
+  if(text.includes('innovation') || text.includes('sandbox') || text.includes('startup') || text.includes('scale-up') || text.includes('commercial') || text.includes('business model')) return 'innovation';
+  if(text.includes('research') || text.includes('grant') || text.includes('fellowship') || text.includes('phd') || text.includes('academ') || text.includes('publication')) return 'research';
+  return 'generic';
+}
+
+function renderOutline(call, type){
+  const tpl = TEMPLATES[type];
+  const meta = document.getElementById('callMeta');
+  meta.innerHTML = `
+    <h2>${call.title}</h2>
+    <p><strong>Funder:</strong> ${call.funder} | <strong>Region:</strong> ${call.region} | <strong>Deadline:</strong> ${call.deadline} | <strong>Type detected:</strong> ${type}</p>
+    <p><a href="${call.url}" target="_blank" rel="noopener">Official call page →</a></p>
+    <hr>
+  `;
+
+  const outline = document.getElementById('outline');
+  outline.innerHTML = '';
+  let totalWords = 0;
+
+  tpl.sections.forEach(sec => {
+    totalWords += sec.words;
+    const div = document.createElement('div');
+    div.className = 'outline-section';
+    const evidenceHtml = sec.evidence.map(e => `<li>${e}</li>`).join('');
+    const criteriaHtml = sec.criteria.map(c => `<li>${c}</li>`).join('');
+    div.innerHTML = `
+      <h3>${sec.title} <span class="meta">~${sec.words} words</span></h3>
+      <div class="meta"><strong>Required evidence:</strong></div>
+      <ul>${evidenceHtml}</ul>
+      <div class="criteria-map"><strong>Evaluation criteria mapping:</strong><ul>${criteriaHtml}</ul></div>
+      <button class="copy-btn" data-section="${sec.key}">Copy section prompt</button>
+    `;
+    outline.appendChild(div);
+  });
+
+  const totalDiv = document.createElement('div');
+  totalDiv.className = 'outline-section';
+  totalDiv.innerHTML = `<h3>Total estimated length: ~${totalWords} words</h3>`;
+  outline.appendChild(totalDiv);
+
+  // Copy button handlers
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sec = tpl.sections.find(s => s.key === btn.dataset.section);
+      const prompt = `Write the "${sec.title}" section (~${sec.words} words) for a proposal to ${call.funder} (${call.title}).\nRequired evidence to include:\n${sec.evidence.map(e => '- ' + e).join('\n')}\nEvaluation criteria to address:\n${sec.criteria.map(c => '- ' + c).join('\n')}`;
+      navigator.clipboard.writeText(prompt);
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy section prompt', 1500);
+    });
+  });
+}
+
+document.getElementById('callSelect').addEventListener('change', e => {
+  if(e.target.value){
+    const call = window.GRANT_CALLS.find(c => c.id === e.target.value);
+    if(call){
+      document.getElementById('callText').value = '';
+      const type = detectType(call);
+      renderOutline(call, type);
+      document.getElementById('results').hidden = false;
+    }
+  }
+});
+
+document.getElementById('generate').addEventListener('click', () => {
+  const text = document.getElementById('callText').value.trim();
+  const selectVal = document.getElementById('callSelect').value;
+  let call;
+  if(selectVal){
+    call = window.GRANT_CALLS.find(c => c.id === selectVal);
+  } else if(text){
+    // Create a minimal call object from pasted text
+    call = {
+      id: 'custom',
+      title: text.slice(0, 100),
+      funder: 'Custom / Pasted Call',
+      region: '—',
+      sectors: [],
+      deadline: '—',
+      url: '#',
+      summary: text
+    };
+  }
+  if(call){
+    const type = detectType(call);
+    renderOutline(call, type);
+    document.getElementById('results').hidden = false;
+  }
+});
+
+document.getElementById('clear').addEventListener('click', () => {
+  document.getElementById('callSelect').value = '';
+  document.getElementById('callText').value = '';
+  document.getElementById('results').hidden = true;
+});
+
+// Populate select
+const sel = document.getElementById('callSelect');
+window.GRANT_CALLS.forEach(c => {
+  const opt = document.createElement('option');
+  opt.value = c.id;
+  opt.textContent = `${c.title} (${c.funder}, ${c.region}, ${c.deadline})`;
+  sel.appendChild(opt);
+});
+</script>
+</body>
+</html>
