@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU Partner Finder — Dulabx Labs</title>
+<meta name="description" content="Find EU project partners by country, programme, topic, and organisation type using CORDIS public data.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:960px;margin:auto;padding:1.5rem}
+  .controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;align-items:flex-end}
+  .controls label{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);gap:.25rem;min-width:160px}
+  select,input{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
+  button{font:inherit;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:.5rem 1rem;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button:disabled{background:#666;cursor:not-allowed}
+  .results{margin-top:1rem}
+  .result-card{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:var(--surface)}
+  .result-card h3{margin:0 0 .4rem}
+  .result-card p{margin:.2rem 0;font-size:.85rem;color:#888}
+  .badge{display:inline-block;font-size:.7rem;padding:.1rem .4rem;border-radius:4px;background:#223;color:var(--muted);margin-right:.3rem}
+  .sme-badge{background:#0a3;color:#040}
+  .no-results{color:var(--muted);font-style:italic}
+  .stats{font-size:.85rem;color:var(--muted);margin-bottom:.5rem}
+  @media (max-width:600px){.controls label{min-width:100%}}
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>EU Partner Finder</h1>
+    <p class="tagline">Search EU project partners by country, programme, topic, and organisation type.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+
+  <section id="finder">
+    <div class="controls">
+      <label>Country
+        <select id="country">
+          <option value="">All countries</option>
+        </select>
+      </label>
+
+      <label>Organisation type
+        <select id="activityType">
+          <option value="">All types</option>
+        </select>
+      </label>
+
+      <label>SME only
+        <select id="smeFilter">
+          <option value="">Any</option>
+          <option value="true">SMEs only</option>
+          <option value="false">Non-SMEs only</option>
+        </select>
+      </label>
+
+      <label>Topic / Programme keyword
+        <input type="text" id="topic" placeholder="e.g. marine, bioeconomy, health...">
+      </label>
+
+      <button id="search" type="button">Search</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div id="results" class="results" hidden>
+      <div class="results-list" id="list"></div>
+    </div>
+  </section>
+</main>
+
+<script src="partners.js"></script>
+<script>
+// Populate filter options from data
+const countries = [...new Set(window.EU_PARTNERS.map(p => p.country).filter(Boolean))].sort();
+const activityTypes = [...new Set(window.EU_PARTNERS.map(p => p.activityType).filter(Boolean))].sort();
+
+const countrySel = document.getElementById('country');
+countries.forEach(c => {
+  const opt = document.createElement('option');
+  opt.value = c; opt.textContent = c;
+  countrySel.appendChild(opt);
+});
+
+const typeSel = document.getElementById('activityType');
+activityTypes.forEach(t => {
+  const opt = document.createElement('option');
+  opt.value = t; opt.textContent = t;
+  typeSel.appendChild(opt);
+});
+
+function matches(p){
+  const c = document.getElementById('country').value;
+  const a = document.getElementById('activityType').value;
+  const s = document.getElementById('smeFilter').value;
+  const t = document.getElementById('topic').value.toLowerCase();
+
+  if (c && p.country !== c) return false;
+  if (a && p.activityType !== a) return false;
+  if (s && String(p.sme) !== s) return false;
+  if (t && !(p.programme.toLowerCase().includes(t) || p.projectTitle.toLowerCase().includes(t) || p.activityType.toLowerCase().includes(t))) return false;
+  return true;
+}
+
+function render(){
+  const filtered = window.EU_PARTNERS.filter(matches);
+  const stats = document.getElementById('stats');
+  const list = document.getElementById('list');
+  const results = document.getElementById('results');
+  stats.textContent = filtered.length + ' partner' + (filtered.length !== 1 ? 's' : '') + ' found';
+  list.innerHTML = '';
+  if (filtered.length === 0){
+    results.hidden = false;
+    list.innerHTML = '<p class="no-results">No partners match your criteria — try broadening your search.</p>';
+    return;
+  }
+  results.hidden = false;
+  filtered.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'result-card';
+    const badges = [];
+    badges.push('<span class="badge">' + p.country + '</span>');
+    badges.push('<span class="badge">' + p.activityType + '</span>');
+    if (p.sme) badges.push('<span class="badge sme-badge">SME</span>');
+    card.innerHTML = `
+      <h3><a href="${p.projectUrl}" target="_blank" rel="noopener">${p.name}</a></h3>
+      <div>${badges.join(' ')}</div>
+      <p><strong>Project:</strong> ${p.projectTitle || 'EMBRIC (H2020 marine research infrastructure)'}</p>
+      <p><strong>CORDIS:</strong> <a href="${p.projectUrl}" target="_blank" rel="noopener">${p.projectUrl}</a></p>
+      ${p.website ? '<p><strong>Website:</strong> <a href="' + p.website + '" target="_blank" rel="noopener">' + p.website + '</a></p>' : ''}
+    `;
+    list.appendChild(card);
+  });
+}
+
+document.getElementById('search').addEventListener('click', render);
+document.getElementById('reset').addEventListener('click', () => {
+  document.getElementById('country').value = '';
+  document.getElementById('activityType').value = '';
+  document.getElementById('smeFilter').value = '';
+  document.getElementById('topic').value = '';
+  render();
+});
+
+// Initial render
+render();
+</script>
+</body>
+</html>
