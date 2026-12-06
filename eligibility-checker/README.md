@@ -6,7 +6,7 @@ Check which GCC funding programmes your startup qualifies for based on country, 
 
 **Who it is for:** GCC-based startup founders, grant writers, and ecosystem builders who need to quickly identify relevant funding opportunities without sifting through hundreds of grants.
 
-**How it is built:** Plain HTML, CSS and JavaScript. No build step, no server, no API key, no tracking. Grant data is embedded from GrantScout's committed grant files — per-programme JSON under `data/gulf/` plus `data/eu/eu.json` in [Dulabx-company/grantscout](https://github.com/Dulabx-company/grantscout) — filtered to GCC countries (UAE, Saudi Arabia, Qatar, Bahrain, Oman, Kuwait) plus a GCC wildcard. Each grant card shows funder, region, deadline, summary, and a derived stage hint.
+**How it is built:** Plain HTML, CSS and JavaScript. No build step, no server, no API key, no tracking. The embedded grant data is the GCC programmes from GrantScout's committed grant files — the per-programme JSON under `data/gulf/` in [Dulabx-company/grantscout](https://github.com/Dulabx-company/grantscout) — covering the six GCC countries (UAE, Saudi Arabia, Qatar, Bahrain, Oman, Kuwait) plus the GCC-wide programmes (region `GCC`), which match any of the six in the country selector. Each grant card shows funder, region, deadline, summary, and a derived stage hint.
 
 **Status:** alpha.
 
