@@ -93,6 +93,44 @@ function stageMatches(grant, stage){
   return '';
 }
 
+// Render programme data as HTML safely: escape every value and allow only http(s) links.
+function escapeHtml(v){
+  var AMP = String.fromCharCode(38) + 'amp;';
+  var LT = String.fromCharCode(38) + 'lt;';
+  var GT = String.fromCharCode(38) + 'gt;';
+  var QT = String.fromCharCode(38) + 'quot;';
+  var AP = String.fromCharCode(38) + '#39;';
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch){
+    var c = ch.charCodeAt(0);
+    if (c === 38) return AMP;
+    if (c === 60) return LT;
+    if (c === 62) return GT;
+    if (c === 34) return QT;
+    return AP;
+  });
+}
+function safeUrl(v){
+  // Only http(s) links become hrefs; anything else (javascript:, data:) renders as text.
+  const s = String(v || '').trim();
+  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(s);
+  if (m){
+    const scheme = m[1].toLowerCase();
+    if (scheme !== 'http' && scheme !== 'https') return null;
+  }
+  return encodeURI(s);
+}
+function cardHtml(g, reason){
+  const url = safeUrl(g.url);
+  const link = url
+    ? '<a href="' + url + '" target="_blank" rel="noopener">' + escapeHtml(g.title) + '</a>'
+    : escapeHtml(g.title);
+  return '<h3>' + link + '</h3>' +
+    '<p><strong>Funder:</strong> ' + escapeHtml(g.funder) + ' | <strong>Region:</strong> ' +
+    escapeHtml(g.region) + ' | <strong>Deadline:</strong> ' + escapeHtml(g.deadline) + '</p>' +
+    '<p>' + escapeHtml(g.summary) + '</p>' +
+    (reason ? '<p class="match-reason">' + escapeHtml(reason) + '</p>' : '');
+}
+
 document.getElementById('check').addEventListener('click', () => {
   const country = document.getElementById('country').value;
   const sector = document.getElementById('sector').value;
@@ -115,12 +153,7 @@ document.getElementById('check').addEventListener('click', () => {
     const reason = stageMatches(g, stage);
     const li = document.createElement('div');
     li.className = 'result-card';
-    li.innerHTML = `
-      <h3><a href="${g.url}" target="_blank" rel="noopener">${g.title}</a></h3>
-      <p><strong>Funder:</strong> ${g.funder} | <strong>Region:</strong> ${g.region} | <strong>Deadline:</strong> ${g.deadline}</p>
-      <p>${g.summary}</p>
-      ${reason ? '<p class="match-reason">' + reason + '</p>' : ''}
-    `;
+    li.innerHTML = cardHtml(g, reason);
     listDiv.appendChild(li);
   }
 
