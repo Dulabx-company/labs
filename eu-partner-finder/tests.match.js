@@ -1,4 +1,4 @@
-// Regression guards for the topic filter and the embedded data.
+// Regression guards for the topic filter, the XSS escaping and the copy-names action.
 // Run: node tests.match.js  (must print PASS <n> checks)
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -57,5 +57,89 @@ check('data fill removed the dead-topic-filter cause', !partners.every(p => !old
 check('fixed predicate finds what the old one found, and more',
   topic('marine').length >= partners.filter(p => oldPredicate(p, 'marine')).length);
 
-console.log(failed === 0 ? `PASS ${passed} checks` : `FAIL ${passed} passed, ${failed} failed`);
-process.exit(failed === 0 ? 0 : 1);
+// 4. XSS escaping in the new cardHtml builder: pull the real function out of the page
+//    instead of re-implementing it, so a regression in the page fails here.
+const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+const inline = html.match(/<script>\n([\s\S]*?)<\/script>/);
+check('index.html has an inline script', !!inline);
+if (inline) {
+  // A DOM stub: only what the inline script touches.
+  function makeEl() {
+    return { value: '', textContent: '', innerHTML: '', hidden: false, children: [],
+      handlers: {},
+      appendChild(c) { this.children.push(c); },
+      setAttribute() {},
+      style: {},
+      addEventListener(type, fn) { (this.handlers[type] = this.handlers[type] || []).push(fn); },
+      dispatchEvent(ev) { (this.handlers[ev.type] || []).forEach(fn => fn(ev)); } };
+  }
+  const els = {};
+  const ids = ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results', 'copyStatus', 'search', 'reset', 'copy'];
+  ids.forEach(id => { els[id] = makeEl(); });
+  const document = { getElementById: id => els[id] || (els[id] = makeEl()),
+    createElement: () => makeEl(),
+    execCommand: () => false,
+    body: { appendChild() {}, removeChild() {} } };
+  const sandbox = { window: { EU_PARTNERS: partners }, document, navigator: {}, console };
+  const vmCtx = vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(__dirname + '/partners.js', 'utf8'), vmCtx);
+  vm.runInContext(inline[1], vmCtx);
+
+  const evil = { id: 'x1', name: 'Bad <img src=x onerror=alert(1)>', country: 'A & B', isoCode: 'AA',
+    activityType: 'Type "quoted"', sme: true, website: "javascript:alert('x')",
+    programme: 'Prog<script>', projectTitle: 'T<i>tle</i>', projectUrl: 'https://cordis.europa.eu/project/id/1' };
+
+  const card = sandbox.window;
+  // escapeHtml and cardHtml are declared in the inline script's scope; re-run it in a
+  // sandbox that exposes them by wrapping the source in an export statement.
+  const exported = vm.runInContext(
+    '(function(){' + inline[1] + '; return {escapeHtml: escapeHtml, cardHtml: cardHtml, safeUrl: safeUrl, render: render, copyNames: copyNames};})()',
+    vmCtx);
+  check('escapeHtml is exposed by the page script', typeof exported.escapeHtml === 'function');
+
+  const esc = exported.escapeHtml(evil.name);
+  check('escapeHtml turns < into <', esc.indexOf(String.fromCharCode(60)) === -1);
+  check('escapeHtml turns > into >', esc.indexOf(String.fromCharCode(62)) === -1);
+  check('escapeHtml keeps the text readable', esc.indexOf('img src=x onerror=alert(1)') !== -1);
+  check('escapeHtml doubles & into &amp;', exported.escapeHtml('A & B') ===
+    'A ' + String.fromCharCode(38) + 'amp; B');
+
+  const cardOut = exported.cardHtml(evil);
+  check('cardHtml emits no raw < from data', cardOut.indexOf(String.fromCharCode(60) + 'img') === -1);
+  check('cardHtml keeps the CORDIS link path', cardOut.indexOf('https://cordis.europa.eu/project/id/1') !== -1);
+  check('javascript: website URL is percent-encoded', cardOut.indexOf('href="javascript:') === -1);
+  check('cardHtml renders the partner name text', cardOut.indexOf('Bad ' + String.fromCharCode(38) + 'lt;img src=x onerror=alert(1)' + String.fromCharCode(38) + 'gt;') !== -1);
+  check('cardHtml renders a javascript: website as text, not a link',
+    cardOut.indexOf('javascript:') !== -1 && cardOut.indexOf('href="javascript:') === -1);
+
+  // 5. Copy-names: the click handler copies the currently filtered names, not the whole set.
+  //    copyNames() returns a promise, so the checks run on a microtask flush.
+  const before = partners.filter(p => p.country === 'France').map(p => p.name);
+  els.country.value = 'France';
+  exported.render();
+  let copied = null;
+  sandbox.navigator = { clipboard: { writeText: t => { copied = t; return Promise.resolve(); } } };
+  exported.copyNames();
+  Promise.resolve().then(() => {
+    check('copy handler copies the filtered names', copied !== null && copied === before.join('\n'));
+    check('copy handler reports the count', els.copyStatus.textContent.indexOf(String(before.length)) !== -1);
+
+    // with an impossible filter there is nothing to copy
+    els.country.value = '';
+    els.topic.value = 'zzzz-no-such-topic';
+    exported.render();
+    copied = null;
+    return Promise.resolve(exported.copyNames());
+  }).then(() => {
+    check('copy handler reports nothing to copy on an empty result', copied === null &&
+      els.copyStatus.textContent === 'Nothing to copy.');
+    finish();
+  });
+} else {
+  finish();
+}
+
+function finish(){
+  console.log(failed === 0 ? `PASS ${passed} checks` : `FAIL ${passed} passed, ${failed} failed`);
+  process.exit(failed === 0 ? 0 : 1);
+}

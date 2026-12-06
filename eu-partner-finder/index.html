@@ -9,6 +9,7 @@
 <style>
   body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:960px;margin:auto;padding:1.5rem}
   .controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;align-items:flex-end}
+  .card-actions{margin-top:.4rem}
   .controls label{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);gap:.25rem;min-width:160px}
   select,input{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
   button{font:inherit;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:.5rem 1rem;cursor:pointer}
@@ -64,6 +65,11 @@
       <button id="reset" type="button">Reset</button>
     </div>
 
+    <div class="card-actions">
+      <button id="copy" type="button">Copy partner names</button>
+      <span class="stats" id="copyStatus" aria-live="polite"></span>
+    </div>
+
     <div class="stats" id="stats"></div>
 
     <div id="results" class="results" hidden>
@@ -108,12 +114,66 @@ function matches(p){
   return true;
 }
 
+function escapeHtml(v){
+  var AMP = String.fromCharCode(38) + 'amp;';
+  var LT = String.fromCharCode(38) + 'lt;';
+  var GT = String.fromCharCode(38) + 'gt;';
+  var QT = String.fromCharCode(38) + 'quot;';
+  var AP = String.fromCharCode(38) + '#39;';
+  return String(v).replace(/[&<>"']/g, function(ch){
+    var c = ch.charCodeAt(0);
+    if (c === 38) return AMP;
+    if (c === 60) return LT;
+    if (c === 62) return GT;
+    if (c === 34) return QT;
+    return AP;
+  });
+}
+
+function safeUrl(v){
+  // Only http(s) links become hrefs; anything else (javascript:, data:) renders as text.
+  const s = String(v || '').trim();
+  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(s);
+  if (m){
+    const scheme = m[1].toLowerCase();
+    if (scheme !== 'http' && scheme !== 'https') return null;
+  }
+  return encodeURI(s);
+}
+
+function cardHtml(p){
+  const badges = [];
+  badges.push('<span class="badge">' + escapeHtml(p.country) + '</span>');
+  badges.push('<span class="badge">' + escapeHtml(p.activityType) + '</span>');
+  if (p.sme) badges.push('<span class="badge sme-badge">SME</span>');
+  const url = safeUrl(p.projectUrl);
+  const siteUrl = safeUrl(p.website);
+  const site = siteUrl ? '<p><strong>Website:</strong> <a href="' + siteUrl + '" target="_blank" rel="noopener">' + escapeHtml(p.website) + '</a></p>'
+    : (p.website ? '<p><strong>Website:</strong> ' + escapeHtml(p.website) + '</p>' : '');
+  const link = url
+    ? '<a href="' + url + '" target="_blank" rel="noopener">' + escapeHtml(p.name) + '</a>'
+    : escapeHtml(p.name);
+  const cordis = url
+    ? '<a href="' + url + '" target="_blank" rel="noopener">' + escapeHtml(p.projectUrl) + '</a>'
+    : escapeHtml(p.projectUrl);
+  return '<h3>' + link + '</h3>' +
+    '<div>' + badges.join(' ') + '</div>' +
+    '<p><strong>Project:</strong> ' + escapeHtml(p.projectTitle) + ' <em>(' + escapeHtml(p.programme) + ')</em></p>' +
+    '<p><strong>CORDIS:</strong> ' + cordis + '</p>' + site;
+}
+
+function lastResults(){
+  return window.EU_PARTNERS.filter(matches);
+}
+
 function render(){
-  const filtered = window.EU_PARTNERS.filter(matches);
+  const filtered = lastResults();
   const stats = document.getElementById('stats');
   const list = document.getElementById('list');
   const results = document.getElementById('results');
+  const copyStatus = document.getElementById('copyStatus');
   stats.textContent = filtered.length + ' partner' + (filtered.length !== 1 ? 's' : '') + ' found';
+  copyStatus.textContent = '';
   list.innerHTML = '';
   if (filtered.length === 0){
     results.hidden = false;
@@ -124,17 +184,7 @@ function render(){
   filtered.forEach(p => {
     const card = document.createElement('div');
     card.className = 'result-card';
-    const badges = [];
-    badges.push('<span class="badge">' + p.country + '</span>');
-    badges.push('<span class="badge">' + p.activityType + '</span>');
-    if (p.sme) badges.push('<span class="badge sme-badge">SME</span>');
-    card.innerHTML = `
-      <h3><a href="${p.projectUrl}" target="_blank" rel="noopener">${p.name}</a></h3>
-      <div>${badges.join(' ')}</div>
-      <p><strong>Project:</strong> ${p.projectTitle} <em>(${p.programme})</em></p>
-      <p><strong>CORDIS:</strong> <a href="${p.projectUrl}" target="_blank" rel="noopener">${p.projectUrl}</a></p>
-      ${p.website ? '<p><strong>Website:</strong> <a href="' + p.website + '" target="_blank" rel="noopener">' + p.website + '</a></p>' : ''}
-    `;
+    card.innerHTML = cardHtml(p);
     list.appendChild(card);
   });
 }
@@ -147,6 +197,33 @@ document.getElementById('reset').addEventListener('click', () => {
   document.getElementById('topic').value = '';
   render();
 });
+
+function copyNames(){
+  const status = document.getElementById('copyStatus');
+  const names = lastResults().map(p => p.name).join('\n');
+  if (!names){ status.textContent = 'Nothing to copy.'; return Promise.resolve(); }
+  function done(){ status.textContent = 'Copied ' + lastResults().length + ' name(s).'; }
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = names;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    status.textContent = ok ? 'Copied ' + lastResults().length + ' name(s).' : 'Copy failed — select the names manually.';
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(names).then(done, fallback);
+  }
+  fallback();
+  return Promise.resolve();
+}
+
+document.getElementById('copy').addEventListener('click', () => { copyNames(); });
 
 // Initial render
 render();
