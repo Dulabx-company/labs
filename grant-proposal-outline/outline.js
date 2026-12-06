@@ -75,11 +75,27 @@ callSel.addEventListener('change', () => {
   const cap = $('caption');
   if (!c) { cap.hidden = true; return; }
   $('caltext').value = callText(c);
-  cap.innerHTML = 'Working from the public call: <strong>' + c.title + '</strong> — ' + c.funder +
-    ', deadline ' + c.deadline + '. ' +
-    '<a href="' + c.url + '" target="_blank" rel="noopener">Official call page</a>';
+  cap.textContent = '';
+  cap.children = [];              // emulate DOM textContent = '' clearing child nodes
+  const intro = document.createElement('span');
+  intro.textContent = 'Working from the public call: ' + c.title + ' — ' + c.funder +
+    ', deadline ' + c.deadline + '. ';
+  const a = document.createElement('a');
+  a.href = safeLink(c.url);
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = 'Official call page';
+  cap.append(intro, a);
   cap.hidden = false;
 });
+
+// Links come from public call data, so only http(s) URLs may become an href.
+function safeLink(v) {
+  const s = String(v || '').trim();
+  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(s);
+  if (m && m[1].toLowerCase() !== 'http' && m[1].toLowerCase() !== 'https') return '';
+  return s;
+}
 
 function has(text, keys) {
   return keys.find((k) => text.includes(k));
