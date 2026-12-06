@@ -8,10 +8,11 @@ const vm = require('node:vm');
 
 const code = fs.readFileSync(__dirname + '/outline.js', 'utf8');
 
-// DOM stub: only the elements outline.js touches, with textContent and append.
+// DOM stub: only the elements outline.js touches. textContent is an accessor
+// because, as in the real DOM, setting it removes the child nodes.
 function el() {
-  return {
-    value: '', textContent: '', hidden: false, target: '', rel: '', href: '',
+  const e = {
+    value: '', _text: '', hidden: false, target: '', rel: '', href: '',
     children: [],
     appendChild(c) { this.children.push(c); },
     append(...cs) { cs.forEach((c) => this.children.push(c)); },
@@ -19,6 +20,11 @@ function el() {
     addEventListener(type, fn) { (this.handlers[type] = this.handlers[type] || []).push(fn); },
     dispatchEvent(ev) { (this.handlers[ev.type] || []).forEach((fn) => fn(ev)); },
   };
+  Object.defineProperty(e, 'textContent', {
+    get() { return e._text; },
+    set(v) { e._text = String(v); e.children.length = 0; },
+  });
+  return e;
 }
 const els = {};
 const document = {
@@ -51,6 +57,37 @@ vm.runInContext(code, ctx);
 
 test('outline.js never assigns an innerHTML sink', () => {
   assert.ok(!/\.innerHTML\s*=/.test(code), 'innerHTML assignment found in outline.js');
+});
+
+// A stub whose `children` mirror is a read-only accessor, like the real DOM:
+// writing to it must throw a TypeError in strict mode.
+function makeReadOnlyChildrenStub() {
+  const stub = el();
+  const arr = [];
+  Object.defineProperty(stub, 'children', {
+    get() { return arr; },
+    set() { throw new TypeError('Cannot set property children of #<Element> which has only a getter'); },
+  });
+  stub.append = (...cs) => cs.forEach((c) => arr.push(c));
+  return { stub, read: () => arr };
+}
+
+test('change handler never writes a read-only DOM accessor (children)', () => {
+  const { stub, read } = makeReadOnlyChildrenStub();
+  Object.defineProperty(stub, 'children', { get() { return read(); } });
+  els.captionBackup = stub;
+  // Run the handler against the read-only stub instead of the real caption.
+  const origGet = document.getElementById;
+  document.getElementById = (id) => (id === 'caption' ? stub : origGet(id));
+  try {
+    els.call.value = 'evil-1';
+    assert.doesNotThrow(() => els.call.dispatchEvent({ type: 'change' }),
+      'change handler threw — it wrote a read-only DOM property');
+    assert.equal(stub.hidden, false, 'caption still shown after the change');
+  } finally {
+    document.getElementById = origGet;
+    delete els.captionBackup;
+  }
 });
 
 test('caption renders hostile values as text, not markup', () => {

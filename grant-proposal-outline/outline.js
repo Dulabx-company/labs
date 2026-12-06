@@ -75,8 +75,7 @@ callSel.addEventListener('change', () => {
   const cap = $('caption');
   if (!c) { cap.hidden = true; return; }
   $('caltext').value = callText(c);
-  cap.textContent = '';
-  cap.children = [];              // emulate DOM textContent = '' clearing child nodes
+  cap.textContent = '';           // clears children and text; never write DOM read-only accessors
   const intro = document.createElement('span');
   intro.textContent = 'Working from the public call: ' + c.title + ' — ' + c.funder +
     ', deadline ' + c.deadline + '. ';
