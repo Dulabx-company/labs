@@ -1,7 +1,19 @@
 'use strict';
 // Renders the grant deadlines and builds a single-calendar ICS file (RFC 5545, all-day events).
 
-var DATA = window.DEADLINE_GRANTS || [];
+function combineGrants(a, b) {
+  var seen = {};
+  var out = [];
+  (a || []).concat(b || []).forEach(function (g) {
+    if (!seen[g.id]) {
+      seen[g.id] = true;
+      out.push(g);
+    }
+  });
+  return out;
+}
+
+var DATA = combineGrants(window.DEADLINE_GRANTS, window.GCC_DEADLINE_GRANTS);
 var regionSelect = document.getElementById('region');
 var rowsBody = document.getElementById('rows');
 var count = document.getElementById('count');
