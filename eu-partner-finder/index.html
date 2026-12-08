@@ -114,6 +114,36 @@ function matches(p){
   return true;
 }
 
+// Shareable search: filters are read from and written to the URL, so a
+// search can be sent to a colleague as a link. Unknown values are ignored.
+function setSelect(id, v){
+  if (!v) return;
+  const sel = document.getElementById(id);
+  if ([...sel.children].some(o => o.value === v)) sel.value = v;
+}
+
+function readUrlFilters(){
+  const q = new URLSearchParams(location.search);
+  setSelect('country', q.get('country'));
+  setSelect('activityType', q.get('type'));
+  if (q.get('sme') === 'true' || q.get('sme') === 'false') document.getElementById('smeFilter').value = q.get('sme');
+  if (q.get('topic')) document.getElementById('topic').value = q.get('topic');
+}
+
+function syncUrl(){
+  const q = new URLSearchParams();
+  const c = document.getElementById('country').value;
+  const a = document.getElementById('activityType').value;
+  const s = document.getElementById('smeFilter').value;
+  const t = document.getElementById('topic').value;
+  if (c) q.set('country', c);
+  if (a) q.set('type', a);
+  if (s) q.set('sme', s);
+  if (t) q.set('topic', t);
+  const qs = q.toString();
+  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+}
+
 function escapeHtml(v){
   var AMP = String.fromCharCode(38) + 'amp;';
   var LT = String.fromCharCode(38) + 'lt;';
@@ -168,6 +198,7 @@ function lastResults(){
 
 function render(){
   const filtered = lastResults();
+  syncUrl();
   const stats = document.getElementById('stats');
   const list = document.getElementById('list');
   const results = document.getElementById('results');
@@ -225,7 +256,8 @@ function copyNames(){
 
 document.getElementById('copy').addEventListener('click', () => { copyNames(); });
 
-// Initial render
+// Restore filters from a shared link, then render (render keeps the URL in sync).
+readUrlFilters();
 render();
 </script>
 </body>

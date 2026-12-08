@@ -80,7 +80,11 @@ if (inline) {
     createElement: () => makeEl(),
     execCommand: () => false,
     body: { appendChild() {}, removeChild() {} } };
-  const sandbox = { window: { EU_PARTNERS: partners }, document, navigator: {}, console };
+  // URLSearchParams is a Web global, not a JS built-in, so the vm context needs it injected.
+  const sandbox = { window: { EU_PARTNERS: partners }, document, navigator: {}, console,
+    URLSearchParams,
+    location: { pathname: '/', search: '', href: '/' },
+    history: { calls: [], replaceState(_s, _t, url) { this.calls.push(url); } } };
   const vmCtx = vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(__dirname + '/partners.js', 'utf8'), vmCtx);
   vm.runInContext(inline[1], vmCtx);
@@ -93,7 +97,7 @@ if (inline) {
   // escapeHtml and cardHtml are declared in the inline script's scope; re-run it in a
   // sandbox that exposes them by wrapping the source in an export statement.
   const exported = vm.runInContext(
-    '(function(){' + inline[1] + '; return {escapeHtml: escapeHtml, cardHtml: cardHtml, safeUrl: safeUrl, render: render, copyNames: copyNames};})()',
+    '(function(){' + inline[1] + '; return {escapeHtml: escapeHtml, cardHtml: cardHtml, safeUrl: safeUrl, render: render, copyNames: copyNames, readUrlFilters: readUrlFilters, syncUrl: syncUrl};})()',
     vmCtx);
   check('escapeHtml is exposed by the page script', typeof exported.escapeHtml === 'function');
 
@@ -133,6 +137,35 @@ if (inline) {
   }).then(() => {
     check('copy handler reports nothing to copy on an empty result', copied === null &&
       els.copyStatus.textContent === 'Nothing to copy.');
+
+    // 6. Shared search: filters are written to the URL and restored on reload.
+    const expectedQs = new URLSearchParams({
+      country: 'Germany', type: 'Research Organisations', sme: 'true', topic: 'marine'
+    }).toString();
+    els.country.value = 'Germany';
+    els.activityType.value = 'Research Organisations';
+    els.smeFilter.value = 'true';
+    els.topic.value = 'marine';
+    exported.render();
+    check('render() writes the active filters to the URL',
+      sandbox.history.calls[sandbox.history.calls.length - 1] === '/?' + expectedQs);
+
+    els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+    sandbox.location.search = '?' + expectedQs;
+    exported.readUrlFilters();
+    check('readUrlFilters restores a shared search from the URL',
+      els.country.value === 'Germany' && els.activityType.value === 'Research Organisations' &&
+      els.smeFilter.value === 'true' && els.topic.value === 'marine');
+
+    els.country.value = '';
+    sandbox.location.search = '?country=Atlantis';
+    exported.readUrlFilters();
+    check('readUrlFilters ignores a country that is not in the data', els.country.value === '');
+
+    els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+    exported.render();
+    check('clearing the filters clears the URL query',
+      sandbox.history.calls[sandbox.history.calls.length - 1] === '/');
     finish();
   });
 } else {
