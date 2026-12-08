@@ -116,6 +116,27 @@ if (inline) {
   check('cardHtml renders a javascript: website as text, not a link',
     cardOut.indexOf('javascript:') !== -1 && cardOut.indexOf('href="javascript:') === -1);
 
+  // 4b. Hardening (t_a6df18b0): the href attribute value itself must be
+  //     escaped, and only an absolute http(s):// URL may become a link.
+  //     A quote in the data must never break out of href="...".
+  const breakout = 'https://x.org/" onclick="alert(1)';
+  const breakoutOut = exported.cardHtml(Object.assign({}, evil, { website: breakout, projectUrl: 'https://cordis.europa.eu/project/id/1' }));
+  check('a quote in the website URL cannot break out of the href attribute',
+    breakoutOut.indexOf('" onclick="') === -1);
+  check('href attribute stays escaped (&quot;) for a quote-bearing URL',
+    breakoutOut.indexOf(String.fromCharCode(38) + 'quot;') !== -1 ||
+    breakoutOut.indexOf('%22') !== -1);
+  check('protocol-relative website renders as text, not a link',
+    exported.safeUrl('//evil.example/x') === null);
+  check('scheme-less website renders as text, not a link',
+    exported.safeUrl('evil.example/x') === null);
+  check('relative-path website renders as text, not a link',
+    exported.safeUrl('/some/path') === null);
+  check('empty website stays text (no link)',
+    exported.safeUrl('') === null);
+  check('absolute https URL stays a link',
+    exported.safeUrl('https://cordis.europa.eu/project/id/654008') === 'https://cordis.europa.eu/project/id/654008');
+
   // 5. Copy-names: the click handler copies the currently filtered names, not the whole set.
   //    copyNames() returns a promise, so the checks run on a microtask flush.
   const before = partners.filter(p => p.country === 'France').map(p => p.name);
