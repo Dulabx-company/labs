@@ -111,16 +111,18 @@ function downloadICS() {
   URL.revokeObjectURL(a.href);
 }
 
+// "All regions" is the first option so the select defaults to showing every
+// region instead of silently picking the alphabetically-first one.
+var all = document.createElement('option');
+all.value = '';
+all.textContent = 'All regions (' + DATA.length + ')';
+regionSelect.append(all);
 regions(DATA).forEach(function (r) {
   var o = document.createElement('option');
   o.value = r;
   o.textContent = r + ' (' + DATA.filter(function (g) { return g.region === r; }).length + ')';
   regionSelect.append(o);
 });
-var all = document.createElement('option');
-all.value = '';
-all.textContent = 'All regions (' + DATA.length + ')';
-regionSelect.append(all);
 
 regionSelect.addEventListener('change', render);
 download.addEventListener('click', downloadICS);
