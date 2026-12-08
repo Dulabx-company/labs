@@ -10,6 +10,8 @@ Search EU project partners by country, organisation type, SME status, and topic 
 
 **Status:** alpha.
 
+**Sharing a search:** The active filters are written to the URL (`?country=…&type=…&sme=…&topic=…`), so a search can be sent to a colleague as a link; opening it restores the same results.
+
 **Project structure:**
 - `index.html` — the partner finder UI
 - `partners.js` — the embedded partner data (generated from CORDIS public API)
