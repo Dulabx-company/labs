@@ -161,14 +161,14 @@ function escapeHtml(v){
 }
 
 function safeUrl(v){
-  // Only http(s) links become hrefs; anything else (javascript:, data:) renders as text.
+  // Only absolute http(s) links become hrefs; anything else (javascript:,
+  // data:, scheme-less or protocol-relative values) renders as text.
   const s = String(v || '').trim();
-  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(s);
-  if (m){
-    const scheme = m[1].toLowerCase();
-    if (scheme !== 'http' && scheme !== 'https') return null;
-  }
-  return encodeURI(s);
+  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):(?=\/\/)/.exec(s);
+  if (!m) return null;
+  const scheme = m[1].toLowerCase();
+  if (scheme !== 'http' && scheme !== 'https') return null;
+  return escapeHtml(encodeURI(s));
 }
 
 function cardHtml(p){
