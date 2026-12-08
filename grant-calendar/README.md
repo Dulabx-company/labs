@@ -12,8 +12,13 @@ RFC 5545 `.ics` file — for one region or for all regions — that imports into
 Calendar, Outlook, Apple Calendar and anything else that reads ICS.
 
 **How it is built:** plain HTML, CSS and JavaScript, no build step, no server, no
-API key, no tracking. `grants.js` is generated from GrantScout's public
-`grants.json` and trimmed to the fields a calendar needs (and to deadlines from
-today onwards). Closed calls are dropped rather than listed as if they were open.
+API key, no tracking. `grants.js` (EU deadlines) and `grants-gcc.js` (Gulf / GCC
+deadlines) are generated from GrantScout's public `grants.json` and trimmed to the
+fields a calendar needs (and to deadlines from today onwards). Closed calls are
+dropped rather than listed as if they were open. The region select defaults to
+"All regions"; pick any region and the ICS download is scoped to it.
+
+**Tests:** `node --test grant-calendar/tests/` runs the ICS regression tests
+(default region, well-formed GCC and EU ICS).
 
 **Status:** alpha.
