@@ -1,0 +1,23 @@
+# GCC Grant Eligibility Checker
+
+Tick the official eligibility criteria for GCC grant programmes against your
+situation and see a readiness score, per programme.
+
+- **Programmes:** KFAS Fundamental Research Grant and Industrial Bank of
+  Kuwait finance (Kuwait), Khalifa Fund and Future 100 (UAE), Oman Future
+  Fund and the Riyada Third Financing Program (Oman) — all already live in
+  the GrantScout dataset.
+- **Criteria:** each checklist item is paraphrased from the official funder
+  page linked on the card (pages verified HTTP 200 on 2026-12-09).
+  Hard conditions stated on those pages (e.g. the Riyada applicant must be
+  an Omani national aged 18–55; international KFAS researchers apply through
+  a Kuwaiti institution) are marked as gates — an unticked gate blocks the
+  programme regardless of the overall score. Otherwise: all items ticked,
+  or at least 60%, reads "likely eligible"; below reads "partly ready".
+- **Honest scope:** programmes whose official pages could not be verified
+  (Hub71, Dubai RDI, MBRIF returned 403/no response) are not listed —
+  an unverified checklist would be invented criteria. This tool is
+  guidance only, not application advice; confirm on the official page.
+
+For founders and researchers in the Gulf weighing whether a programme is
+worth applying to. Plain HTML/CSS/JS, no build, no accounts, no tracking.
