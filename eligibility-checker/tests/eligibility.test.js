@@ -194,6 +194,9 @@ test('safeHref allows only absolute https urls', () => {
   assert.strictEqual(api.safeHref('https://x.org/" onclick="alert(1)'), null);
   assert.strictEqual(api.safeHref('https://trusted.example@evil.example/x'), null);
   assert.strictEqual(api.safeHref('https://user:pass@evil.example/x'), null);
+  assert.strictEqual(api.safeHref('https://'), null);
+  assert.strictEqual(api.safeHref('https:///path'), null);
+  assert.strictEqual(api.safeHref('   '), null);
   assert.strictEqual(api.safeHref(''), null);
   assert.strictEqual(api.safeHref(null), null);
 });

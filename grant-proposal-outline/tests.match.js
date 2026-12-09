@@ -99,12 +99,13 @@ test('caption renders hostile values as text, not markup', () => {
   const text = cap.children.map((c) => c.textContent).join('');
   assert.ok(text.includes('Evil <img src=x onerror=alert(1)> Grant'), 'title present as text');
   assert.ok(text.includes('F&nder <script>alert(2)</script>'), 'funder present as text');
-  assert.ok(text.includes('Official call page'), 'link label present');
+  assert.ok(text.includes('No usable official call page link'), 'plain-text note instead of a dead link');
   // No element keeps a raw hostile href; javascript: URLs never reach an href.
   const all = [cap, ...cap.children];
   assert.ok(!all.some((e) => String(e.href).indexOf('javascript:') === 0), 'no javascript: href');
   const link = cap.children.find((c) => c.textContent === 'Official call page');
-  assert.equal(link.href, '');
+  assert.equal(link, undefined, 'no dead anchor for a rejected url');
+  assert.ok(text.includes('No usable official call page link'), 'plain-text note instead of a dead link');
 });
 
 test('caption keeps a good http(s) link', () => {
@@ -166,7 +167,7 @@ test2('live GrantScout feed replaces the bundled calls and drops past-dated entr
   elsL.call.value = 'live-evil-1';
   elsL.call.dispatchEvent({ type: 'change' });
   const link = elsL.caption.children.find((c) => c.textContent === 'Official call page');
-  assert.equal(link.href, '');
+  assert.equal(link, undefined, 'no dead anchor for the evil live call');
 });
 
 test2('feed failure keeps the bundled calls on screen', async () => {
@@ -187,5 +188,8 @@ test2('normalizeItems and safeLink guard the feed shape and links', () => {
   assert.equal(api.safeLink('https://example.org/a b'), '');
   assert.equal(api.safeLink('https://trusted.example@evil.example/x'), '');
   assert.equal(api.safeLink('https://user:pass@evil.example/x'), '');
+  assert.equal(api.safeLink('https://'), '');
+  assert.equal(api.safeLink('https:///path'), '');
+  assert.equal(api.safeLink('   '), '');
   assert.equal(api.safeLink(''), '');
 });

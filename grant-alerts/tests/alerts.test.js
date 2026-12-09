@@ -176,6 +176,9 @@ test('safeHref allows only absolute https urls without embedded credentials', ()
   assert.strictEqual(api.safeHref('https://x.org/" onclick="alert(1)'), null);
   assert.strictEqual(api.safeHref('https://***@evil.example/x'), null);
   assert.strictEqual(api.safeHref('https://user:pass@evil.example/x'), null);
+  assert.strictEqual(api.safeHref('https://'), null);
+  assert.strictEqual(api.safeHref('https:///path'), null);
+  assert.strictEqual(api.safeHref('   '), null);
   assert.strictEqual(api.safeHref(''), null);
   assert.strictEqual(api.safeHref(null), null);
 });

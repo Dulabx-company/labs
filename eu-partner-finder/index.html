@@ -148,56 +148,75 @@ function syncUrl(){
   history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
 }
 
-function escapeHtml(v){
-  var AMP = String.fromCharCode(38) + 'amp;';
-  var LT = String.fromCharCode(38) + 'lt;';
-  var GT = String.fromCharCode(38) + 'gt;';
-  var QT = String.fromCharCode(38) + 'quot;';
-  var AP = String.fromCharCode(38) + '#39;';
-  return String(v).replace(/[&<>"']/g, function(ch){
-    var c = ch.charCodeAt(0);
-    if (c === 38) return AMP;
-    if (c === 60) return LT;
-    if (c === 62) return GT;
-    if (c === 34) return QT;
-    return AP;
-  });
-}
-
 function safeUrl(v){
-  // Only absolute http(s) links become hrefs; anything else (javascript:,
-  // data:, scheme-less or protocol-relative values) renders as text.
-  const s = String(v || '').trim();
-  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):(?=\/\/)/.exec(s);
-  if (!m) return null;
-  const scheme = m[1].toLowerCase();
-  if (scheme !== 'http' && scheme !== 'https') return null;
-  // A credential in the authority (https://user:pass@host/) would make the
-  // link open the host after @, not the one the text shows. Reject it.
+  // Only absolute https:// URLs may become links; anything else (http:,
+  // javascript:, data:, scheme-less, protocol-relative, empty/whitespace,
+  // or an authority with embedded credentials) renders as plain text.
+  const s = String(v == null ? '' : v).trim();
+  const m = /^([A-Za-z][A-Za-z0-9+.-]*):(?=\/\/)/.exec(s);
+  if (!m || m[1].toLowerCase() !== 'https') return null;
+  if (/[\s\u0000-\u001f\u007f<>\"]/.test(s)) return null;
   const authority = s.slice(s.indexOf('://') + 3).split(/[/?#]/, 1)[0];
-  if (authority.indexOf('@') !== -1) return null;
-  return escapeHtml(encodeURI(s));
+  if (!authority || authority.indexOf('@') !== -1) return null;
+  return s;
 }
 
-function cardHtml(p){
-  const badges = [];
-  badges.push('<span class="badge">' + escapeHtml(p.country) + '</span>');
-  badges.push('<span class="badge">' + escapeHtml(p.activityType) + '</span>');
-  if (p.sme) badges.push('<span class="badge sme-badge">SME</span>');
-  const url = safeUrl(p.projectUrl);
-  const siteUrl = safeUrl(p.website);
-  const site = siteUrl ? '<p><strong>Website:</strong> <a href="' + siteUrl + '" target="_blank" rel="noopener">' + escapeHtml(p.website) + '</a></p>'
-    : (p.website ? '<p><strong>Website:</strong> ' + escapeHtml(p.website) + '</p>' : '');
-  const link = url
-    ? '<a href="' + url + '" target="_blank" rel="noopener">' + escapeHtml(p.name) + '</a>'
-    : escapeHtml(p.name);
-  const cordis = url
-    ? '<a href="' + url + '" target="_blank" rel="noopener">' + escapeHtml(p.projectUrl) + '</a>'
-    : escapeHtml(p.projectUrl);
-  return '<h3>' + link + '</h3>' +
-    '<div>' + badges.join(' ') + '</div>' +
-    '<p><strong>Project:</strong> ' + escapeHtml(p.projectTitle) + ' <em>(' + escapeHtml(p.programme) + ')</em></p>' +
-    '<p><strong>CORDIS:</strong> ' + cordis + '</p>' + site;
+function linkOrText(value, href){
+  if (href) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = value;
+    return a;
+  }
+  return document.createTextNode(value == null ? '' : String(value));
+}
+
+// Build one result card with textContent only (no innerHTML with feed data).
+function cardElement(p){
+  const card = document.createElement('div');
+  card.className = 'result-card';
+  const h3 = document.createElement('h3');
+  h3.appendChild(linkOrText(p.name, safeUrl(p.projectUrl)));
+  card.appendChild(h3);
+  const badges = document.createElement('div');
+  const badge = function (txt, cls) {
+    const s = document.createElement('span');
+    s.className = cls;
+    s.textContent = txt == null ? '' : String(txt);
+    return s;
+  };
+  badges.appendChild(badge(p.country, 'badge'));
+  badges.appendChild(badge(p.activityType, 'badge'));
+  if (p.sme) badges.appendChild(badge('SME', 'badge sme-badge'));
+  card.appendChild(badges);
+  const proj = document.createElement('p');
+  const strong = document.createElement('strong');
+  strong.textContent = 'Project:';
+  proj.appendChild(strong);
+  proj.appendChild(document.createTextNode(' ' + (p.projectTitle || '') + ' '));
+  const em = document.createElement('em');
+  em.textContent = '(' + (p.programme || '') + ')';
+  proj.appendChild(em);
+  card.appendChild(proj);
+  const cordis = document.createElement('p');
+  const cs = document.createElement('strong');
+  cs.textContent = 'CORDIS:';
+  cordis.appendChild(cs);
+  cordis.appendChild(document.createTextNode(' '));
+  cordis.appendChild(linkOrText(p.projectUrl, safeUrl(p.projectUrl)));
+  card.appendChild(cordis);
+  if (p.website) {
+    const site = document.createElement('p');
+    const ss = document.createElement('strong');
+    ss.textContent = 'Website:';
+    site.appendChild(ss);
+    site.appendChild(document.createTextNode(' '));
+    site.appendChild(linkOrText(p.website, safeUrl(p.website)));
+    card.appendChild(site);
+  }
+  return card;
 }
 
 function lastResults(){
@@ -213,18 +232,18 @@ function render(){
   const copyStatus = document.getElementById('copyStatus');
   stats.textContent = filtered.length + ' partner' + (filtered.length !== 1 ? 's' : '') + ' found';
   copyStatus.textContent = '';
-  list.innerHTML = '';
+  list.textContent = '';
   if (filtered.length === 0){
     results.hidden = false;
-    list.innerHTML = '<p class="no-results">No partners match your criteria — try broadening your search.</p>';
+    const none = document.createElement('p');
+    none.className = 'no-results';
+    none.textContent = 'No partners match your criteria — try broadening your search.';
+    list.appendChild(none);
     return;
   }
   results.hidden = false;
   filtered.forEach(p => {
-    const card = document.createElement('div');
-    card.className = 'result-card';
-    card.innerHTML = cardHtml(p);
-    list.appendChild(card);
+    list.appendChild(cardElement(p));
   });
 }
 

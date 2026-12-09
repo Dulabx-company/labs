@@ -57,17 +57,21 @@ check('data fill removed the dead-topic-filter cause', !partners.every(p => !old
 check('fixed predicate finds what the old one found, and more',
   topic('marine').length >= partners.filter(p => oldPredicate(p, 'marine')).length);
 
-// 4. XSS escaping in the new cardHtml builder: pull the real function out of the page
-//    instead of re-implementing it, so a regression in the page fails here.
+// 4. DOM rendering: pull the real functions out of the page instead of
+//    re-implementing them, so a regression in the page fails here. Feed data
+//    is rendered with textContent only (no innerHTML sink), and only an
+//    absolute https:// URL without embedded credentials becomes a link.
 const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
 const inline = html.match(/<script>\n([\s\S]*?)<\/script>/);
 check('index.html has an inline script', !!inline);
 if (inline) {
+  check('index.html assigns no innerHTML', !/\.innerHTML\s*=/.test(inline[1]));
   // A DOM stub: only what the inline script touches.
   function makeEl() {
-    return { value: '', textContent: '', innerHTML: '', hidden: false, children: [],
+    return { value: '', textContent: '', hidden: false, className: '', href: '', target: '', rel: '', children: [],
       handlers: {},
       appendChild(c) { this.children.push(c); },
+      append(...cs) { cs.forEach(c => this.children.push(c)); },
       setAttribute() {},
       style: {},
       addEventListener(type, fn) { (this.handlers[type] = this.handlers[type] || []).push(fn); },
@@ -78,6 +82,7 @@ if (inline) {
   ids.forEach(id => { els[id] = makeEl(); });
   const document = { getElementById: id => els[id] || (els[id] = makeEl()),
     createElement: () => makeEl(),
+    createTextNode: (txt) => { const n = makeEl(); n.textContent = String(txt); return n; },
     execCommand: () => false,
     body: { appendChild() {}, removeChild() {} } };
   // URLSearchParams is a Web global, not a JS built-in, so the vm context needs it injected.
@@ -93,39 +98,42 @@ if (inline) {
     activityType: 'Type "quoted"', sme: true, website: "javascript:alert('x')",
     programme: 'Prog<script>', projectTitle: 'T<i>tle</i>', projectUrl: 'https://cordis.europa.eu/project/id/1' };
 
-  const card = sandbox.window;
-  // escapeHtml and cardHtml are declared in the inline script's scope; re-run it in a
-  // sandbox that exposes them by wrapping the source in an export statement.
+  // cardElement and safeUrl are declared in the inline script's scope; re-run
+  // it in a sandbox that exposes them by wrapping the source in an export.
   const exported = vm.runInContext(
-    '(function(){' + inline[1] + '; return {escapeHtml: escapeHtml, cardHtml: cardHtml, safeUrl: safeUrl, render: render, copyNames: copyNames, readUrlFilters: readUrlFilters, syncUrl: syncUrl};})()',
+    '(function(){' + inline[1] + '; return {cardElement: cardElement, safeUrl: safeUrl, render: render, copyNames: copyNames, readUrlFilters: readUrlFilters, syncUrl: syncUrl};})()',
     vmCtx);
-  check('escapeHtml is exposed by the page script', typeof exported.escapeHtml === 'function');
+  check('cardElement is exposed by the page script', typeof exported.cardElement === 'function');
 
-  const esc = exported.escapeHtml(evil.name);
-  check('escapeHtml turns < into <', esc.indexOf(String.fromCharCode(60)) === -1);
-  check('escapeHtml turns > into >', esc.indexOf(String.fromCharCode(62)) === -1);
-  check('escapeHtml keeps the text readable', esc.indexOf('img src=x onerror=alert(1)') !== -1);
-  check('escapeHtml doubles & into &amp;', exported.escapeHtml('A & B') ===
-    'A ' + String.fromCharCode(38) + 'amp; B');
+  function textOf(node) {
+    if (!node) return '';
+    if (node.children && node.children.length) return node.children.map(textOf).join('');
+    return node.textContent || '';
+  }
+  function hrefsOf(node, out) {
+    out = out || [];
+    if (!node) return out;
+    if (node.href) out.push(node.href);
+    (node.children || []).forEach(c => hrefsOf(c, out));
+    return out;
+  }
 
-  const cardOut = exported.cardHtml(evil);
-  check('cardHtml emits no raw < from data', cardOut.indexOf(String.fromCharCode(60) + 'img') === -1);
-  check('cardHtml keeps the CORDIS link path', cardOut.indexOf('https://cordis.europa.eu/project/id/1') !== -1);
-  check('javascript: website URL is percent-encoded', cardOut.indexOf('href="javascript:') === -1);
-  check('cardHtml renders the partner name text', cardOut.indexOf('Bad ' + String.fromCharCode(38) + 'lt;img src=x onerror=alert(1)' + String.fromCharCode(38) + 'gt;') !== -1);
-  check('cardHtml renders a javascript: website as text, not a link',
-    cardOut.indexOf('javascript:') !== -1 && cardOut.indexOf('href="javascript:') === -1);
+  const card = exported.cardElement(evil);
+  check('hostile name renders as literal text', textOf(card).indexOf('Bad <img src=x onerror=alert(1)>') !== -1);
+  check('hostile project title renders as literal text', textOf(card).indexOf('T<i>tle</i>') !== -1);
+  check('cardHtml keeps the CORDIS link path', hrefsOf(card).indexOf('https://cordis.europa.eu/project/id/1') !== -1);
+  check('javascript: website never becomes an href', hrefsOf(card).every(h => h.indexOf('javascript:') !== 0));
+  check('javascript: website renders as text, not a link',
+    textOf(card).indexOf("javascript:alert('x')") !== -1);
 
-  // 4b. Hardening (t_a6df18b0): the href attribute value itself must be
-  //     escaped, and only an absolute http(s):// URL may become a link.
-  //     A quote in the data must never break out of href="...".
+  // 4b. Hardening (t_25618d70): https-only, no empty/whitespace hrefs, no
+  //     embedded credentials. A quote or space in the data never reaches an
+  //     href attribute, because rejected values render as text nodes.
   const breakout = 'https://x.org/" onclick="alert(1)';
-  const breakoutOut = exported.cardHtml(Object.assign({}, evil, { website: breakout, projectUrl: 'https://cordis.europa.eu/project/id/1' }));
-  check('a quote in the website URL cannot break out of the href attribute',
-    breakoutOut.indexOf('" onclick="') === -1);
-  check('href attribute stays escaped (&quot;) for a quote-bearing URL',
-    breakoutOut.indexOf(String.fromCharCode(38) + 'quot;') !== -1 ||
-    breakoutOut.indexOf('%22') !== -1);
+  const breakoutCard = exported.cardElement(Object.assign({}, evil, { website: breakout, projectUrl: 'https://cordis.europa.eu/project/id/1' }));
+  check('a quote-bearing website URL is rejected by safeUrl', exported.safeUrl(breakout) === null);
+  check('no href contains an onclick breakout', hrefsOf(breakoutCard).every(h => h.indexOf('onclick') === -1));
+  check('quote-bearing website renders as text', textOf(breakoutCard).indexOf(breakout) !== -1);
   check('protocol-relative website renders as text, not a link',
     exported.safeUrl('//evil.example/x') === null);
   check('scheme-less website renders as text, not a link',
@@ -134,14 +142,23 @@ if (inline) {
     exported.safeUrl('/some/path') === null);
   check('empty website stays text (no link)',
     exported.safeUrl('') === null);
+  check('whitespace-only website stays text (no link)',
+    exported.safeUrl('   ') === null);
+  check('empty-authority https URL stays text (no link)',
+    exported.safeUrl('https://') === null && exported.safeUrl('https:///path') === null);
+  check('http website URL renders as text, not a link (https-only)',
+    exported.safeUrl('http://example.org/x') === null);
+  const httpCard = exported.cardElement(Object.assign({}, evil, { website: 'http://example.org/x' }));
+  check('http website text is shown but never linked',
+    hrefsOf(httpCard).indexOf('http://example.org/x') === -1 && textOf(httpCard).indexOf('http://example.org/x') !== -1);
   check('absolute https URL stays a link',
     exported.safeUrl('https://cordis.europa.eu/project/id/654008') === 'https://cordis.europa.eu/project/id/654008');
   check('userinfo-bearing URL renders as text, not a link',
-    exported.safeUrl('https://trusted.example@evil.example/x') === null);
+    exported.safeUrl('https://***@evil.example/x') === null);
   check('credential-bearing URL renders as text, not a link',
     exported.safeUrl('https://user:pass@evil.example/x') === null);
 
-  // 5. Copy-names: the click handler copies the currently filtered names, not the whole set.
+// 5. Copy-names: the click handler copies the currently filtered names, not the whole set.
   //    copyNames() returns a promise, so the checks run on a microtask flush.
   const before = partners.filter(p => p.country === 'France').map(p => p.name);
   els.country.value = 'France';
