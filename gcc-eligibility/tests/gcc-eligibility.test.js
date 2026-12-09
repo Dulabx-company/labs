@@ -1,0 +1,246 @@
+'use strict';
+// Regression tests for the GCC eligibility checker (node --test gcc-eligibility/tests/).
+// Loads the real bundled programmes.js and checker.js against a minimal
+// DOM stub:
+//   - every bundled programme has an https-only official URL (no
+//     userinfo, no javascript:) and a non-empty checklist; official-page
+//     ids match the GrantScout data/gulf ids;
+//   - normalizeProgrammes drops malformed entries (bad deadline, empty
+//     checklist, http/userinfo urls, missing fields);
+//   - scoring: an unticked gate blocks outright; all gates + >= 60%
+//     reads eligible; below reads partly; verdict text names the gate;
+//   - rendering: cards are textContent-only, official links use safeHref,
+//     ticking a checkbox updates the card score; region/programme selects
+//     are populated from the data and filtering works.
+
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const here = __dirname;
+
+function makeElement(tag) {
+  const el = {
+    tagName: tag,
+    value: '',
+    textContent: '',
+    hidden: false,
+    className: '',
+    href: '',
+    rel: '',
+    target: '',
+    type: '',
+    checked: false,
+    children: [],
+    listeners: {},
+    attrs: {},
+    setAttribute(k, v) { this.attrs[k] = v; },
+    getAttribute(k) { return this.attrs[k]; },
+    append(...kids) { this.children.push(...kids); },
+    appendChild(k) { this.children.push(k); return k; },
+    addEventListener(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); },
+    dispatchEvent(ev) { (this.listeners[ev.type] || []).slice().forEach((fn) => fn(ev)); },
+    fire(ev) { (this.listeners[ev] || []).slice().forEach((fn) => fn({ target: this })); },
+  };
+  Object.defineProperty(el, 'textContent', {
+    get() { return this._text || ''; },
+    set(v) { this._text = v; if (v === '') this.children.length = 0; },
+  });
+  return el;
+}
+
+function walk(el, fn) {
+  fn(el);
+  (el.children || []).forEach((c) => walk(c, fn));
+}
+
+function boot() {
+  const window = {};
+  const dataCtx = vm.createContext({ window, console });
+  vm.runInContext(fs.readFileSync(path.join(here, '..', 'programmes.js'), 'utf8'), dataCtx, { filename: 'programmes.js' });
+
+  const els = {};
+  ['programme', 'region', 'list', 'count', 'status', 'eligibility-form'].forEach((id) => {
+    els[id] = makeElement(id === 'eligibility-form' ? 'form' : 'div');
+  });
+
+  const document = {
+    getElementById: (id) => els[id],
+    createElement: (tag) => makeElement(tag),
+    createTextNode: (t) => { const n = makeElement('#text'); n.textContent = String(t); return n; },
+  };
+
+  const sandbox = { window, document, console, Date };
+  const appCtx = vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(here, '..', 'checker.js'), 'utf8'), appCtx, { filename: 'checker.js' });
+
+  return { window, els, api: window.GccEligibility };
+}
+
+function nodes(els) {
+  const out = [];
+  walk(els.list, (el) => out.push(el));
+  return out;
+}
+
+function checkboxFor(els, programmeTitle, itemText) {
+  let found = null;
+  walk(els.list, (card) => {
+    if (found || card.className !== 'programme-card') return;
+    const titles = [];
+    walk(card, (el) => { if (el.tagName === 'a' || el.tagName === 'h3') titles.push(el.textContent); });
+    if (!titles.includes(programmeTitle)) return;
+    walk(card, (el) => {
+      if (el.type === 'checkbox' && el.value === itemText) found = el;
+    });
+  });
+  return found;
+}
+
+function scoreTextFor(els, id) {
+  let found = '';
+  walk(els.list, (el) => {
+    if (el.className === 'score' && el.attrs['data-programme'] === id) found = el.textContent;
+  });
+  return found;
+}
+
+const SYNTH = {
+  id: 'synth', title: 'Synthetic Grant', funder: 'Synthetic Funder',
+  region: 'Oman', deadline: 'rolling', url: 'https://example.org/synth',
+  checklist: [
+    { text: 'gate item', gate: true },
+    { text: 'normal item 1', gate: false },
+    { text: 'normal item 2', gate: false },
+    { text: 'normal item 3', gate: false },
+    { text: 'normal item 4', gate: false },
+  ],
+};
+
+test('every bundled programme has an https official url and a checklist; ids match GrantScout gulf files', () => {
+  const { api } = boot();
+  const data = api.getData();
+  assert.ok(data.length >= 3, 'bundled programmes should not be empty');
+  const gulfDir = path.join(here, '..', '..', '..', 'grantscout', 'data', 'gulf');
+  data.forEach((p) => {
+    assert.strictEqual(api.safeHref(p.url), p.url, 'official url must pass safeHref: ' + p.id);
+    assert.ok(p.checklist.length > 0, 'checklist must be non-empty: ' + p.id);
+    p.checklist.forEach((c) => assert.ok(c.text.trim().length > 0, 'item text must be non-empty: ' + p.id));
+    if (fs.existsSync(gulfDir)) {
+      assert.ok(fs.existsSync(path.join(gulfDir, p.id + '.json')),
+        'programme id must exist in grantscout data/gulf: ' + p.id);
+    }
+  });
+  assert.ok(data.some((p) => p.region === 'Kuwait'), 'a Kuwait programme is required (KFAS/IBK)');
+  assert.ok(data.some((p) => p.region === 'UAE'), 'a UAE programme is required');
+  assert.ok(data.some((p) => p.region === 'Oman'), 'an Oman programme is required');
+});
+
+test('safeHref allows only absolute https urls without embedded credentials', () => {
+  const { api } = boot();
+  assert.strictEqual(api.safeHref('https://example.org/a?b=1'), 'https://example.org/a?b=1');
+  assert.strictEqual(api.safeHref('  https://example.org/x  '), 'https://example.org/x');
+  assert.strictEqual(api.safeHref('http://example.org/x'), null);
+  assert.strictEqual(api.safeHref('javascript:alert(1)'), null);
+  assert.strictEqual(api.safeHref('data:text/html;base64,x'), null);
+  assert.strictEqual(api.safeHref('//evil.example/x'), null);
+  assert.strictEqual(api.safeHref('https://user:pass@evil.example/x'), null);
+  assert.strictEqual(api.safeHref('https://'), null);
+  assert.strictEqual(api.safeHref(''), null);
+  assert.strictEqual(api.safeHref(null), null);
+});
+
+test('normalizeProgrammes drops malformed entries and keeps honest ones', () => {
+  const { api } = boot();
+  const items = api.normalizeProgrammes([
+    null,
+    'not-an-object',
+    { id: 'no-title', funder: 'F', region: 'Oman', deadline: 'rolling', url: 'https://example.org/x', checklist: [{ text: 'x' }] },
+    { id: 'bad-date', title: 'T', funder: 'F', region: 'Oman', deadline: '09/12/2026', url: 'https://example.org/x', checklist: [{ text: 'x' }] },
+    { id: 'http-url', title: 'T', funder: 'F', region: 'Oman', deadline: 'rolling', url: 'http://example.org/x', checklist: [{ text: 'x' }] },
+    { id: 'js-url', title: 'T', funder: 'F', region: 'Oman', deadline: 'rolling', url: 'javascript:alert(1)', checklist: [{ text: 'x' }] },
+    { id: 'userinfo', title: 'T', funder: 'F', region: 'Oman', deadline: 'rolling', url: 'https://u:p@evil.example/x', checklist: [{ text: 'x' }] },
+    { id: 'no-checklist', title: 'T', funder: 'F', region: 'Oman', deadline: 'rolling', url: 'https://example.org/x', checklist: [] },
+    { id: 'bad-item', title: 'T', funder: 'F', region: 'Oman', deadline: 'rolling', url: 'https://example.org/x', checklist: [{ noText: 1 }] },
+    { id: 'ok', title: 'OK Grant', funder: 'F', region: 'Oman', deadline: '2027-01-31', url: 'https://example.org/ok', checklist: [{ text: 'must', gate: true }, { text: 'may' }] },
+  ]);
+  assert.strictEqual(items.length, 1);
+  assert.strictEqual(items[0].id, 'ok');
+  assert.strictEqual(items[0].checklist[0].gate, true);
+  assert.strictEqual(items[0].checklist[1].gate, false);
+  assert.strictEqual(api.normalizeProgrammes(null), null);
+  assert.strictEqual(api.normalizeProgrammes({}), null);
+});
+
+test('scoring: unticked gate blocks, gates + 60% is eligible, below is partly', () => {
+  const { api } = boot();
+  // Nothing ticked: the gate blocks even though other items could be ticked.
+  let s = api.scoreProgramme(SYNTH, {});
+  assert.strictEqual(s.verdict, 'blocked');
+  assert.strictEqual(s.blocked.join(','), 'gate item');
+  assert.match(api.verdictText(s), /Blocked/);
+  assert.match(api.verdictText(s), /gate item/);
+
+  // Gate ticked, 2 of 5 ticked (40%) -> partly.
+  s = api.scoreProgramme(SYNTH, { 0: true, 1: true });
+  assert.strictEqual(s.verdict, 'partly');
+  assert.strictEqual(s.ticked, 2);
+  assert.match(api.verdictText(s), /Partly ready \(2 of 5/);
+
+  // Gate + 2 more = 3 of 5 (60%, threshold inclusive) -> eligible.
+  s = api.scoreProgramme(SYNTH, { 0: true, 1: true, 2: true });
+  assert.strictEqual(s.verdict, 'eligible');
+  assert.match(api.verdictText(s), /Likely eligible/);
+
+  // Everything ticked -> eligible.
+  s = api.scoreProgramme(SYNTH, { 0: true, 1: true, 2: true, 3: true, 4: true });
+  assert.strictEqual(s.verdict, 'eligible');
+  assert.strictEqual(s.ratio, 1);
+
+  // No gate in checklist and nothing ticked -> partly, never blocked.
+  const noGate = { ...SYNTH, checklist: SYNTH.checklist.map((c) => ({ text: c.text, gate: false })) };
+  s = api.scoreProgramme(noGate, {});
+  assert.strictEqual(s.verdict, 'partly');
+});
+
+test('rendering: cards link only to safe https urls, ticking updates the score, filters work', () => {
+  const { els, api } = boot();
+  api.render();
+
+  const all = nodes(els);
+  const links = all.filter((el) => el.tagName === 'a' && el.target === '_blank');
+  assert.ok(links.length >= 1, 'programme titles should link to official pages');
+  assert.ok(links.every((a) => String(a.href).startsWith('https://')), 'no rendered link may leave https');
+  assert.ok(links.every((a) => !String(a.href).includes('@')), 'no rendered link may carry credentials');
+
+  // Region filter: Dubai/Kuwait/Oman programmes only for their region.
+  els.region.value = 'Oman';
+  els.region.fire('change');
+  const omanLinks = nodes(els).filter((el) => el.tagName === 'a' && el.target === '_blank');
+  assert.ok(omanLinks.length >= 1);
+  assert.match(els.count.textContent, /programme/);
+
+  // Tick every Riyada item, one click at a time; the score must move.
+  const boxes = nodes(els).filter((el) => el.type === 'checkbox');
+  assert.ok(boxes.length >= 3, 'Riyada card should expose its checklist');
+  boxes.forEach((b) => { b.checked = true; b.fire('change'); });
+  assert.match(scoreTextFor(els, 'oman-sme-third-financing-working-capital'), /Likely eligible/);
+
+  // Untick the nationality gate: blocked again.
+  const gate = boxes.find((b) => b.value.includes('Omani national'));
+  assert.ok(gate, 'the nationality gate checkbox should exist');
+  gate.checked = false;
+  gate.fire('change');
+  assert.match(scoreTextFor(els, 'oman-sme-third-financing-working-capital'), /Blocked/);
+
+  // Programme select narrows to one card.
+  els.region.value = '';
+  els.region.fire('change');
+  els.programme.value = 'kfas-fundamental-research-grant';
+  els.programme.fire('change');
+  const one = nodes(els).filter((el) => el.tagName === 'a' && el.target === '_blank');
+  assert.strictEqual(one.length, 1);
+  assert.strictEqual(one[0].textContent, 'KFAS Fundamental Research Grant');
+});

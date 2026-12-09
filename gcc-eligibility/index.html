@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GCC Grant Eligibility Checker — Dulabx Labs</title>
+<meta name="description" content="Tick the official criteria for GCC grant programmes (KFAS, Khalifa Fund, Oman Future Fund, Riyada) and see a readiness score. Guidance only — confirm on the official funder page.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:auto;padding:1.5rem}
+  .controls{display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin:1rem 0}
+  .controls label{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);gap:.25rem}
+  select{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
+  .programme-card{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:var(--surface)}
+  .programme-card h3{margin:0 0 .4rem}
+  .programme-card .meta{margin:.2rem 0;font-size:.85rem;color:#888}
+  .checklist{margin:.5rem 0;padding-left:1.2rem}
+  .checklist li{margin:.35rem 0}
+  .score{font-weight:600;margin:.6rem 0 .2rem}
+  .note{font-size:.8rem;font-style:italic;color:var(--muted)}
+  #status,#count{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>GCC Grant Eligibility Checker</h1>
+    <p class="tagline">Official criteria, ticked against your situation.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+
+  <p>Pick a programme, tick the checklist items that apply to you, and see a
+  readiness score. Items marked <strong>required by the funder</strong> are
+  gates: until one is ticked the programme is blocked. Criteria are
+  paraphrased from the official funder page linked on each card (pages
+  verified 2026-12-09). <strong>Guidance only, not application advice</strong> —
+  confirm every criterion on the official page before applying.</p>
+
+  <form id="eligibility-form">
+    <div class="controls">
+      <label>Region
+        <select id="region">
+          <option value="">All regions</option>
+        </select>
+      </label>
+      <label>Programme
+        <select id="programme">
+          <option value="">All programmes</option>
+        </select>
+      </label>
+    </div>
+  </form>
+
+  <p id="status" aria-live="polite"></p>
+  <p id="count"></p>
+  <div id="list"></div>
+</main>
+<footer>
+  <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open.
+  Programmes and deadlines come from the
+  <a href="https://dulabx-company.github.io/grantscout/">GrantScout</a> dataset;
+  criteria from each funder's official page — confirm there before you apply.</p>
+</footer>
+<script src="programmes.js"></script>
+<script src="checker.js"></script>
+</body>
+</html>
