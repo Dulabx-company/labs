@@ -181,8 +181,8 @@ test('live feed replaces the bundled copy; past dropped, rolling kept, ICS dated
     api.getData().map((g) => g.id).sort().join(','),
     'live-eu-1,live-evil-1,live-gcc-1,live-rolling-1');
   assert.match(els.region.children[0].textContent, /^All regions \(4\)$/);
-  assert.ok(els.region.children.some((c) => c.value === 'Saudi Arabia'),
-    'a rolling-only region (Saudi Arabia) must appear in the select');
+  assert.ok(els.region.children.some((c) => c.value === 'Gulf'),
+    'the Gulf bucket (incl. the rolling-only Saudi Arabia rows) must appear in the select');
 
   // Count text reflects the live rows.
   els.region.value = '';
@@ -190,9 +190,10 @@ test('live feed replaces the bundled copy; past dropped, rolling kept, ICS dated
   assert.match(els.count.textContent, /^4 open deadlines across all regions$/);
 
   // GCC ICS carries exactly the one dated GCC grant; the rolling Saudi grant
-  // has no date and must not become an event.
-  const { blob, countText } = downloadForRegion(booted, 'GCC');
-  assert.match(countText, /in GCC$/);
+  // has no date and must not become an event. (Both sit in the Gulf bucket
+  // now that per-state rows are grouped.)
+  const { blob, countText } = downloadForRegion(booted, 'Gulf');
+  assert.match(countText, /in Gulf$/);
   const lines = unfold(blob._parts);
   assert.strictEqual(lines.filter((l) => l === 'BEGIN:VEVENT').length, 1);
   assert.ok(lines.some((l) => l === 'DTSTART;VALUE=DATE:20990201'));
@@ -281,19 +282,21 @@ test('a GCC region is offered in the select and the ICS for it is well-formed', 
   const booted = boot(null);
   const { els, window } = booted;
 
-  // GCC must be an available region option.
-  const gccOption = els.region.children.find((c) => c.value === 'GCC');
-  assert.ok(gccOption, 'GCC should be an option in the region select');
+  // The grouped Gulf bucket (every GCC-state row, including region "GCC"
+  // itself) is offered in the region select.
+  const gulfOption = els.region.children.find((c) => c.value === 'Gulf');
+  assert.ok(gulfOption, 'Gulf should be an option in the region select');
+  assert.match(gulfOption.textContent, /^Gulf \(\d+\)$/);
 
   // Expected event count = dated grants on screen (the normalized bundled
-  // data: deduped by id, past deadlines dropped) whose region is "GCC".
+  // data: deduped by id, past deadlines dropped) in the Gulf bucket.
   const all = booted.api.getData();
-  const expected = all.filter((g) => g.region === 'GCC' && /^\d{4}-\d{2}-\d{2}$/.test(g.deadline)).length;
-  assert.ok(expected > 0, 'there should be at least one GCC grant with an open deadline');
+  const expected = all.filter((g) => booted.api.isGulfRegion(g.region) && /^\d{4}-\d{2}-\d{2}$/.test(g.deadline)).length;
+  assert.ok(expected > 0, 'there should be at least one Gulf grant with an open deadline');
 
-  const { blob, countText } = downloadForRegion(booted, 'GCC');
-  assert.ok(blob, 'downloading the GCC region should build a Blob');
-  assert.match(countText, /in GCC$/);
+  const { blob, countText } = downloadForRegion(booted, 'Gulf');
+  assert.ok(blob, 'downloading the Gulf region should build a Blob');
+  assert.match(countText, /in Gulf$/);
 
   const ics = blob._parts;
   assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'), 'ICS must open with BEGIN:VCALENDAR');
@@ -304,7 +307,7 @@ test('a GCC region is offered in the select and the ICS for it is well-formed', 
   const lines = unfold(ics);
   const begin = lines.filter((l) => l === 'BEGIN:VEVENT').length;
   const end = lines.filter((l) => l === 'END:VEVENT').length;
-  assert.strictEqual(begin, expected, `GCC ICS should carry ${expected} VEVENTs`);
+  assert.strictEqual(begin, expected, `Gulf ICS should carry ${expected} VEVENTs`);
   assert.strictEqual(end, begin, 'every VEVENT must be closed');
 
   // Every physical line (after folding) must stay within the RFC 5545
@@ -320,7 +323,7 @@ test('a GCC region is offered in the select and the ICS for it is well-formed', 
   assert.ok(lines.some((l) => /^URL:https:\/\//.test(l)), 'event URL present');
 });
 
-test('an EU ICS downloads for the EU region too (parity with GCC)', () => {
+test('an EU ICS downloads for the EU region too (parity with Gulf)', () => {
   const booted = boot(null);
   const all = booted.api.getData();
   const expected = all.filter((g) => g.region === 'EU' && /^\d{4}-\d{2}-\d{2}$/.test(g.deadline)).length;
@@ -330,4 +333,55 @@ test('an EU ICS downloads for the EU region too (parity with GCC)', () => {
   const lines = unfold(blob._parts);
   const begin = lines.filter((l) => l === 'BEGIN:VEVENT').length;
   assert.strictEqual(begin, expected, `EU ICS should carry ${expected} VEVENTs`);
+});
+
+test('per-region buckets: Gulf groups every GCC state, EU stays separate, All is everything', () => {
+  const { api } = boot(null);
+  const data = [
+    { id: 'g1', title: 'Saudi grant', funder: 'F', region: 'Saudi Arabia', deadline: '2099-01-01', url: 'https://example.org/sa' },
+    { id: 'g2', title: 'UAE grant', funder: 'F', region: 'UAE', deadline: '2099-01-02', url: 'https://example.org/ae' },
+    { id: 'g3', title: 'Qatar grant', funder: 'F', region: 'Qatar', deadline: '2099-01-03', url: 'https://example.org/qa' },
+    { id: 'g4', title: 'Oman grant', funder: 'F', region: 'Oman', deadline: '2099-01-04', url: 'https://example.org/om' },
+    { id: 'g5', title: 'Kuwait grant', funder: 'F', region: 'Kuwait', deadline: '2099-01-05', url: 'https://example.org/kw' },
+    { id: 'g6', title: 'Bahrain grant', funder: 'F', region: 'Bahrain', deadline: '2099-01-06', url: 'https://example.org/bh' },
+    { id: 'g7', title: 'GCC-wide grant', funder: 'F', region: 'GCC', deadline: '2099-01-07', url: 'https://example.org/gcc' },
+    { id: 'g8', title: 'Rolling Gulf grant', funder: 'F', region: 'UAE', deadline: 'rolling', url: 'https://example.org/roll' },
+    { id: 'e1', title: 'EU grant', funder: 'F', region: 'EU', deadline: '2099-02-01', url: 'https://example.org/eu' },
+    { id: 'x1', title: 'Other region grant', funder: 'F', region: 'UK', deadline: '2099-03-01', url: 'https://example.org/uk' },
+  ];
+
+  // Bucket list: All first, then Gulf, then every non-Gulf region (EU, UK).
+  const buckets = api.regionBuckets(data).map((b) => b.value).join(',');
+  assert.strictEqual(buckets, ',Gulf,EU,UK');
+
+  // Gulf = all six states + the regional GCC label + the rolling row.
+  const gulfIds = api.grantsForRegion(data, 'Gulf').map((g) => g.id).sort().join(',');
+  assert.strictEqual(gulfIds, 'g1,g2,g3,g4,g5,g6,g7,g8');
+  assert.ok(api.isGulfRegion('Saudi Arabia') && api.isGulfRegion('GCC'));
+  assert.ok(!api.isGulfRegion('EU') && !api.isGulfRegion('UK'));
+
+  // EU and unknown regions stay exact matches; All covers everything.
+  assert.strictEqual(api.grantsForRegion(data, 'EU').map((g) => g.id).join(','), 'e1');
+  assert.strictEqual(api.grantsForRegion(data, 'UK').map((g) => g.id).join(','), 'x1');
+  assert.strictEqual(api.grantsForRegion(data, '').length, data.length);
+
+  // Filenames carry the bucket slug; rolling rows never enter the ICS.
+  assert.strictEqual(api.regionSlug('Gulf'), 'gulf');
+  assert.strictEqual(api.regionSlug('EU'), 'eu');
+  assert.strictEqual(api.regionSlug(''), 'all');
+  const gulfIcs = unfold(api.toICS(api.sorted(api.grantsForRegion(data, 'Gulf'))));
+  assert.strictEqual(gulfIcs.filter((l) => l === 'BEGIN:VEVENT').length, 7,
+    'Gulf ICS holds the 7 dated Gulf grants; the rolling one is listed but not downloaded');
+  assert.ok(!gulfIcs.some((l) => l.includes('Rolling Gulf grant')));
+});
+
+test('live feed first paint offers All / Gulf / EU buckets with feed counts', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const values = booted.els.region.children.map((c) => c.value);
+  assert.deepStrictEqual(values, ['', 'Gulf', 'EU']);
+  const labels = booted.els.region.children.map((c) => c.textContent);
+  assert.strictEqual(labels[0], 'All regions (4)');
+  assert.strictEqual(labels[1], 'Gulf (2)');
+  assert.strictEqual(labels[2], 'EU (2)');
 });
