@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grant Alerts — Dulabx Labs</title>
-<meta name="description" content="Grants closing in the next 30 days from the GrantScout public dataset, soonest first.">
+<meta name="description" content="Grants closing in the next 30 days from the GrantScout public dataset, soonest first. Register interest in email alerts — nothing is sent yet.">
 <link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
@@ -15,6 +15,11 @@ td a{color:var(--accent)}
 .date{white-space:nowrap;font-variant-numeric:tabular-nums}
 .badge{display:inline-block;padding:.1rem .45rem;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:.75rem;white-space:nowrap}
 footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
+#subscribe{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin-top:1.5rem}
+#subscribe h2{margin-top:0;font-size:1.1rem}
+#subscribe-form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#subscribe-form input[type=email]{flex:1 1 16rem;padding:.45rem .6rem;background:transparent;color:inherit;border:1px solid #1a2133;border-radius:.35rem;font-size:1rem}
+#subscribe-status{color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
@@ -35,6 +40,19 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <tbody id="rows"></tbody>
     </table>
     <p id="empty" hidden>No grants close in the next 30 days.</p>
+  </section>
+  <section id="subscribe">
+    <h2>Get a heads-up when alerts launch</h2>
+    <p>Register interest in the 30-day closing digest by email. <strong>No email is
+    sent yet</strong> — alerts are not live until early access opens, and your address
+    stays in this browser only (nothing leaves this page, no sign-up on a server).</p>
+    <form id="subscribe-form" novalidate>
+      <label for="subscribe-email">Email</label>
+      <input id="subscribe-email" name="email" type="email" autocomplete="email" required>
+      <button type="submit" class="btn">Register interest</button>
+    </form>
+    <p id="subscribe-status" role="status" aria-live="polite"></p>
+    <button id="subscribe-remove" type="button" class="btn" hidden>Remove my email</button>
   </section>
 </main>
 <footer>

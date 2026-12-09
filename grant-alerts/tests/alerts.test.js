@@ -7,7 +7,10 @@
 //     past and "rolling" entries are dropped;
 //   - only absolute https grant urls become links, and urls with embedded
 //     credentials (userinfo) never become links;
-//   - the "closing soon" badge appears only for grants due within 7 days.
+//   - the "closing soon" badge appears only for grants due within 7 days;
+//   - the browser-local email subscription validates, stores to
+//     localStorage, shows a confirmation, and removes cleanly — nothing
+//     is ever sent anywhere (fetch stays the grant feed only).
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -38,6 +41,9 @@ function makeElement(tag) {
     addEventListener(ev, fn) {
       (this.listeners[ev] = this.listeners[ev] || []).push(fn);
     },
+    dispatchEvent(ev) {
+      (this.listeners[ev.type] || []).slice().forEach((fn) => fn(ev));
+    },
     fire(ev) {
       (this.listeners[ev] || []).slice().forEach((fn) => fn({ target: this }));
     },
@@ -62,17 +68,41 @@ function walk(el, fn) {
   (el.children || []).forEach((c) => walk(c, fn));
 }
 
+function makeStorage(seed) {
+  const data = { ...(seed || {}) };
+  return {
+    getItem(k) {
+      return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null;
+    },
+    setItem(k, v) {
+      data[k] = String(v);
+    },
+    removeItem(k) {
+      delete data[k];
+    },
+    _dump() {
+      return data;
+    },
+  };
+}
+
 // Boot alerts.js. fetchImpl: null = no fetch (bundled-only run),
 // 'reject' = fetch fails, otherwise a (url) => Promise<response> stub.
-function boot(fetchImpl) {
+// opts.storage: omit = undefined localStorage; null = throwing storage;
+// otherwise a seed object for a working localStorage stub.
+function boot(fetchImpl, opts) {
+  opts = opts || {};
   const window = {};
   const dataCtx = vm.createContext({ window, console });
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'grants.js'), 'utf8'), dataCtx, { filename: 'grants.js' });
 
   const els = {};
-  ['rows', 'count', 'empty', 'hint', 'scope'].forEach((id) => {
-    els[id] = makeElement('div');
-  });
+  ['rows', 'count', 'empty', 'hint', 'scope',
+   'subscribe-form', 'subscribe-email', 'subscribe-status', 'subscribe-remove']
+    .forEach((id) => {
+      els[id] = makeElement(id.split('-').pop());
+    });
+  els['subscribe-remove'].hidden = true;
 
   const document = {
     getElementById: (id) => els[id],
@@ -88,10 +118,20 @@ function boot(fetchImpl) {
   const sandbox = { window, document, console, Date };
   if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
   else if (fetchImpl === 'reject') sandbox.fetch = () => Promise.reject(new Error('offline'));
+  if (Object.prototype.hasOwnProperty.call(opts, 'storage')) {
+    if (opts.storage === null) {
+      sandbox.localStorage = Object.create(null, {
+        getItem: { get() { throw new Error('storage blocked'); } },
+        setItem: { get() { throw new Error('storage blocked'); } },
+      });
+    } else {
+      sandbox.localStorage = makeStorage(opts.storage);
+    }
+  }
   const appCtx = vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'alerts.js'), 'utf8'), appCtx, { filename: 'alerts.js' });
 
-  return { window, els, api: window.GrantAlerts };
+  return { window, els, api: window.GrantAlerts, storage: sandbox.localStorage };
 }
 
 function liveResponse(items) {
@@ -211,4 +251,71 @@ test('fetch failure keeps the bundled closing-soon snapshot on screen', async ()
   assert.ok(inWindow > 0, 'the bundled snapshot should carry grants still in the window');
   assert.match(els.count.textContent, new RegExp('^' + inWindow + ' grant'));
   assert.ok(els.hint.textContent.includes('bundled'), 'the fallback should be signposted to the reader');
+});
+
+test('subscription stores a valid email locally, confirms honestly, and removes cleanly', async () => {
+  const fetched = [];
+  const booted = boot((url) => {
+    fetched.push(url);
+    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(LIVE) });
+  }, { storage: {} });
+  const { els, api, storage } = booted;
+  await api.ready;
+
+  assert.strictEqual(api.SUBSCRIBE_KEY, 'grant-alerts-email');
+  assert.strictEqual(api.storedEmail(), '');
+  assert.strictEqual(els['subscribe-remove'].hidden, true);
+  assert.strictEqual(els['subscribe-status'].textContent, '');
+
+  els['subscribe-email'].value = '  founder@example.org  ';
+  els['subscribe-form'].dispatchEvent({ type: 'submit', preventDefault() {} });
+
+  assert.strictEqual(storage._dump()[api.SUBSCRIBE_KEY], 'founder@example.org');
+  assert.strictEqual(api.storedEmail(), 'founder@example.org');
+  assert.match(els['subscribe-status'].textContent, /founder@example\.org/);
+  assert.match(els['subscribe-status'].textContent, /no email is sent/i);
+  assert.strictEqual(els['subscribe-remove'].hidden, false);
+  // Nothing went anywhere: the only fetch on this page is the grant feed.
+  assert.deepStrictEqual(fetched, [api.FEED_URL]);
+
+  els['subscribe-remove'].dispatchEvent({ type: 'click' });
+  assert.strictEqual(storage._dump()[api.SUBSCRIBE_KEY], undefined);
+  assert.strictEqual(api.storedEmail(), '');
+  assert.strictEqual(els['subscribe-email'].value, '');
+  assert.strictEqual(els['subscribe-remove'].hidden, true);
+  assert.match(els['subscribe-status'].textContent, /removed/i);
+});
+
+test('subscription rejects malformed emails and stores nothing', () => {
+  const { els, api, storage } = boot(null, { storage: {} });
+  ['not-an-email', 'a@b', 'a b@c.d', '@example.org', '', '   '].forEach((bad) => {
+    els['subscribe-email'].value = bad;
+    const result = api.handleSubscribeSubmit({ preventDefault() {} });
+    assert.strictEqual(result.ok, false, 'should reject: ' + JSON.stringify(bad));
+    assert.strictEqual(storage._dump()[api.SUBSCRIBE_KEY], undefined);
+    assert.match(els['subscribe-status'].textContent, /valid email/i);
+  });
+  assert.strictEqual(api.isEmailLike('a@b.co'), true);
+  assert.strictEqual(api.isEmailLike('a@b'), false);
+  assert.strictEqual(api.isEmailLike(null), false);
+});
+
+test('subscription rehydrates from storage and survives absent or blocked storage', () => {
+  const seeded = boot(null, { storage: { 'grant-alerts-email': 'saved@example.org' } });
+  assert.match(
+    seeded.els['subscribe-status'].textContent,
+    /saved@example\.org/,
+    'a returning visitor sees their saved address');
+  assert.strictEqual(seeded.els['subscribe-remove'].hidden, false);
+  assert.strictEqual(seeded.els['subscribe-email'].value, 'saved@example.org');
+
+  const absent = boot(null);
+  absent.els['subscribe-email'].value = 'a@b.co';
+  assert.strictEqual(absent.api.handleSubscribeSubmit({ preventDefault() {} }).ok, false);
+  assert.match(absent.els['subscribe-status'].textContent, /nothing was sent/i);
+
+  const blocked = boot(null, { storage: null });
+  blocked.els['subscribe-email'].value = 'a@b.co';
+  assert.strictEqual(blocked.api.handleSubscribeSubmit({ preventDefault() {} }).ok, false);
+  assert.match(blocked.els['subscribe-status'].textContent, /nothing was sent/i);
 });

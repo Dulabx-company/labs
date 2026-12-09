@@ -11,9 +11,16 @@
 // Rendering is textContent-only (never innerHTML). Only absolute https://
 // URLs become links — URLs with embedded credentials (userinfo) are rejected
 // too, because the host a reader sees is not the host the link opens.
+//
+// Browser-local email subscription: registering stores the address in
+// localStorage only (key SUBSCRIBE_KEY) so we can show it back, offer a
+// remove action, and prove no backend exists yet. Nothing is ever sent;
+// the page copy says reminders are not being sent until early access opens.
+// The address is rendered via textContent only.
 
 var FEED_URL = 'https://dulabx-company.github.io/grantscout/grants.json';
 var WINDOW_DAYS = 30;
+var SUBSCRIBE_KEY = 'grant-alerts-email';
 
 // Only absolute https:// URLs may become links. Whitespace, quotes or angle
 // brackets are rejected outright, as is any authority containing '@'
@@ -81,6 +88,104 @@ function daysUntil(dateStr) {
 
 function bundledData() {
   return window.ALERT_GRANTS || [];
+}
+
+// --- Browser-local subscription (no backend, nothing sent) ---
+
+function isEmailLike(s) {
+  return typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
+}
+
+// Storage may be absent (private mode, tests). Every access is guarded.
+function emailStorage() {
+  try {
+    return (typeof localStorage !== 'undefined' && localStorage) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function storedEmail() {
+  var store = emailStorage();
+  if (!store) return '';
+  try {
+    var v = store.getItem(SUBSCRIBE_KEY);
+    return typeof v === 'string' ? v : '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function storeEmail(email) {
+  var store = emailStorage();
+  if (!store) return false;
+  try {
+    store.setItem(SUBSCRIBE_KEY, email);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function clearStoredEmail() {
+  var store = emailStorage();
+  if (!store) return;
+  try {
+    store.removeItem(SUBSCRIBE_KEY);
+  } catch (e) {
+    // Nothing to remove if storage is blocked.
+  }
+}
+
+var subForm = document.getElementById('subscribe-form');
+var subInput = document.getElementById('subscribe-email');
+var subStatus = document.getElementById('subscribe-status');
+var subRemove = document.getElementById('subscribe-remove');
+
+function refreshSubscribeUI() {
+  var saved = storedEmail();
+  if (subRemove) subRemove.hidden = !saved;
+  if (subInput && saved) subInput.value = saved;
+  if (subStatus) {
+    subStatus.textContent = saved
+      ? 'Registered for the launch heads-up: ' + saved +
+        ' (saved in this browser only — no email is sent until early access opens).'
+      : '';
+  }
+}
+
+function handleSubscribeSubmit(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  var email = subInput ? String(subInput.value || '').trim() : '';
+  if (!isEmailLike(email)) {
+    if (subStatus) {
+      subStatus.textContent = 'Please enter a valid email address (nothing was saved).';
+    }
+    return { ok: false };
+  }
+  if (!storeEmail(email)) {
+    if (subStatus) {
+      subStatus.textContent = 'This browser will not save the address — nothing was sent.';
+    }
+    return { ok: false };
+  }
+  refreshSubscribeUI();
+  return { ok: true, email: email };
+}
+
+function handleSubscribeRemove() {
+  clearStoredEmail();
+  if (subInput) subInput.value = '';
+  refreshSubscribeUI();
+  if (subStatus) subStatus.textContent = 'Your saved email was removed from this browser.';
+  return { ok: true };
+}
+
+if (subForm && subForm.addEventListener) {
+  subForm.addEventListener('submit', handleSubscribeSubmit);
+}
+if (subRemove && subRemove.addEventListener) {
+  subRemove.addEventListener('click', handleSubscribeRemove);
 }
 
 var DATA = digestItems(bundledData()) || [];
@@ -160,6 +265,7 @@ function loadLive() {
 if (scope) {
   scope.textContent = 'Grants closing between ' + todayStr() + ' and ' + addDays(todayStr(), WINDOW_DAYS) + ', soonest first.';
 }
+refreshSubscribeUI();
 render();
 var livePromise = loadLive();
 
@@ -167,6 +273,14 @@ var livePromise = loadLive();
 window.GrantAlerts = {
   FEED_URL: FEED_URL,
   WINDOW_DAYS: WINDOW_DAYS,
+  SUBSCRIBE_KEY: SUBSCRIBE_KEY,
+  isEmailLike: isEmailLike,
+  storedEmail: storedEmail,
+  storeEmail: storeEmail,
+  clearStoredEmail: clearStoredEmail,
+  handleSubscribeSubmit: handleSubscribeSubmit,
+  handleSubscribeRemove: handleSubscribeRemove,
+  refreshSubscribeUI: refreshSubscribeUI,
   safeHref: safeHref,
   isISODate: isISODate,
   digestItems: digestItems,
