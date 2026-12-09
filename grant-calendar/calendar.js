@@ -1,5 +1,9 @@
 'use strict';
-// Renders the grant deadlines and builds a single-calendar ICS file (RFC 5545, all-day events).
+// Renders the grant deadlines and builds per-region ICS files (RFC 5545,
+// all-day events). The region select offers All / Gulf / EU (plus any
+// other region the feed carries); the table and the download always
+// cover exactly the grants in the selected bucket, and the downloaded
+// file is named grant-deadlines-<region>.ics.
 //
 // Data source: the live GrantScout feed
 // (https://dulabx-company.github.io/grantscout/grants.json, ~675 grants) is
@@ -93,6 +97,52 @@ function regions(data) {
   return Object.keys(seen).sort();
 }
 
+// Per-region ICS grouping from the live feed. The feed carries one row per
+// country (EU, Saudi Arabia, UAE, Qatar, Oman, Kuwait, Bahrain, GCC), but a
+// calendar user wants two buckets: "Gulf" (every GCC member state plus the
+// regional "GCC" label) and "EU". Anything else falls back to its own
+// entry so a future region is never silently dropped from the downloads.
+// Returns [{ value: '', label: 'All regions' }, { value: 'Gulf', label: 'Gulf' }, ...]
+// where value '' means every grant, 'Gulf'/'EU' means that bucket, and any
+// other value is the exact region string it matches.
+var GULF_REGIONS = {
+  'GCC': true,
+  'Saudi Arabia': true,
+  'UAE': true,
+  'Qatar': true,
+  'Oman': true,
+  'Kuwait': true,
+  'Bahrain': true,
+};
+
+function isGulfRegion(region) {
+  return Object.prototype.hasOwnProperty.call(GULF_REGIONS, String(region));
+}
+
+function regionBuckets(data) {
+  var present = regions(data);
+  var buckets = [{ value: '', label: 'All regions' }];
+  var gulfCount = data.filter(function (g) { return isGulfRegion(g.region); }).length;
+  if (gulfCount > 0) buckets.push({ value: 'Gulf', label: 'Gulf' });
+  present.forEach(function (r) {
+    if (isGulfRegion(r)) return;
+    buckets.push({ value: r, label: r });
+  });
+  return buckets;
+}
+
+function grantsForRegion(data, value) {
+  if (!value) return data.slice();
+  if (value === 'Gulf') {
+    return data.filter(function (g) { return isGulfRegion(g.region); });
+  }
+  return data.filter(function (g) { return g.region === value; });
+}
+
+function regionSlug(value) {
+  return value ? String(value).toLowerCase().replace(/[^a-z0-9-]/g, '-') : 'all';
+}
+
 function sorted(data) {
   return data.slice().sort(function (a, b) {
     var aDated = isISODate(a.deadline);
@@ -108,8 +158,7 @@ function sorted(data) {
 
 function render() {
   var region = regionSelect.value;
-  var rows = region ? DATA.filter(function (g) { return g.region === region; }) : DATA;
-  rows = sorted(rows);
+  var rows = sorted(grantsForRegion(DATA, region));
   rowsBody.textContent = '';
   rows.forEach(function (g) {
     var tr = document.createElement('tr');
@@ -138,23 +187,25 @@ function render() {
 }
 
 // "All regions" is the first option so the select defaults to showing every
-// region instead of silently picking the alphabetically-first one.
+// region instead of silently picking the alphabetically-first one. After
+// that come the per-region ICS buckets: Gulf (all GCC states grouped), EU,
+// then any other region the feed carries, in sorted order. The select
+// value is the bucket key grantsForRegion understands, so the table and
+// the ICS download always cover exactly the same grants.
 function populateRegions(data) {
   var previous = regionSelect.value;
-  var regs = regions(data);
+  var buckets = regionBuckets(data);
   regionSelect.textContent = '';
   regionSelect.children.length = 0;
-  var all = document.createElement('option');
-  all.value = '';
-  all.textContent = 'All regions (' + data.length + ')';
-  regionSelect.append(all);
-  regs.forEach(function (r) {
+  buckets.forEach(function (b) {
     var o = document.createElement('option');
-    o.value = r;
-    o.textContent = r + ' (' + data.filter(function (g) { return g.region === r; }).length + ')';
+    o.value = b.value;
+    var n = grantsForRegion(data, b.value).length;
+    o.textContent = b.label + ' (' + n + ')';
     regionSelect.append(o);
   });
-  if (previous && regs.indexOf(previous) !== -1) regionSelect.value = previous;
+  var values = buckets.map(function (b) { return b.value; });
+  if (values.indexOf(previous) !== -1) regionSelect.value = previous;
 }
 
 // --- ICS -------------------------------------------------------------------
@@ -204,11 +255,11 @@ function toICS(grants) {
 
 function downloadICS() {
   var region = regionSelect.value;
-  var grants = region ? DATA.filter(function (g) { return g.region === region; }) : DATA;
+  var grants = grantsForRegion(DATA, region);
   var blob = new Blob([toICS(sorted(grants))], { type: 'text/calendar;charset=utf-8' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'grant-deadlines-' + (region ? region.toLowerCase().replace(/[^a-z0-9-]/g, '-') : 'all') + '.ics';
+  a.download = 'grant-deadlines-' + regionSlug(region) + '.ics';
   document.body.append(a);
   a.click();
   a.remove();
@@ -256,6 +307,11 @@ window.GrantCalendar = {
   sorted: sorted,
   toICS: toICS,
   icsEscape: icsEscape,
+  regions: regions,
+  isGulfRegion: isGulfRegion,
+  regionBuckets: regionBuckets,
+  grantsForRegion: grantsForRegion,
+  regionSlug: regionSlug,
   getData: function () { return DATA; },
   ready: livePromise,
 };
