@@ -102,11 +102,15 @@ function normalizeItems(raw) {
 
 // Only absolute https:// URLs may become links. The value is assigned via
 // the href property (never innerHTML) and whitespace, quotes or angle
-// brackets are rejected outright. Returns '' when the value is not one.
+// brackets are rejected outright. URLs with embedded credentials
+// (https://user:pass@host/...) are rejected too: the host a reader sees
+// is not the host the link opens. Returns '' when the value is not one.
 function safeLink(v) {
   const s = String(v == null ? '' : v).trim();
   if (s.slice(0, 8) !== 'https://') return '';
   if (/[\s\u0000-\u0020\u007f<>\"]/.test(s)) return '';
+  var authority = s.slice(s.indexOf('://') + 3).split(/[/?#]/, 1)[0];
+  if (authority.indexOf('@') !== -1) return '';
   return s;
 }
 

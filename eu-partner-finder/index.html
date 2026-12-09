@@ -172,6 +172,10 @@ function safeUrl(v){
   if (!m) return null;
   const scheme = m[1].toLowerCase();
   if (scheme !== 'http' && scheme !== 'https') return null;
+  // A credential in the authority (https://user:pass@host/) would make the
+  // link open the host after @, not the one the text shows. Reject it.
+  const authority = s.slice(s.indexOf('://') + 3).split(/[/?#]/, 1)[0];
+  if (authority.indexOf('@') !== -1) return null;
   return escapeHtml(encodeURI(s));
 }
 

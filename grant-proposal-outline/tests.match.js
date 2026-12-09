@@ -185,5 +185,7 @@ test2('normalizeItems and safeLink guard the feed shape and links', () => {
   assert.equal(api.safeLink('javascript:alert(1)'), '');
   assert.equal(api.safeLink('//example.org/x'), '');
   assert.equal(api.safeLink('https://example.org/a b'), '');
+  assert.equal(api.safeLink('https://trusted.example@evil.example/x'), '');
+  assert.equal(api.safeLink('https://user:pass@evil.example/x'), '');
   assert.equal(api.safeLink(''), '');
 });
