@@ -93,15 +93,26 @@ function makeStorage(seed) {
 function boot(fetchImpl, opts) {
   opts = opts || {};
   const window = {};
+  if (opts.search !== undefined) window.location = { search: opts.search, pathname: '/labs/grant-alerts/' };
+  else window.location = { search: '', pathname: '/labs/grant-alerts/' };
+  window.history = { replaced: [], replaceState(s, t, u) { this.replaced.push(u); window.location.search = u.includes('?') ? u.slice(u.indexOf('?')) : ''; } };
   const dataCtx = vm.createContext({ window, console });
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'grants.js'), 'utf8'), dataCtx, { filename: 'grants.js' });
 
   const els = {};
-  ['rows', 'count', 'empty', 'hint', 'scope',
+  ['rows', 'count', 'empty', 'hint', 'scope', 'region',
    'subscribe-form', 'subscribe-email', 'subscribe-status', 'subscribe-remove']
     .forEach((id) => {
       els[id] = makeElement(id.split('-').pop());
     });
+  // A <select> in a real DOM clears its options on textContent='' and
+  // replaceChildren() with no args; model both so option rebuilds are honest.
+  const regionEl = els.region;
+  Object.defineProperty(regionEl, 'textContent', {
+    get() { return this._text || ''; },
+    set(v) { this._text = v; if (v === '') this.children.length = 0; },
+  });
+  regionEl.replaceChildren = function (...kids) { this.children.length = 0; this.append(...kids); };
   els['subscribe-remove'].hidden = true;
 
   const document = {
@@ -115,7 +126,7 @@ function boot(fetchImpl, opts) {
     body: makeElement('body'),
   };
 
-  const sandbox = { window, document, console, Date };
+  const sandbox = { window, document, console, Date, URLSearchParams };
   if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
   else if (fetchImpl === 'reject') sandbox.fetch = () => Promise.reject(new Error('offline'));
   if (Object.prototype.hasOwnProperty.call(opts, 'storage')) {
@@ -154,6 +165,9 @@ const LIVE = [
   { id: 'in-0', title: 'Due today grant', funder: 'EU Funder', region: 'EU', deadline: shift(0), url: 'https://ec.europa.eu/today' },
   { id: 'in-7', title: 'Due in a week grant', funder: 'EU Funder', region: 'EU', deadline: shift(7), url: 'https://ec.europa.eu/week' },
   { id: 'in-30', title: 'Due at the edge grant', funder: 'EU Funder', region: 'EU', deadline: shift(30), url: 'https://ec.europa.eu/edge' },
+  { id: 'gcc-2', title: 'GCC grant due soon', funder: 'GCC Funder', region: 'GCC', deadline: shift(2), url: 'https://example.org/gcc' },
+  { id: 'gcc-9', title: 'GCC grant due later', funder: 'GCC Funder', region: 'GCC', deadline: shift(9), url: 'https://example.org/gcc-later' },
+  { id: 'kw-4', title: 'Kuwait grant', funder: 'Kuwait Funder', region: 'Kuwait', deadline: shift(4), url: 'https://example.org/kw' },
   { id: 'out-31', title: 'Just outside the window', funder: 'EU Funder', region: 'EU', deadline: shift(31), url: 'https://ec.europa.eu/outside' },
   { id: 'past-1', title: 'Closed yesterday', funder: 'Old Funder', region: 'EU', deadline: shift(-1), url: 'https://ec.europa.eu/old' },
   { id: 'rolling-1', title: 'Rolling grant', funder: 'EU Funder', region: 'EU', deadline: 'rolling', url: 'https://ec.europa.eu/rolling' },
@@ -170,8 +184,8 @@ test('live feed replaces the bundled snapshot; window edges inclusive, past and 
   // deepStrictEqual would reject it on prototype identity alone.
   assert.strictEqual(
     api.getData().map((g) => g.id).join(','),
-    'in-0,evil-1,userinfo-1,in-7,in-30');
-  assert.match(els.count.textContent, /^5 grants closing in the next 30 days$/);
+    'in-0,gcc-2,evil-1,kw-4,userinfo-1,in-7,gcc-9,in-30');
+  assert.match(els.count.textContent, /^8 grants closing in the next 30 days$/);
   assert.match(els.scope.textContent, /^Grants closing between \d{4}-\d{2}-\d{2} and \d{4}-\d{2}-\d{2}, soonest first\.$/);
 
   // Sorted soonest first.
@@ -198,8 +212,8 @@ test('"closing soon" badge marks only grants due within 7 days', async () => {
   const badges = renderTree(booted.els)
     .filter((el) => el.tagName === 'span' && el.className === 'badge')
     .map((el) => el.textContent);
-  // in-0, evil-1 (+3) and userinfo-1 (+5) are inside 7 days; in-7 is exactly 7.
-  assert.strictEqual(badges.length, 4);
+  // in-0, gcc-2 (+2), evil-1 (+3), kw-4 (+4), userinfo-1 (+5), in-7 are inside 7 days.
+  assert.strictEqual(badges.length, 6);
   assert.ok(badges.every((b) => b === 'closing soon'));
 });
 
@@ -318,4 +332,89 @@ test('subscription rehydrates from storage and survives absent or blocked storag
   blocked.els['subscribe-email'].value = 'a@b.co';
   assert.strictEqual(blocked.api.handleSubscribeSubmit({ preventDefault() {} }).ok, false);
   assert.match(blocked.els['subscribe-status'].textContent, /nothing was sent/i);
+});
+
+test('region selector lists the regions present, All regions first, and filters the digest', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, api } = booted;
+
+  // Options: '' = All regions, then each region in the digest, sorted.
+  const optionValues = els.region.children.map((o) => o.value).join(',');
+  assert.strictEqual(optionValues, ',EU,GCC,Kuwait');
+  assert.strictEqual(els.region.children[0].textContent, 'All regions');
+  assert.strictEqual(els.region.value, '');
+  assert.strictEqual(api.getRegion(), '');
+
+  api.setRegion('GCC');
+  assert.strictEqual(api.visibleItems().map((g) => g.id).join(','), 'gcc-2,gcc-9');
+  assert.strictEqual(api.getData().length, 8, 'filtering must not mutate the full digest');
+  assert.match(els.count.textContent, /^2 grants closing in the next 30 days in GCC$/);
+  assert.strictEqual(els.region.value, 'GCC');
+
+  // The rendered rows are only the GCC grants (linked titles sit in the <a>).
+  const allTexts = renderTree(els).map((el) => el.textContent);
+  assert.ok(allTexts.includes('GCC grant due soon'));
+  assert.ok(!allTexts.includes('Due today grant'));
+
+  // Back to all regions.
+  api.setRegion('');
+  assert.strictEqual(api.visibleItems().length, 8);
+  assert.match(els.count.textContent, /^8 grants closing in the next 30 days$/);
+});
+
+test('?region= param is honoured case-insensitively; unknown region falls back to all', async () => {
+  const gcc = boot(liveResponse(LIVE), { search: '?region=GCC' });
+  await gcc.api.ready;
+  assert.strictEqual(gcc.api.getRegion(), 'GCC');
+  assert.strictEqual(gcc.api.visibleItems().map((g) => g.id).join(','), 'gcc-2,gcc-9');
+  assert.strictEqual(gcc.els.region.value, 'GCC');
+
+  const lower = boot(liveResponse(LIVE), { search: '?region=kuwait' });
+  await lower.api.ready;
+  assert.strictEqual(lower.api.getRegion(), 'Kuwait');
+  assert.strictEqual(lower.api.visibleItems().map((g) => g.id).join(','), 'kw-4');
+
+  const unknown = boot(liveResponse(LIVE), { search: '?region=Atlantis' });
+  await unknown.api.ready;
+  assert.strictEqual(unknown.api.getRegion(), '', 'unknown region must fall back to all regions');
+  assert.strictEqual(unknown.api.visibleItems().length, 8);
+  assert.strictEqual(unknown.els.region.value, '');
+  assert.match(unknown.els.count.textContent, /^8 grants closing in the next 30 days$/);
+  assert.strictEqual(unknown.api.regionFromUrl(), 'Atlantis');
+});
+
+test('resolveRegionParam and filterByRegion unit behaviour', () => {
+  const { api } = boot(null);
+  const regions = ['EU', 'GCC', 'Saudi Arabia'];
+  assert.strictEqual(api.resolveRegionParam('', regions), '');
+  assert.strictEqual(api.resolveRegionParam(null, regions), '');
+  assert.strictEqual(api.resolveRegionParam('eu', regions), 'EU');
+  assert.strictEqual(api.resolveRegionParam('  gcc ', regions), 'GCC');
+  assert.strictEqual(api.resolveRegionParam('saudi arabia', regions), 'Saudi Arabia');
+  assert.strictEqual(api.resolveRegionParam('Atlantis', regions), '');
+
+  const items = [
+    { region: 'EU' }, { region: 'GCC' }, { region: 'EU' },
+  ];
+  assert.strictEqual(api.filterByRegion(items, '').length, 3);
+  assert.strictEqual(api.filterByRegion(items, 'EU').length, 2);
+  assert.strictEqual(api.filterByRegion(items, 'Kuwait').length, 0);
+  assert.strictEqual(api.distinctRegions(items).join(','), 'EU,GCC');
+});
+
+test('changing the selector updates the URL (shareable) and re-renders', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, window } = booted;
+
+  els.region.value = 'GCC';
+  els.region.dispatchEvent({ type: 'change' });
+  assert.ok(window.history.replaced.some((u) => u.includes('?region=GCC')), 'URL should carry the region');
+  assert.match(els.count.textContent, /in GCC$/);
+
+  els.region.value = '';
+  els.region.dispatchEvent({ type: 'change' });
+  assert.ok(!window.location.search.includes('region='), 'clearing the region drops the param');
+  assert.match(els.count.textContent, /^8 grants/);
 });

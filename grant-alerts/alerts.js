@@ -1,5 +1,8 @@
 'use strict';
 // Grant-alerts digest: grants closing in the next 30 days, soonest first.
+// A region selector filters the digest (All regions by default); the choice
+// is shareable as ?region=<name> (case-insensitive, unknown values fall back
+// to All regions — the same rule GrantScout uses for its region view).
 //
 // Data source: the live GrantScout feed
 // (https://dulabx-company.github.io/grantscout/grants.json) is fetched first
@@ -84,6 +87,46 @@ function digestItems(raw) {
 function daysUntil(dateStr) {
   var ms = Date.parse(dateStr + 'T00:00:00Z') - Date.parse(todayStr() + 'T00:00:00Z');
   return Math.round(ms / 86400000);
+}
+
+// --- Region filter (shareable as ?region=<name>) ---
+
+function distinctRegions(items) {
+  var seen = {};
+  var out = [];
+  (items || []).forEach(function (g) {
+    if (g && g.region && !seen[g.region]) { seen[g.region] = true; out.push(g.region); }
+  });
+  out.sort(function (a, b) { return a.localeCompare(b); });
+  return out;
+}
+
+// Resolve a region param/selection against the regions actually present.
+// '', null and unknown values mean "all regions" (null expected = canonical miss).
+function resolveRegionParam(value, regions) {
+  if (!value) return '';
+  var want = String(value).trim().toLowerCase();
+  if (!want) return '';
+  var list = regions || [];
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i]).toLowerCase() === want) return list[i];
+  }
+  return '';
+}
+
+function filterByRegion(items, region) {
+  if (!region) return (items || []).slice();
+  return (items || []).filter(function (g) { return g.region === region; });
+}
+
+function regionFromUrl() {
+  try {
+    if (typeof window !== 'undefined' && window.location && window.location.search) {
+      var v = new URLSearchParams(window.location.search).get('region');
+      return v || '';
+    }
+  } catch (e) { /* malformed search string: treat as no region */ }
+  return '';
 }
 
 function bundledData() {
@@ -194,10 +237,54 @@ var count = document.getElementById('count');
 var empty = document.getElementById('empty');
 var hint = document.getElementById('hint');
 var scope = document.getElementById('scope');
+var regionSelect = document.getElementById('region');
+var DESIRED_REGION = regionFromUrl();
+
+function visibleItems() {
+  var regions = distinctRegions(DATA);
+  return filterByRegion(DATA, resolveRegionParam(DESIRED_REGION, regions));
+}
+
+function syncRegionOptions() {
+  if (!regionSelect) return;
+  var regions = distinctRegions(DATA);
+  var current = resolveRegionParam(DESIRED_REGION, regions);
+  DESIRED_REGION = current;
+  // Rebuild options with textContent only (never innerHTML).
+  if (regionSelect.replaceChildren) regionSelect.replaceChildren();
+  else regionSelect.textContent = '';
+  var all = document.createElement('option');
+  all.value = '';
+  all.textContent = 'All regions';
+  regionSelect.append(all);
+  regions.forEach(function (r) {
+    var opt = document.createElement('option');
+    opt.value = r;
+    opt.textContent = r;
+    regionSelect.append(opt);
+  });
+  regionSelect.value = current;
+  if (regionSelect._listenersAttached !== true && regionSelect.addEventListener) {
+    regionSelect.addEventListener('change', function () {
+      DESIRED_REGION = regionSelect.value || '';
+      try {
+        if (window.history && window.history.replaceState) {
+          var url = window.location.pathname;
+          var q = DESIRED_REGION ? '?region=' + encodeURIComponent(DESIRED_REGION) : '';
+          window.history.replaceState(null, '', url + q);
+        }
+      } catch (e) { /* URL sync is best-effort */ }
+      render();
+    });
+    regionSelect._listenersAttached = true;
+  }
+}
 
 function render() {
+  var items = visibleItems();
+  syncRegionOptions();
   rowsBody.textContent = '';
-  DATA.forEach(function (g) {
+  items.forEach(function (g) {
     var tr = document.createElement('tr');
     var td1 = document.createElement('td');
     td1.className = 'date';
@@ -231,9 +318,16 @@ function render() {
     tr.append(td1, td2, td3, td4, td5);
     rowsBody.append(tr);
   });
-  count.textContent = DATA.length + ' grant' + (DATA.length === 1 ? '' : 's') +
-    ' closing in the next ' + WINDOW_DAYS + ' days';
-  empty.hidden = DATA.length > 0;
+  var activeRegion = resolveRegionParam(DESIRED_REGION, distinctRegions(DATA));
+  count.textContent = items.length + ' grant' + (items.length === 1 ? '' : 's') +
+    ' closing in the next ' + WINDOW_DAYS + ' days' +
+    (activeRegion ? ' in ' + activeRegion : '');
+  empty.hidden = items.length > 0;
+  if (empty.textContent) {
+    empty.textContent = activeRegion
+      ? 'No grants in ' + activeRegion + ' close in the next ' + WINDOW_DAYS + ' days.'
+      : 'No grants close in the next ' + WINDOW_DAYS + ' days.';
+  }
 }
 
 // Fetch the live GrantScout feed. Any failure (network, HTTP, unusable
@@ -286,6 +380,15 @@ window.GrantAlerts = {
   digestItems: digestItems,
   daysUntil: daysUntil,
   addDays: addDays,
+  distinctRegions: distinctRegions,
+  resolveRegionParam: resolveRegionParam,
+  filterByRegion: filterByRegion,
+  regionFromUrl: regionFromUrl,
+  visibleItems: visibleItems,
+  setRegion: function (v) { DESIRED_REGION = v || ''; render(); },
+  getRegion: function () { return resolveRegionParam(DESIRED_REGION, distinctRegions(DATA)); },
+  syncRegionOptions: syncRegionOptions,
+  render: render,
   getData: function () { return DATA; },
   ready: livePromise,
 };
