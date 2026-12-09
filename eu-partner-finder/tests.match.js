@@ -136,6 +136,10 @@ if (inline) {
     exported.safeUrl('') === null);
   check('absolute https URL stays a link',
     exported.safeUrl('https://cordis.europa.eu/project/id/654008') === 'https://cordis.europa.eu/project/id/654008');
+  check('userinfo-bearing URL renders as text, not a link',
+    exported.safeUrl('https://trusted.example@evil.example/x') === null);
+  check('credential-bearing URL renders as text, not a link',
+    exported.safeUrl('https://user:pass@evil.example/x') === null);
 
   // 5. Copy-names: the click handler copies the currently filtered names, not the whole set.
   //    copyNames() returns a promise, so the checks run on a microtask flush.
