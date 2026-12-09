@@ -183,6 +183,21 @@ if (inline) {
     exported.readUrlFilters();
     check('readUrlFilters ignores a country that is not in the data', els.country.value === '');
 
+    // 6b. Topic restore is clamped: control chars stripped, capped at 120 chars.
+    els.topic.value = '';
+    sandbox.location.search = '?topic=' + encodeURIComponent('\u0001\u0007' + 'x'.repeat(500));
+    exported.readUrlFilters();
+    check('topic restore strips control chars and caps at 120 chars',
+      els.topic.value.length === 120 && !/[\u0000-\u001f\u007f]/.test(els.topic.value) && els.topic.value === 'x'.repeat(120));
+    els.topic.value = '';
+    sandbox.location.search = '?topic=' + encodeURIComponent('marine biology');
+    exported.readUrlFilters();
+    check('short clean topic restores unchanged', els.topic.value === 'marine biology');
+    els.topic.value = '';
+    sandbox.location.search = '?country=France';
+    exported.readUrlFilters();
+    check('empty topic leaves the input empty', els.topic.value === '');
+
     els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
     exported.render();
     check('clearing the filters clears the URL query',
