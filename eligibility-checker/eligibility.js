@@ -59,7 +59,7 @@ function safeHref(v) {
   if (!m || m[1].toLowerCase() !== 'https') return null;
   if (/[\s\u0000-\u0020\u007f<>"]/.test(s)) return null;
   var authority = s.slice(s.indexOf('://') + 3).split(/[/?#]/, 1)[0];
-  if (authority.indexOf('@') !== -1) return null;
+  if (!authority || authority.indexOf('@') !== -1) return null;
   return s;
 }
 

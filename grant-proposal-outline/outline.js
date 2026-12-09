@@ -110,7 +110,7 @@ function safeLink(v) {
   if (s.slice(0, 8) !== 'https://') return '';
   if (/[\s\u0000-\u0020\u007f<>\"]/.test(s)) return '';
   var authority = s.slice(s.indexOf('://') + 3).split(/[/?#]/, 1)[0];
-  if (authority.indexOf('@') !== -1) return '';
+  if (!authority || authority.indexOf('@') !== -1) return '';
   return s;
 }
 
@@ -148,12 +148,20 @@ callSel.addEventListener('change', () => {
   const intro = document.createElement('span');
   intro.textContent = 'Working from the public call: ' + c.title + ' — ' + c.funder +
     ', deadline ' + c.deadline + '. ';
-  const a = document.createElement('a');
-  a.href = safeLink(c.url);
-  a.target = '_blank';
-  a.rel = 'noopener';
-  a.textContent = 'Official call page';
-  cap.append(intro, a);
+  const href = safeLink(c.url);
+  if (href) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'Official call page';
+    cap.append(intro, a);
+  } else {
+    const note = document.createElement('span');
+    note.textContent = 'No usable official call page link in the feed.';
+    cap.appendChild(intro);
+    cap.appendChild(note);
+  }
   cap.hidden = false;
 });
 
