@@ -20,6 +20,7 @@
   .result-card p{margin:.2rem 0;font-size:.85rem;color:#888}
   .match-reason{font-style:italic;color:var(--muted);font-size:.8rem;margin-top:.4rem}
   .no-results{color:var(--muted);font-style:italic}
+  #status{color:var(--muted);font-size:.85rem}
 </style>
 </head>
 <body>
@@ -61,6 +62,8 @@
       <button id="check" type="button">Check Eligibility</button>
     </div>
 
+    <p id="status" aria-live="polite"></p>
+
     <div id="results" class="results" hidden>
       <div id="count"></div>
       <div class="results-list" id="list"></div>
@@ -69,100 +72,6 @@
 </main>
 
 <script src="grants.js"></script>
-<script>
-// Match grants against user's country, sector and stage
-function normalize(s){return (s||'').toLowerCase().trim()}
-
-function sectorMatches(grantSectors, sectorTerm){
-  if(!sectorTerm) return true;
-  const term = normalize(sectorTerm);
-  return grantSectors.some(s => normalize(s).includes(term) || term.includes(normalize(s)));
-}
-
-function stageMatches(grant, stage){
-  if(!stage) return '';
-  const text = normalize(grant.title) + ' ' + normalize(grant.summary);
-  const ideas = ['idea','pre-seed','seed','concept','prototype','proof-of-concept','early'];
-  const startups = ['startup','start-up','founder','launch','early-stage'];
-  const growth = ['scale','growth','expansion','series','established','later-stage'];
-  const research = ['research','researcher','phd','doctorate','study','analysis','fellowship','scholar'];
-  if(stage === 'idea' && ideas.some(k => text.includes(k))) return 'Seems early-stage';
-  if(stage === 'startup' && startups.some(k => text.includes(k))) return 'Startup-focused';
-  if(stage === 'growth' && growth.some(k => text.includes(k))) return 'Growth/Scale-up focused';
-  if(stage === 'research' && research.some(k => text.includes(k))) return 'Research-oriented';
-  return '';
-}
-
-// Render programme data as HTML safely: escape every value and allow only http(s) links.
-function escapeHtml(v){
-  var AMP = String.fromCharCode(38) + 'amp;';
-  var LT = String.fromCharCode(38) + 'lt;';
-  var GT = String.fromCharCode(38) + 'gt;';
-  var QT = String.fromCharCode(38) + 'quot;';
-  var AP = String.fromCharCode(38) + '#39;';
-  return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch){
-    var c = ch.charCodeAt(0);
-    if (c === 38) return AMP;
-    if (c === 60) return LT;
-    if (c === 62) return GT;
-    if (c === 34) return QT;
-    return AP;
-  });
-}
-function safeUrl(v){
-  // Only http(s) links become hrefs; anything else (javascript:, data:) renders as text.
-  const s = String(v || '').trim();
-  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(s);
-  if (m){
-    const scheme = m[1].toLowerCase();
-    if (scheme !== 'http' && scheme !== 'https') return null;
-  }
-  return encodeURI(s);
-}
-function cardHtml(g, reason){
-  const url = safeUrl(g.url);
-  const link = url
-    ? '<a href="' + url + '" target="_blank" rel="noopener">' + escapeHtml(g.title) + '</a>'
-    : escapeHtml(g.title);
-  return '<h3>' + link + '</h3>' +
-    '<p><strong>Funder:</strong> ' + escapeHtml(g.funder) + ' | <strong>Region:</strong> ' +
-    escapeHtml(g.region) + ' | <strong>Deadline:</strong> ' + escapeHtml(g.deadline) + '</p>' +
-    '<p>' + escapeHtml(g.summary) + '</p>' +
-    (reason ? '<p class="match-reason">' + escapeHtml(reason) + '</p>' : '');
-}
-
-document.getElementById('check').addEventListener('click', () => {
-  const country = document.getElementById('country').value;
-  const sector = document.getElementById('sector').value;
-  const stage = document.getElementById('stage').value;
-  const resultsDiv = document.getElementById('results');
-  const countDiv = document.getElementById('count');
-  const listDiv = document.getElementById('list');
-  countDiv.textContent = '';
-  listDiv.innerHTML = '';
-  resultsDiv.hidden = false;
-  let found = 0;
-
-  for(const g of window.GCC_GRANTS){
-    // Region filter
-    if(country && g.region !== country && g.region !== 'GCC') continue;
-    // Sector filter
-    if(!sectorMatches(g.sectors, sector)) continue;
-
-    found++;
-    const reason = stageMatches(g, stage);
-    const li = document.createElement('div');
-    li.className = 'result-card';
-    li.innerHTML = cardHtml(g, reason);
-    listDiv.appendChild(li);
-  }
-
-  if(found === 0){
-    countDiv.textContent = 'No matching programmes found — try adjusting your selection.';
-  } else {
-    countDiv.textContent = found + ' matching programme' + (found > 1 ? 's' : '') + '.';
-  }
-});
-</script>
+<script src="eligibility.js"></script>
 </body>
 </html>
