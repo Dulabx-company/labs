@@ -1,5 +1,18 @@
 'use strict';
 // Renders the grant deadlines and builds a single-calendar ICS file (RFC 5545, all-day events).
+//
+// Data source: the live GrantScout feed
+// (https://dulabx-company.github.io/grantscout/grants.json, ~675 grants) is
+// fetched first so this calendar never drifts from GrantScout. The bundled
+// grants.js / grants-gcc.js arrays are only a fallback, used if the fetch
+// fails or returns nothing usable. Entries with a real ISO deadline in the
+// past are dropped; "rolling" entries (no closing date) stay visible in the
+// list but cannot become ICS events, so they are left out of downloads.
+// Only absolute https links become links — anything else (javascript:,
+// data:, protocol-relative, scheme-less) renders as plain text.
+
+var FEED_URL = 'https://dulabx-company.github.io/grantscout/grants.json';
+var ROLLING = 'rolling';
 
 function combineGrants(a, b) {
   var seen = {};
@@ -13,12 +26,62 @@ function combineGrants(a, b) {
   return out;
 }
 
-var DATA = combineGrants(window.DEADLINE_GRANTS, window.GCC_DEADLINE_GRANTS);
+function bundledData() {
+  return combineGrants(window.DEADLINE_GRANTS, window.GCC_DEADLINE_GRANTS);
+}
+
+var DATA = normalizeItems(bundledData()) || bundledData();
 var regionSelect = document.getElementById('region');
 var rowsBody = document.getElementById('rows');
 var count = document.getElementById('count');
 var empty = document.getElementById('empty');
 var download = document.getElementById('download');
+var hint = document.getElementById('hint');
+
+// Only absolute https:// URLs may become links (or ICS URL lines). The value
+// is assigned via the href property / escaped ICS text, never innerHTML, and
+// whitespace, quotes or angle brackets are rejected outright.
+function safeHref(v) {
+  var s = String(v == null ? '' : v).trim();
+  var m = /^([A-Za-z][A-Za-z0-9+.-]*):(?=\/\/)/.exec(s);
+  if (!m || m[1].toLowerCase() !== 'https') return null;
+  if (/[\s\u0000-\u0020\u007f<>"]/.test(s)) return null;
+  return s;
+}
+
+function isISODate(s) {
+  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+}
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+// Keep only entries the calendar can honestly show: an id, title, funder and
+// region, plus either a future/today ISO deadline or an explicit "rolling".
+// Returns null when the payload is not a grant list at all.
+function normalizeItems(raw) {
+  var list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.grants) ? raw.grants : null);
+  if (!list) return null;
+  var today = todayStr();
+  var out = [];
+  list.forEach(function (g) {
+    if (!g || typeof g !== 'object') return;
+    var deadline = String(g.deadline == null ? '' : g.deadline).trim();
+    if (deadline !== ROLLING && !isISODate(deadline)) return;
+    if (isISODate(deadline) && deadline < today) return;
+    if (!g.id || !g.title || !g.funder || !g.region) return;
+    out.push({
+      id: String(g.id),
+      title: String(g.title),
+      funder: String(g.funder),
+      region: String(g.region),
+      deadline: deadline,
+      url: g.url == null ? '' : String(g.url),
+    });
+  });
+  return out;
+}
 
 function regions(data) {
   var seen = {};
@@ -28,7 +91,14 @@ function regions(data) {
 
 function sorted(data) {
   return data.slice().sort(function (a, b) {
-    return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : a.title.localeCompare(b.title);
+    var aDated = isISODate(a.deadline);
+    var bDated = isISODate(b.deadline);
+    if (aDated && bDated) {
+      return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : a.title.localeCompare(b.title);
+    }
+    if (aDated) return -1;
+    if (bDated) return 1;
+    return a.title.localeCompare(b.title);
   });
 }
 
@@ -43,11 +113,16 @@ function render() {
     td1.className = 'date';
     td1.textContent = g.deadline;
     var td2 = document.createElement('td');
-    var a = document.createElement('a');
-    a.href = g.url;
-    a.textContent = g.title;
-    a.rel = 'noopener';
-    td2.append(a);
+    var href = safeHref(g.url);
+    if (href) {
+      var a = document.createElement('a');
+      a.href = href;
+      a.textContent = g.title;
+      a.rel = 'noopener';
+      td2.append(a);
+    } else {
+      td2.textContent = g.title;
+    }
     var td3 = document.createElement('td');
     td3.textContent = g.funder;
     tr.append(td1, td2, td3);
@@ -58,9 +133,32 @@ function render() {
   empty.hidden = rows.length > 0;
 }
 
+// "All regions" is the first option so the select defaults to showing every
+// region instead of silently picking the alphabetically-first one.
+function populateRegions(data) {
+  var previous = regionSelect.value;
+  var regs = regions(data);
+  regionSelect.textContent = '';
+  regionSelect.children.length = 0;
+  var all = document.createElement('option');
+  all.value = '';
+  all.textContent = 'All regions (' + data.length + ')';
+  regionSelect.append(all);
+  regs.forEach(function (r) {
+    var o = document.createElement('option');
+    o.value = r;
+    o.textContent = r + ' (' + data.filter(function (g) { return g.region === r; }).length + ')';
+    regionSelect.append(o);
+  });
+  if (previous && regs.indexOf(previous) !== -1) regionSelect.value = previous;
+}
+
 // --- ICS -------------------------------------------------------------------
 function icsEscape(text) {
-  return String(text).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+  return String(text == null ? '' : text)
+    .replace(/\\/g, '\\\\')
+    .replace(/([;,])/g, '\\$1')
+    .replace(/\r\n|\r|\n/g, '\\n');
 }
 
 function fold(line) {
@@ -83,16 +181,18 @@ function toICS(grants) {
   var stamp = new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15) + 'Z';
   var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dulabx Labs//Grant Deadline Calendar//EN',
     'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-  grants.forEach(function (g) {
+  // Rolling grants have no closing date, so they cannot be all-day events.
+  grants.filter(function (g) { return isISODate(g.deadline); }).forEach(function (g) {
+    var href = safeHref(g.url);
     lines.push('BEGIN:VEVENT',
-      'UID:' + g.id + '@dulabx-labs',
+      'UID:' + icsEscape(g.id) + '@dulabx-labs',
       'DTSTAMP:' + stamp,
       'DTSTART;VALUE=DATE:' + g.deadline.replace(/-/g, ''),
       'DTEND;VALUE=DATE:' + nextDay(g.deadline),
       'SUMMARY:' + icsEscape(g.title + ' — deadline'),
-      'DESCRIPTION:' + icsEscape(g.funder + '\n' + g.url + '\nSource dataset: GrantScout (Dulabx)'),
-      'URL:' + g.url,
-      'END:VEVENT');
+      'DESCRIPTION:' + icsEscape(g.funder + '\n' + (href || '') + '\nSource dataset: GrantScout (Dulabx)'));
+    if (href) lines.push('URL:' + href);
+    lines.push('END:VEVENT');
   });
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n');
@@ -111,19 +211,47 @@ function downloadICS() {
   URL.revokeObjectURL(a.href);
 }
 
-// "All regions" is the first option so the select defaults to showing every
-// region instead of silently picking the alphabetically-first one.
-var all = document.createElement('option');
-all.value = '';
-all.textContent = 'All regions (' + DATA.length + ')';
-regionSelect.append(all);
-regions(DATA).forEach(function (r) {
-  var o = document.createElement('option');
-  o.value = r;
-  o.textContent = r + ' (' + DATA.filter(function (g) { return g.region === r; }).length + ')';
-  regionSelect.append(o);
-});
+// Fetch the live GrantScout feed. Any failure (network, HTTP, unusable
+// shape, or nothing left after filtering) keeps the bundled copy on screen.
+function loadLive() {
+  if (typeof fetch !== 'function') return Promise.resolve(DATA);
+  return fetch(FEED_URL)
+    .then(function (res) {
+      if (!res.ok) throw new Error('grant feed HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (raw) {
+      var items = normalizeItems(raw);
+      if (!items || items.length === 0) throw new Error('grant feed returned no usable deadlines');
+      DATA = combineGrants(items, []);
+      populateRegions(DATA);
+      render();
+      return DATA;
+    })
+    .catch(function (err) {
+      if (window.console && console.warn) {
+        console.warn('Live GrantScout feed unavailable, keeping bundled deadlines:', err && err.message);
+      }
+      if (hint) hint.textContent = 'Live GrantScout feed unavailable — showing the bundled copy.';
+      return DATA;
+    });
+}
 
+populateRegions(DATA);
 regionSelect.addEventListener('change', render);
 download.addEventListener('click', downloadICS);
 render();
+var livePromise = loadLive();
+
+// Exposed for the regression tests (tests/calendar.test.js).
+window.GrantCalendar = {
+  FEED_URL: FEED_URL,
+  safeHref: safeHref,
+  isISODate: isISODate,
+  normalizeItems: normalizeItems,
+  sorted: sorted,
+  toICS: toICS,
+  icsEscape: icsEscape,
+  getData: function () { return DATA; },
+  ready: livePromise,
+};
