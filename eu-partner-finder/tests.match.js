@@ -223,6 +223,43 @@ if (inline) {
     exported.render();
     check('clearing the filters clears the URL query',
       sandbox.history.calls[sandbox.history.calls.length - 1] === '/');
+
+    // 7. ISO country codes: ?country=DE (any case) resolves to the German
+    //    partners; the full-name form written by this page keeps working.
+    check('every partner row carries an ISO code', partners.every(p => /^[A-Z]{2}$/.test(p.isoCode)));
+    els.country.value = '';
+    sandbox.location.search = '?country=DE';
+    exported.readUrlFilters();
+    const deCount = partners.filter(p => p.country === 'Germany').length;
+    check('ISO country param ?country=DE restores Germany', els.country.value === 'Germany');
+    exported.render();
+    check('an ISO-shared link reproduces the same result count',
+      els.stats.textContent === deCount + ' partner' + (deCount !== 1 ? 's' : '') + ' found');
+    els.country.value = '';
+    sandbox.location.search = '?country=fr';
+    exported.readUrlFilters();
+    check('lowercase ISO param ?country=fr restores France', els.country.value === 'France');
+    els.country.value = '';
+    sandbox.location.search = '?country=Germany';
+    exported.readUrlFilters();
+    check('full-name country param still restores Germany', els.country.value === 'Germany');
+    els.country.value = '';
+    sandbox.location.search = '?country=XX';
+    exported.readUrlFilters();
+    check('an unknown ISO code is ignored', els.country.value === '');
+
+    // 8. Changing a select updates the URL immediately, before Search.
+    els.country.value = 'France';
+    els.topic.value = '';
+    (els.country.handlers.change || []).forEach(fn => fn());
+    check('changing the country select writes the URL without Search',
+      sandbox.history.calls[sandbox.history.calls.length - 1] === '/?' + new URLSearchParams({ country: 'France' }).toString());
+    els.activityType.value = 'Research Organisations';
+    els.country.value = 'Germany';
+    (els.activityType.handlers.change || []).forEach(fn => fn());
+    check('changing the type select writes the URL without Search',
+      sandbox.history.calls[sandbox.history.calls.length - 1] === '/?' +
+      new URLSearchParams({ country: 'Germany', type: 'Research Organisations' }).toString());
     finish();
   });
 } else {

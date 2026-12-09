@@ -10,7 +10,7 @@ Search EU project partners by country, organisation type, SME status, and topic 
 
 **Status:** alpha.
 
-**Sharing a search:** The active filters are written to the URL (`?country=…&type=…&sme=…&topic=…`), so a search can be sent to a colleague as a link; opening it restores the same results.
+**Sharing a search:** The active filters are written to the URL (`?country=…&type=…&sme=…&topic=…`), so a search can be sent to a colleague as a link; opening it restores the same results. The `country` parameter also accepts a 2-letter ISO code (`?country=DE` or `?country=fr`), not only the full country name this page writes.
 
 **Project structure:**
 - `index.html` — the partner finder UI
