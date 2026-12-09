@@ -1,5 +1,6 @@
 // Regression guards for the caption builder in outline.js: no innerHTML sink,
-// every value rendered as text, and only http(s) links become hrefs.
+// every value rendered as text, only absolute https links become hrefs, and
+// the live GrantScout feed replaces the bundled calls (past-dated dropped).
 // Run: node --test grant-proposal-outline/tests.match.js
 const { test } = require('node:test');
 const assert = require('node:assert');
@@ -119,4 +120,70 @@ test('a missing call hides the caption', () => {
   els.call.value = 'no-such-call';
   els.call.dispatchEvent({ type: 'change' });
   assert.equal(els.caption.hidden, true);
+});
+
+// --- live-feed path: bundled copy first, live GrantScout feed replaces it ---
+// The main context above has no fetch, so it stays on the bundled copy. Boot
+// a second context with a stubbed fetch to exercise the live path offline:
+const test2 = require('node:test');
+
+function bootWithFetch(fetchImpl, bundled) {
+  const els2 = {};
+  const doc2 = {
+    getElementById: (id) => els2[id] || (els2[id] = el()),
+    createElement: () => el(),
+  };
+  const win = { PROP_OUTLINE_CALLS: bundled, console };
+  const sandbox = { window: win, document: doc2, navigator: {}, console, Date };
+  if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
+  else if (fetchImpl === 'reject') sandbox.fetch = () => Promise.reject(new Error('offline'));
+  const ctx2 = vm.createContext(sandbox);
+  vm.runInContext(code, ctx2);
+  return { win, els: els2 };
+}
+
+function liveResponse(items) {
+  return () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(items) });
+}
+
+const LIVE = [
+  { id: 'live-eu-1', title: 'Live EU grant', funder: 'European Commission', region: 'EU', sectors: ['research'], deadline: '2099-01-15', url: 'https://ec.europa.eu/live-1', summary: 'EU research call' },
+  { id: 'live-gcc-1', title: 'GCC-wide innovation grant', funder: 'Gulf Funder', region: 'GCC', sectors: ['innovation'], deadline: '2099-03-01', url: 'https://example.org/gcc', summary: 'Open to every GCC country.' },
+  { id: 'live-past-1', title: 'Closed Saudi grant', funder: 'Old Funder', region: 'Saudi Arabia', sectors: ['fintech'], deadline: '2000-01-01', url: 'https://example.org/old', summary: 'Already closed.' },
+  { id: 'live-evil-1', title: 'Evil grant', funder: 'Evil Funder', region: 'Qatar', sectors: ['fintech'], deadline: '2099-04-01', url: 'javascript:alert(1)', summary: 'Must not become a link.' },
+];
+
+test2('live GrantScout feed replaces the bundled calls and drops past-dated entries', async () => {
+  const { win, els: elsL } = bootWithFetch(liveResponse(LIVE), calls);
+  await win.ProposalOutline.ready;
+  const got = win.ProposalOutline.getCalls();
+  assert.deepEqual(got.map((c) => c.id), ['live-eu-1', 'live-gcc-1', 'live-evil-1']);
+  // the picker was rebuilt from the live list, with the blank option first
+  const selChildren = elsL.call.children;
+  assert.equal(selChildren[0].value, '');
+  assert.ok(selChildren.some((o) => o.value === 'live-eu-1'), 'EU call offered');
+  // picking the evil live call still never creates a javascript: href
+  elsL.call.value = 'live-evil-1';
+  elsL.call.dispatchEvent({ type: 'change' });
+  const link = elsL.caption.children.find((c) => c.textContent === 'Official call page');
+  assert.equal(link.href, '');
+});
+
+test2('feed failure keeps the bundled calls on screen', async () => {
+  const { win, els: elsF } = bootWithFetch('reject', calls);
+  const got = await win.ProposalOutline.ready;
+  assert.deepEqual(got.map((c) => c.id), ['evil-1', 'good-1']);
+  assert.ok(elsF.call.children.some((o) => o.value === 'good-1'), 'bundled call still offered');
+  assert.ok(String(elsF.status.textContent).includes('unavailable'), 'status explains the fallback');
+});
+
+test2('normalizeItems and safeLink guard the feed shape and links', () => {
+  const api = ctx.window.ProposalOutline;
+  assert.equal(api.normalizeItems({ nope: true }), null);
+  assert.equal(api.safeLink('https://example.org/x'), 'https://example.org/x');
+  assert.equal(api.safeLink('http://example.org/x'), '');
+  assert.equal(api.safeLink('javascript:alert(1)'), '');
+  assert.equal(api.safeLink('//example.org/x'), '');
+  assert.equal(api.safeLink('https://example.org/a b'), '');
+  assert.equal(api.safeLink(''), '');
 });

@@ -20,8 +20,9 @@ call and need a first draft of the structure — before they open the official c
 and confirm its specific rules.
 
 **How it is built:** plain HTML, CSS and JavaScript. No build step, no server, no API
-key, no tracking, free on GitHub Pages. `calls.js` is a curated set of real public
-calls generated from GrantScout's public `grants.json` (each entry keeps the official
+key, no tracking, free on GitHub Pages. The call picker loads the live
+GrantScout `grants.json` feed (EU and GCC calls alike) and falls back to a
+bundled copy when the feed is unreachable (each entry keeps the official
 funder link). The outline, word counts and evidence/criteria lists are transparent
 keyword/template logic — a starting point, never invented funder numbers.
 
@@ -30,5 +31,5 @@ keyword/template logic — a starting point, never invented funder numbers.
 **Project structure:**
 - `index.html` — the generator UI
 - `outline.js` — outline template, evidence and criteria rules, rendering
-- `calls.js` — curated real public calls from the GrantScout dataset
+- `calls.js` — bundled fallback copy of real public calls generated from GrantScout's public `grants.json`
 - `README.md` — this file
