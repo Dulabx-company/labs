@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant Alerts — Dulabx Labs</title>
+<meta name="description" content="Grants closing in the next 30 days from the GrantScout public dataset, soonest first.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid #1a2133;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+td a{color:var(--accent)}
+.date{white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:.1rem .45rem;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:.75rem;white-space:nowrap}
+footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>Grant Alerts</h1>
+    <p class="tagline">Grants closing in the next 30 days, soonest first.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+  <section id="digest">
+    <div class="bar">
+      <span id="count"></span>
+      <span id="scope"></span>
+      <span id="hint"></span>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Deadline</th><th scope="col">Closes</th><th scope="col">Grant</th><th scope="col">Funder</th><th scope="col">Region</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" hidden>No grants close in the next 30 days.</p>
+  </section>
+</main>
+<footer>
+  <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open. Deadlines come from the
+  <a href="https://dulabx-company.github.io/grantscout/">GrantScout</a> public dataset; confirm every date with the funder before you apply.</p>
+</footer>
+<script src="grants.js"></script>
+<script src="alerts.js"></script>
+</body>
+</html>
