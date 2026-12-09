@@ -136,6 +136,21 @@ test('every bundled programme has an https official url and a checklist; ids mat
   assert.ok(data.some((p) => p.region === 'Kuwait'), 'a Kuwait programme is required (KFAS/IBK)');
   assert.ok(data.some((p) => p.region === 'UAE'), 'a UAE programme is required');
   assert.ok(data.some((p) => p.region === 'Oman'), 'an Oman programme is required');
+  assert.ok(data.some((p) => p.region === 'Bahrain'), 'a Bahrain programme is required (BDB Sanad)');
+  assert.ok(data.some((p) => p.region === 'Qatar'), 'a Qatar programme is required (QDB)');
+  assert.ok(data.some((p) => p.region === 'Saudi Arabia'), 'a Saudi programme is required (Kafalah)');
+  const byId = {};
+  data.forEach((p) => { byId[p.id] = p; });
+  assert.ok(byId['bdb-sanad-financing'], 'BDB Sanad checklist is bundled');
+  assert.ok(byId['qdb-direct-financing'], 'QDB Direct checklist is bundled');
+  assert.ok(byId['qrdi-small-business-innovation-grant'], 'QRDI SBIG checklist is bundled');
+  assert.ok(byId['kafalah-loan-guarantee'], 'Kafalah checklist is bundled');
+  assert.ok(byId['bdb-sanad-financing'].checklist.some((c) => c.gate && /36 months/.test(c.text)),
+    'Sanad 36-month CR rule is a gate');
+  assert.ok(byId['qdb-direct-financing'].checklist.some((c) => c.gate && /Qatari citizen/.test(c.text)),
+    'QDB Qatari-ownership rule is a gate');
+  assert.ok(byId['qrdi-small-business-innovation-grant'].checklist.some((c) => c.gate && /250 employees/.test(c.text)),
+    'SBIG SME size cap is a gate');
 });
 
 test('safeHref allows only absolute https urls without embedded credentials', () => {

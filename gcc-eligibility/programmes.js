@@ -11,8 +11,10 @@
 // advice: confirm against the official page before applying.
 //
 // Programmes whose official pages could not be verified (Hub71, Dubai
-// RDI, MBRIF returned 403/000 to a plain fetch) are deliberately absent —
-// an unverified checklist would be invented criteria.
+// RDI, MBRIF returned 403/000 to a plain fetch; MCIT's CODE/Nine66 and
+// AI Catalyst pages and the MISA Startup Saudi page return a bot-block
+// / no response to a plain fetch) are deliberately absent — an
+// unverified checklist would be invented criteria.
 window.GCC_PROGRAMMES = [
   {
     id: 'kfas-fundamental-research-grant',
@@ -88,6 +90,101 @@ window.GCC_PROGRAMMES = [
       { text: 'The project is an existing SME in manufacturing, technology, natural resources, commercial or service activity', gate: false },
       { text: 'The applicant commits to full-time project management (or a full-time partner)', gate: false },
       { text: 'The financing is for working capital or fixed assets within the programme limit', gate: false },
+    ],
+  },
+  {
+    id: 'bdb-sanad-financing',
+    title: 'BDB SME Financing Scheme (Sanad)',
+    funder: 'Bahrain Development Bank',
+    region: 'Bahrain',
+    deadline: 'rolling',
+    url: 'https://www.bdb-bh.com/financial-services/sanad-financing/',
+    checklist: [
+      { text: 'The business is a registered SME in Bahrain with a valid Commercial Registration (CR)', gate: true },
+      { text: 'The CR has been in operation for at least 36 months', gate: true },
+      { text: 'The financing is working capital (salaries, rent, inventory, supplier payments, day-to-day expenses)', gate: false },
+      { text: 'You can provide the documents BDB lists for assessment (CR, owner ID, financial and bank statements)', gate: false },
+    ],
+  },
+  {
+    id: 'export-bahrain-startup-exporter',
+    title: 'Export Bahrain Startup Exporter Solution',
+    funder: 'Export Bahrain',
+    region: 'Bahrain',
+    deadline: 'rolling',
+    url: 'https://export.bh/our-solutions/',
+    checklist: [
+      { text: 'The business is a startup, SME or micro-business exporting abroad for the first time, or adding a new product/service line', gate: false },
+      { text: 'The business is set up to export a product or service made in Bahrain', gate: false },
+    ],
+  },
+  {
+    id: 'qdb-direct-financing',
+    title: 'QDB Direct Financing and Advisory',
+    funder: 'Qatar Development Bank',
+    region: 'Qatar',
+    deadline: 'rolling',
+    url: 'https://www.qdb.qa/Financing-And-Funding/Direct-Financing',
+    checklist: [
+      { text: 'The application is submitted under the ownership of a Qatari citizen (Qatari ID)', gate: true },
+      { text: 'The company is headquartered in Qatar and complies with Qatari commercial companies law', gate: true },
+      { text: 'The project is in a sector QDB supports: manufacturing, education, healthcare, services, agriculture, livestock or fisheries', gate: false },
+      { text: 'You can provide a feasibility study for the project to be financed', gate: false },
+    ],
+  },
+  {
+    id: 'qdb-credit-guarantee-program',
+    title: 'QDB Credit Guarantee Program (formerly Al-Dhameen)',
+    funder: 'Qatar Development Bank',
+    region: 'Qatar',
+    deadline: 'rolling',
+    url: 'https://www.qdb.qa/Financing-And-Funding/Credit-Guarantees',
+    checklist: [
+      { text: 'The business is Qatar-based (the programme guarantees Qatar-based businesses via partner financial institutions)', gate: true },
+      { text: 'The financing covers opex (working capital, bonds) or capex (assets, project finance) through a partner financial institution', gate: false },
+      { text: 'You are applying through a partner financial institution, not QDB directly (QDB guarantees the lender)', gate: false },
+    ],
+  },
+  {
+    id: 'qf-innovation-coupon',
+    title: 'Innovation Coupon (Qatar Foundation RDI)',
+    funder: 'Qatar Foundation — Research, Development and Innovation',
+    region: 'Qatar',
+    deadline: 'rolling',
+    url: 'https://www.qf.org.qa/innovation-coupon',
+    checklist: [
+      { text: 'As an SME you are a registered entity headquartered in Qatar', gate: false },
+      { text: 'At least 20% of the company is owned by a Qatari individual or entity', gate: false },
+      { text: 'The company has no more than 100 employees', gate: false },
+      { text: 'You have matched the tier funding requirement (Tier 2: 20% matching; Tier 3: 50% matching)', gate: false },
+      { text: 'No large or government shareholder holds 50% or more, and the company is not listed on Qatar Stock Exchange', gate: false },
+    ],
+  },
+  {
+    id: 'qrdi-small-business-innovation-grant',
+    title: 'QRDI Small Business Innovation Grant (SBIG)',
+    funder: 'Qatar Research, Development and Innovation Council',
+    region: 'Qatar',
+    deadline: 'rolling',
+    url: 'https://innolight.qrdi.org.qa/opportunities/p/101',
+    checklist: [
+      { text: 'The holding company is based in Qatar with majority ownership by Qatar citizens/residents', gate: true },
+      { text: 'The SME has fewer than 250 employees', gate: true },
+      { text: 'Annual revenues are under QAR 100 million', gate: true },
+      { text: 'The project accelerates development/commercialization of a technology, product or process in a priority area (health, logistics, smart cities, creative industries, digital tech)', gate: false },
+    ],
+  },
+  {
+    id: 'kafalah-loan-guarantee',
+    title: 'Kafalah Loan Guarantee Program',
+    funder: 'Small and Medium Enterprises Bank (SME Bank)',
+    region: 'Saudi Arabia',
+    deadline: 'rolling',
+    url: 'https://www.smebank.gov.sa/en/services/programs/loan-guarantee',
+    checklist: [
+      { text: 'The applicant is a micro, small or medium enterprise (guarantees are for SMEs via participating financing entities)', gate: true },
+      { text: 'You are applying through a participating financing entity (the guarantee backs the lender, not a direct loan)', gate: false },
+      { text: 'The financing fits a listed product sector (Regular, Non-Profit, Export, Entertainment, Cultural, Consulting, or other listed products)', gate: false },
     ],
   },
 ];
