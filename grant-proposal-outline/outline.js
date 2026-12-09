@@ -3,6 +3,15 @@
 // Takes a funder call (a public call from GrantScout, or pasted text) and
 // produces: a sectioned outline with suggested word counts, a required-evidence
 // checklist, and an evaluation-criteria mapping. No API, no build, no tracking.
+//
+// Data source: the live GrantScout feed
+// (https://dulabx-company.github.io/grantscout/grants.json) is fetched first,
+// so the call picker never drifts from GrantScout (EU and GCC calls alike).
+// The bundled calls.js array (window.PROP_OUTLINE_CALLS) is only a fallback,
+// used if the fetch fails or returns nothing usable. Picking a call fills the
+// textarea from that grant's own title, funder, region, deadline, sectors and
+// summary. Grant text is rendered via textContent only — never innerHTML —
+// and only absolute https:// URLs become links; anything else renders as text.
 
 // 1) Outline template — a standard grant-proposal structure. Word counts are a
 //    generic starting point, not a funder rule.
@@ -55,16 +64,72 @@ const CRITERIA = [
 ];
 
 const $ = (id) => document.getElementById(id);
-const CALLS = window.PROP_OUTLINE_CALLS || [];
+const FEED_URL = 'https://dulabx-company.github.io/grantscout/grants.json';
+const ROLLING = 'rolling';
 
-// populate the call picker
-const callSel = $('call');
-for (const c of CALLS) {
-  const o = document.createElement('option');
-  o.value = c.id;
-  o.textContent = `${c.funder} — ${c.title} (${c.region}, ${c.deadline})`;
-  callSel.appendChild(o);
+// Keep only entries carrying the fields the picker and caption render, drop
+// past-dated entries, and normalize the rest. EU and GCC calls alike are
+// offered: the outline works for any funder in the feed. A deadline is
+// 'rolling' or an ISO date; anything else is dropped rather than invented.
+// Returns null when the payload is not a grant list at all.
+function normalizeItems(raw) {
+  const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.grants) ? raw.grants : null);
+  if (!list) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  const out = [];
+  for (const g of list) {
+    if (!g || typeof g !== 'object') continue;
+    const deadline = String(g.deadline == null ? '' : g.deadline).trim();
+    if (deadline !== ROLLING && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) continue;
+    if (deadline !== ROLLING && deadline < today) continue;
+    if (!g.title || !g.funder || !g.region || !g.id) continue;
+    const sectors = Array.isArray(g.sectors)
+      ? g.sectors.map((s) => String(s)).filter(Boolean)
+      : [];
+    out.push({
+      id: String(g.id),
+      title: String(g.title),
+      funder: String(g.funder),
+      region: String(g.region),
+      sectors,
+      deadline,
+      url: g.url == null ? '' : String(g.url),
+      summary: g.summary == null ? '' : String(g.summary),
+    });
+  }
+  return out;
 }
+
+// Only absolute https:// URLs may become links. The value is assigned via
+// the href property (never innerHTML) and whitespace, quotes or angle
+// brackets are rejected outright. Returns '' when the value is not one.
+function safeLink(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (s.slice(0, 8) !== 'https://') return '';
+  if (/[\s\u0000-\u0020\u007f<>\"]/.test(s)) return '';
+  return s;
+}
+
+// populate the call picker from the bundled calls first; the live feed
+// replaces them below when it loads.
+let CALLS = normalizeItems(window.PROP_OUTLINE_CALLS) || [];
+const callSel = $('call');
+
+function fillCalls(items) {
+  CALLS = items;
+  callSel.textContent = '';
+  const blank = document.createElement('option');
+  blank.value = '';
+  blank.textContent = 'Paste my own call text';
+  callSel.appendChild(blank);
+  for (const c of CALLS) {
+    const o = document.createElement('option');
+    o.value = c.id;
+    o.textContent = c.funder + ' — ' + c.title + ' (' + c.region + ', ' + c.deadline + ')';
+    callSel.appendChild(o);
+  }
+}
+fillCalls(CALLS);
 
 function callText(c) {
   return [c.title, c.funder, c.region, 'Deadline: ' + c.deadline, (c.sectors || []).join(', '), c.summary || ''].join('\n');
@@ -87,14 +152,6 @@ callSel.addEventListener('change', () => {
   cap.append(intro, a);
   cap.hidden = false;
 });
-
-// Links come from public call data, so only http(s) URLs may become an href.
-function safeLink(v) {
-  const s = String(v || '').trim();
-  const m = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(s);
-  if (m && m[1].toLowerCase() !== 'http' && m[1].toLowerCase() !== 'https') return '';
-  return s;
-}
 
 function has(text, keys) {
   return keys.find((k) => text.includes(k));
@@ -196,3 +253,41 @@ $('copy').addEventListener('click', () => {
     .then(() => { $('copy').textContent = 'Copied \u2713'; setTimeout(() => { $('copy').textContent = 'Copy outline as Markdown'; }, 1500); })
     .catch(() => { window.prompt('Copy the outline below:', outlineMarkdown()); });
 });
+
+// Fetch the live GrantScout feed. Any failure (network, HTTP, unusable
+// shape, or no calls left after filtering) keeps the bundled copy.
+function loadLive() {
+  if (typeof fetch !== 'function') return Promise.resolve(CALLS);
+  return fetch(FEED_URL)
+    .then((res) => {
+      if (!res.ok) throw new Error('grant feed HTTP ' + res.status);
+      return res.json();
+    })
+    .then((raw) => {
+      const items = normalizeItems(raw);
+      if (!items || items.length === 0) throw new Error('grant feed returned no usable calls');
+      fillCalls(items);
+      const status = $('status');
+      if (status) status.textContent = 'Showing live GrantScout calls (' + CALLS.length + ').';
+      return CALLS;
+    })
+    .catch((err) => {
+      if (window.console && console.warn) {
+        console.warn('Live GrantScout feed unavailable, keeping bundled calls:', err && err.message);
+      }
+      const status = $('status');
+      if (status) status.textContent = 'Live GrantScout feed unavailable — showing the bundled copy (' + CALLS.length + ' calls).';
+      return CALLS;
+    });
+}
+const livePromise = loadLive();
+
+// Exposed for the regression tests (tests.match.js).
+window.ProposalOutline = {
+  FEED_URL,
+  normalizeItems,
+  safeLink,
+  callText,
+  getCalls: () => CALLS,
+  ready: livePromise,
+};
