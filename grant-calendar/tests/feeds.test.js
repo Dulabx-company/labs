@@ -142,3 +142,47 @@ test('published feed event URLs are https-only and events trace to real grant id
       f.slug + '.ics carries all-day DTSTARTs');
   });
 });
+
+test('the daily regeneration workflow exists and regenerates from the live feed', () => {
+  const wf = fs.readFileSync(
+    path.join(here, '..', '..', '.github', 'workflows', 'regen-ics-feeds.yml'),
+    'utf8'
+  );
+  assert.match(wf, /schedule:/, 'regeneration is scheduled');
+  assert.match(wf, /workflow_dispatch:/, 'regeneration can be run by hand');
+  assert.match(wf, /generate-feeds\.js --require-live/,
+    'the scheduled run must refuse the stale bundled fallback');
+  gen.FEEDS.forEach((f) => {
+    assert.ok(wf.includes('feeds/' + f.slug + '.ics'),
+      'the workflow commits the regenerated ' + f.slug + '.ics feed');
+  });
+  assert.match(wf, /node --test grant-calendar\/tests\/feeds\.test\.js/,
+    'bucket-parity tests gate the merge');
+});
+
+test('main --require-live refuses to publish when the live fetch fails', async () => {
+  // Sabotage the network the way the scheduled run would see it: a fetch
+  // that always rejects. The generator must surface the failure (exit 1
+  // in CI) rather than fall back to the bundled snapshot.
+  const realFetch = global.fetch;
+  global.fetch = () => Promise.reject(new Error('offline'));
+  try {
+    await assert.rejects(
+      gen.main(['--require-live']),
+      /refusing to publish the bundled copy/
+    );
+    // Without the flag the bundled fallback still works (ship-time path).
+    const writes = [];
+    const origWrite = fs.writeFileSync;
+    fs.writeFileSync = (p, c) => { writes.push([p, c]); };
+    try {
+      await gen.main([]);
+    } finally {
+      fs.writeFileSync = origWrite;
+    }
+    assert.strictEqual(writes.length, gen.FEEDS.length,
+      'the ship-time fallback still writes all three feeds');
+  } finally {
+    global.fetch = realFetch;
+  }
+});
