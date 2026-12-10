@@ -67,9 +67,22 @@ const $ = (id) => document.getElementById(id);
 const FEED_URL = 'https://dulabx-company.github.io/grantscout/grants.json';
 const ROLLING = 'rolling';
 
-// Shareable call deep link: ?call=<grant-id>. The param is validated on the
-// way in — only ids the picker actually offers may be applied, so a shared
-// or mistyped link can never fill the textarea from arbitrary text.
+// Shareable call deep link: ?call=<grant-id>, synced both ways. The param is
+// validated on the way in — only ids the picker actually offers may be
+// applied, so a shared or mistyped link can never fill the textarea from
+// arbitrary text — and selectCall writes the picked id back (or deletes the
+// param for the blank "paste my own" option), so the address bar always
+// holds a copyable link for the current pick. Other params are preserved.
+function syncCallParam(id) {
+  if (typeof window === 'undefined' || !window.history || !window.history.replaceState) return;
+  try {
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get('call') || '') === (id || '')) return;
+    if (id) url.searchParams.set('call', id); else url.searchParams.delete('call');
+    window.history.replaceState(null, '', url.toString());
+  } catch (_) { /* leave the address bar unchanged; the picker still applies */ }
+}
+
 function applyCallDeepLink(search) {
   let id = '';
   try {
@@ -78,13 +91,6 @@ function applyCallDeepLink(search) {
     id = '';
   }
   if (!id) return null;
-  if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('call', id);
-      window.history.replaceState(null, '', url.toString());
-    } catch (_) { /* leave the address bar unchanged; the picker still applies */ }
-  }
   const c = CALLS.find((x) => x.id === id);
   if (!c) return null;
   return selectCall(c.id);
@@ -165,8 +171,16 @@ function callText(c) {
 function selectCall(id) {
   const c = CALLS.find((x) => x.id === id);
   const cap = $('caption');
-  if (!c) { cap.hidden = true; if (callSel) callSel.value = ''; return null; }
+  if (!c) {
+    cap.hidden = true;
+    if (callSel) callSel.value = '';
+    // Only clear the URL when the user explicitly picks the blank option;
+    // a stale/invalid id must not wipe a param it (or load) just applied.
+    if (!id) syncCallParam('');
+    return null;
+  }
   if (callSel) callSel.value = c.id;
+  syncCallParam(c.id);
   $('caltext').value = callText(c);
   cap.textContent = '';           // clears children and text; never write DOM read-only accessors
   const intro = document.createElement('span');
