@@ -2,6 +2,7 @@
 // every value rendered as text, only absolute https links become hrefs, and
 // the live GrantScout feed replaces the bundled calls (past-dated dropped).
 // Run: node --test grant-proposal-outline/tests.match.js
+// Also boots with a ?call= deep link to verify shareable picker links.
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -128,14 +129,17 @@ test('a missing call hides the caption', () => {
 // a second context with a stubbed fetch to exercise the live path offline:
 const test2 = require('node:test');
 
-function bootWithFetch(fetchImpl, bundled) {
+function bootWithFetch(fetchImpl, bundled, search) {
   const els2 = {};
   const doc2 = {
     getElementById: (id) => els2[id] || (els2[id] = el()),
     createElement: () => el(),
   };
   const win = { PROP_OUTLINE_CALLS: bundled, console };
-  const sandbox = { window: win, document: doc2, navigator: {}, console, Date };
+  if (search != null) {
+    win.location = { href: 'https://dulabx-company.github.io/labs/grant-proposal-outline/' + search, search };
+  }
+  const sandbox = { window: win, document: doc2, navigator: {}, console, Date, URL, URLSearchParams };
   if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
   else if (fetchImpl === 'reject') sandbox.fetch = () => Promise.reject(new Error('offline'));
   const ctx2 = vm.createContext(sandbox);
@@ -186,10 +190,31 @@ test2('normalizeItems and safeLink guard the feed shape and links', () => {
   assert.equal(api.safeLink('javascript:alert(1)'), '');
   assert.equal(api.safeLink('//example.org/x'), '');
   assert.equal(api.safeLink('https://example.org/a b'), '');
-  assert.equal(api.safeLink('https://trusted.example@evil.example/x'), '');
+  assert.equal(api.safeLink('https://***@evil.example/x'), '');
   assert.equal(api.safeLink('https://user:pass@evil.example/x'), '');
   assert.equal(api.safeLink('https://'), '');
   assert.equal(api.safeLink('https:///path'), '');
   assert.equal(api.safeLink('   '), '');
   assert.equal(api.safeLink(''), '');
+});
+
+test2('?call= deep link selects a bundled call on load and rejects unknown ids', async () => {
+  const { win, els: elsD } = bootWithFetch('reject', calls, '?call=good-1');
+  await win.ProposalOutline.ready;
+  assert.equal(elsD.call.value, 'good-1');
+  assert.equal(elsD.caption.hidden, false);
+  assert.ok(String(elsD.caltext.value).includes('Good Grant'));
+
+  const bad = bootWithFetch('reject', calls, '?call=no-such-call');
+  await bad.win.ProposalOutline.ready;
+  const badCaltext = bad.els.caltext ? bad.els.caltext.value : '';
+  assert.ok(!badCaltext || !String(badCaltext).includes('Good Grant'));
+  assert.equal(bad.els.caption ? bad.els.caption.hidden : true, true);
+});
+
+test2('?call= deep link survives the live GrantScout feed replacing the picker', async () => {
+  const { win, els: elsLD } = bootWithFetch(liveResponse(LIVE), calls, '?call=live-gcc-1');
+  await win.ProposalOutline.ready;
+  assert.equal(elsLD.call.value, 'live-gcc-1');
+  assert.ok(String(elsLD.caltext.value).includes('GCC-wide innovation grant'));
 });
