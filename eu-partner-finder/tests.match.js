@@ -34,9 +34,27 @@ function matches(p, c, a, s, t) {
 
 const topic = q => partners.filter(p => matches(p, '', '', '', q));
 
+// 2b. Country coverage (t_mocca_killua_eupartner_live_1796917001): every
+//     country the picker offers must return >= 1 partner on its own. The
+//     picker is built from the data, so this guards the committed dataset
+//     against a country silently dropping to zero.
+const pickerCountries = [...new Set(partners.map(p => p.country).filter(Boolean))].sort();
+check('data covers at least 40 countries', pickerCountries.length >= 40);
+pickerCountries.forEach(c => {
+  check(`country "${c}" returns >=1 partner`, partners.filter(p => matches(p, c, '', '', '')).length > 0);
+});
+check('every country has an SME and a non-SME partner',
+  pickerCountries.every(c => partners.some(p => p.country === c && p.sme === true) &&
+                              partners.some(p => p.country === c && p.sme === false)));
+const pickerTypes = [...new Set(partners.map(p => p.activityType).filter(Boolean))].sort();
+pickerTypes.forEach(t => {
+  check(`activity type "${t.slice(0, 30)}" returns >=1 partner`, partners.filter(p => matches(p, '', t, '', '')).length > 0);
+});
+
 check('topic "marine" finds partners', topic('marine').length > 0);
 check('topic "bioeconomy" finds partners (it is in the project title)', topic('bioeconomy').length > 0);
-check('topic "horizon 2020" finds partners', topic('horizon 2020').length > 0);
+check('topic "horizon europe" finds partners', topic('horizon europe').length > 0);
+check('"horizon 2020" topic returns zero results for this Horizon Europe snapshot', topic('horizon 2020').length === 0);
 check('topic search is case-insensitive', topic('MARINE').length === topic('marine').length);
 check('an unknown topic returns zero results, not everything', topic('zzzz-no-such-topic').length === 0);
 check('"research organisations" matches the activity type', topic('research organisations').length > 0);

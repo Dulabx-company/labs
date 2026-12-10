@@ -6,7 +6,7 @@ Search EU project partners by country, organisation type, SME status, and topic 
 
 **Who it is for:** Consortium coordinators, proposal writers, research managers, SMEs looking for EU project partners, and anyone building Horizon Europe or other EU programme consortia.
 
-**How it is built:** Plain HTML, CSS and JavaScript. No build step, no server, no API key, no tracking. Partner data was harvested on 2026-12-05 from the CORDIS project page of the EMBRIC project (H2020 grant 654008, "European Marine Biological Research Infrastructure Cluster to promote the Blue Bioeconomy"): <https://cordis.europa.eu/project/id/654008> (list of all 31 participants), with each partner linking back to that official CORDIS project page. Every partner entry includes its CORDIS organisation ID, country, activity type, SME flag, website, and a link to the official CORDIS project page.
+**How it is built:** Plain HTML, CSS and JavaScript. No build step, no server, no API key, no tracking. Partner data is regenerated from the official CORDIS Horizon Europe bulk download (<https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip>, snapshot 2026-11-10, downloaded 2026-12-10) by `build_partners.py` in this folder: 279 organisations (one row each, latest participation), picked to cover all 47 EU and associated countries and all five organisation types from the 24,419 Horizon Europe projects. Every partner entry includes its CORDIS organisation ID, country (name and ISO code), activity type, SME flag, website where CORDIS lists one, and a link to the official CORDIS project page. (The previous dataset was 31 partners from a single 2016–2020 marine project.)
 
 **Status:** alpha.
 
@@ -14,6 +14,8 @@ Search EU project partners by country, organisation type, SME status, and topic 
 
 **Project structure:**
 - `index.html` — the partner finder UI
-- `partners.js` — the embedded partner data (harvested from the CORDIS project page of EMBRIC, see above)
+- `partners.js` — the embedded partner data (generated from the CORDIS Horizon Europe bulk CSV, see above)
+- `build_partners.py` — regenerates `partners.js` from a fresh download of the official CORDIS zip (no API key needed)
+- `tests.match.js` — regression checks (`node tests.match.js`), including that every country in the picker returns at least one partner
 - `README.md` — this file
 - This project is registered in `projects.json` at the labs repo root (slug `eu-partner-finder`, status `alpha`).
