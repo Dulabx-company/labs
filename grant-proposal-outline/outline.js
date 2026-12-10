@@ -67,6 +67,29 @@ const $ = (id) => document.getElementById(id);
 const FEED_URL = 'https://dulabx-company.github.io/grantscout/grants.json';
 const ROLLING = 'rolling';
 
+// Shareable call deep link: ?call=<grant-id>. The param is validated on the
+// way in — only ids the picker actually offers may be applied, so a shared
+// or mistyped link can never fill the textarea from arbitrary text.
+function applyCallDeepLink(search) {
+  let id = '';
+  try {
+    id = new URLSearchParams(search == null ? '' : search).get('call') || '';
+  } catch (_) {
+    id = '';
+  }
+  if (!id) return null;
+  if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('call', id);
+      window.history.replaceState(null, '', url.toString());
+    } catch (_) { /* leave the address bar unchanged; the picker still applies */ }
+  }
+  const c = CALLS.find((x) => x.id === id);
+  if (!c) return null;
+  return selectCall(c.id);
+}
+
 // Keep only entries carrying the fields the picker and caption render, drop
 // past-dated entries, and normalize the rest. EU and GCC calls alike are
 // offered: the outline works for any funder in the feed. A deadline is
@@ -139,10 +162,11 @@ function callText(c) {
   return [c.title, c.funder, c.region, 'Deadline: ' + c.deadline, (c.sectors || []).join(', '), c.summary || ''].join('\n');
 }
 
-callSel.addEventListener('change', () => {
-  const c = CALLS.find((x) => x.id === callSel.value);
+function selectCall(id) {
+  const c = CALLS.find((x) => x.id === id);
   const cap = $('caption');
-  if (!c) { cap.hidden = true; return; }
+  if (!c) { cap.hidden = true; if (callSel) callSel.value = ''; return null; }
+  if (callSel) callSel.value = c.id;
   $('caltext').value = callText(c);
   cap.textContent = '';           // clears children and text; never write DOM read-only accessors
   const intro = document.createElement('span');
@@ -163,7 +187,10 @@ callSel.addEventListener('change', () => {
     cap.appendChild(note);
   }
   cap.hidden = false;
-});
+  return c;
+}
+
+callSel.addEventListener('change', () => selectCall(callSel.value));
 
 function has(text, keys) {
   return keys.find((k) => text.includes(k));
@@ -268,6 +295,15 @@ $('copy').addEventListener('click', () => {
 
 // Fetch the live GrantScout feed. Any failure (network, HTTP, unusable
 // shape, or no calls left after filtering) keeps the bundled copy.
+let pendingDeepLink = '';
+function currentSearch() {
+  try {
+    if (typeof window !== 'undefined' && window.location && typeof window.location.search === 'string') {
+      return window.location.search;
+    }
+  } catch (_) { /* fall through */ }
+  return '';
+}
 function loadLive() {
   if (typeof fetch !== 'function') return Promise.resolve(CALLS);
   return fetch(FEED_URL)
@@ -278,9 +314,12 @@ function loadLive() {
     .then((raw) => {
       const items = normalizeItems(raw);
       if (!items || items.length === 0) throw new Error('grant feed returned no usable calls');
+      const previousId = CALLS.find((x) => x.id === (callSel.value || '')) ? callSel.value : '';
       fillCalls(items);
       const status = $('status');
       if (status) status.textContent = 'Showing live GrantScout calls (' + CALLS.length + ').';
+      const deepLinkId = pendingDeepLink || previousId;
+      if (deepLinkId && CALLS.some((x) => x.id === deepLinkId)) selectCall(deepLinkId);
       return CALLS;
     })
     .catch((err) => {
@@ -289,9 +328,19 @@ function loadLive() {
       }
       const status = $('status');
       if (status) status.textContent = 'Live GrantScout feed unavailable — showing the bundled copy (' + CALLS.length + ' calls).';
+      if (pendingDeepLink && CALLS.some((x) => x.id === pendingDeepLink)) selectCall(pendingDeepLink);
       return CALLS;
     });
 }
+pendingDeepLink = (() => {
+  try {
+    return new URLSearchParams(currentSearch()).get('call') || '';
+  } catch (_) {
+    return '';
+  }
+})();
+const applied = pendingDeepLink ? applyCallDeepLink(currentSearch()) : null;
+if (applied && !pendingDeepLink) pendingDeepLink = '';
 const livePromise = loadLive();
 
 // Exposed for the regression tests (tests.match.js).
@@ -300,6 +349,8 @@ window.ProposalOutline = {
   normalizeItems,
   safeLink,
   callText,
+  selectCall,
+  applyCallDeepLink,
   getCalls: () => CALLS,
   ready: livePromise,
 };
