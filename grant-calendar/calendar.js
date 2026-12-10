@@ -372,13 +372,40 @@ function icsEscape(text) {
 }
 
 function fold(line) {
-  // RFC 5545: lines over 75 octets are folded at that width with a leading space.
-  var out = '';
-  while (line.length > 75) {
-    out += line.slice(0, 73) + '\r\n ';
-    line = line.slice(73);
+  // RFC 5545: physical lines stay within 75 octets; continuation lines
+  // start with a space that counts toward the width. Cutting by JS
+  // characters is not enough — multibyte characters (em dashes, accents)
+  // would push a 75-character line past 75 octets — so cut on octet
+  // boundaries, never inside a character.
+  function charWidth(cp) {
+    return cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
   }
-  return out + line;
+  function octetLen(s) {
+    var n = 0;
+    for (var i = 0; i < s.length;) {
+      var cp = s.codePointAt(i);
+      n += charWidth(cp);
+      i += cp < 0x10000 ? 1 : 2;
+    }
+    return n;
+  }
+  var out = '';
+  var rest = String(line);
+  var limit = 75;
+  while (octetLen(rest) > limit) {
+    var take = 0;
+    var octets = 0;
+    while (take < rest.length) {
+      var width = charWidth(rest.codePointAt(take));
+      if (octets + width > limit) break;
+      octets += width;
+      take += rest.codePointAt(take) < 0x10000 ? 1 : 2;
+    }
+    out += rest.slice(0, take) + '\r\n ';
+    rest = rest.slice(take);
+    limit = 74;
+  }
+  return out + rest;
 }
 
 function nextDay(dateStr) {

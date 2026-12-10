@@ -29,9 +29,23 @@ and a `?region=` deep link (for example
 An unknown region is rejected: the table stays empty and no ICS downloads
 until a valid region is picked.
 
+**Subscribable feeds:** static snapshots of the same buckets are published at
+`feeds/gulf.ics`, `feeds/eu.ics` and `feeds/nordics.ics`, linked from the
+calendar page. Paste a feed URL into Google Calendar, Apple Calendar or
+Outlook ("Subscribe to calendar" / "Add calendar from internet") and new
+deadlines appear as the feeds are regenerated. They are built by
+`scripts/generate-feeds.js`, which loads the real `calendar.js` and reuses
+its bucket functions — so a published feed can never disagree with the
+in-browser download — then writes the three files from the live
+GrantScout feed (falling back to the bundled copy if it is unreachable).
+Each feed carries its calendar name (`X-WR-CALNAME`/`NAME`) and, like the
+in-browser download, contains only dated all-day events: rolling calls
+stay on the page but are never events.
+
 **Tests:** `node --test grant-calendar/tests/` runs the regression tests
 (default region, live-feed load and offline fallback, URL scheme guard, ICS
 escaping, well-formed GCC, EU and Nordics ICS, region split and
-invalid-region fail-closed behaviour).
+invalid-region fail-closed behaviour, plus the published feeds' bucket
+parity with `calendar.js` and the 75-octet folding of multibyte titles).
 
 **Status:** beta.

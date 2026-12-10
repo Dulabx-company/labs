@@ -1,0 +1,191 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Dulabx Labs//Grant Deadline Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Dulabx Grant Deadlines — Nordics
+NAME:Dulabx Grant Deadlines — Nordics
+BEGIN:VEVENT
+UID:dk-innofond-european-startup-scaleup-hubs-pilot@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:European Startup and Scaleup Hubs Pilot — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/european-startup-and-scaleup-hubs-pilot/\nSource dataset: GrantScout
+  (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/european-startup-and-scaleu
+ p-hubs-pilot/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-chips-ju-eurocdp-chip-design-smes@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Chips JU/EuroCDP – Chip Design and Prototyping Support for SMEs 
+ — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/chips-ju-eurocdp-support-for-chip-design-and-prototypes-for-smes/\nS
+ ource dataset: GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/chips-ju-eurocdp-support-fo
+ r-chip-design-and-prototypes-for-smes/
+END:VEVENT
+BEGIN:VEVENT
+UID:no-rcn-norway-singapore-maritime-2027@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Norway and Singapore Joint Maritime Research Call — deadline
+DESCRIPTION:Research Council of Norway\nhttps://www.forskningsradet.no/en/c
+ all-for-proposals/2027/norway-and-singapore-joint-maritime-research-call/\
+ nSource dataset: GrantScout (Dulabx)
+URL:https://www.forskningsradet.no/en/call-for-proposals/2027/norway-and-si
+ ngapore-joint-maritime-research-call/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-thcs-health-care-workforce-2027@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:THCS: Transforming the Health and Care Workforce Call 2027 — dead
+ line
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/thcs-transforming-the-health-and-care-workforce-call-2027/\nSource d
+ ataset: GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/thcs-transforming-the-healt
+ h-and-care-workforce-call-2027/
+END:VEVENT
+BEGIN:VEVENT
+UID:fi-business-finland-eureka-smart-2026@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:Eureka SMART Call 2026 — deadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/eureka-smart-call-2026/\nSource dataset: GrantScout (Dula
+ bx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/eureka-sm
+ art-call-2026/
+END:VEVENT
+BEGIN:VEVENT
+UID:fi-business-finland-creative-industries-rd-2026@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:R&D Funding Call for Creative Industries — deadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/rd-funding-call-for-creative-industries-and-companies-tha
+ t-utilize-creative-know-how/\nSource dataset: GrantScout (Dulabx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/rd-fundin
+ g-call-for-creative-industries-and-companies-that-utilize-creative-know-ho
+ w/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-grand-solutions-quantum-2027@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Grand Solutions 2027 (Phase 1): Quantum Technologies — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/grand-solutions-2027-phase-1-quantum-technologies/\nSource dataset: 
+ GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/grand-solutions-2027-phase-
+ 1-quantum-technologies/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-nordforsk-womens-health@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:NordForsk Women's Health — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/preannouncement-nordforsk-womens-health/\nSource dataset: GrantScout
+  (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/preannouncement-nordforsk-w
+ omens-health/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-eurostars-3-call-12@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:Eurostars 3 Call 12 — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/preannouncement-eurostars-3-call-12/\nSource dataset: GrantScout (Du
+ labx)
+URL:https://danmarksinnovationsfond.dk/en/calls/preannouncement-eurostars-3
+ -call-12/
+END:VEVENT
+BEGIN:VEVENT
+UID:fi-business-finland-xecs-quantum-2026@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:Xecs Quantum Call 2026 — deadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/xecs-quantum-call-2026/\nSource dataset: GrantScout (Dula
+ bx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/xecs-quan
+ tum-call-2026/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-brain-health-jtc-2027@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270309
+DTEND;VALUE=DATE:20270310
+SUMMARY:Brain Health JTC 2027 call 1: preventive and early interventions fo
+ r brain disorders — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/brain-health-jtc-2027-call-1-innovative-combination-of-preventive-or
+ -early-interventions-based-on-known-mechanisms-of-brain-disorders/\nSource
+  dataset: GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/brain-health-jtc-2027-call-
+ 1-innovative-combination-of-preventive-or-early-interventions-based-on-kno
+ wn-mechanisms-of-brain-disorders/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-chips-ju-quantum-chips-design@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Chips JU – Quantum Chips Design — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/chips-ju-quantum-chips-design/\nSource dataset: GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/chips-ju-quantum-chips-desi
+ gn/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-chips-ju-quantum-chips-enabling@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Chips JU – Quantum Chips Enabling Technologies — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/chips-ju-quantum-chips-enabling-technologies/\nSource dataset: Grant
+ Scout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/chips-ju-quantum-chips-enab
+ ling-technologies/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-find-funding-calls-2027@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Innovation Fund Denmark open calls 2027 — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ find-funding/\nSource dataset: GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/find-funding/
+END:VEVENT
+BEGIN:VEVENT
+UID:no-rcn-nordic-energy-solutions-2027@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270414
+DTEND;VALUE=DATE:20270415
+SUMMARY:Nordic Energy Solutions — deadline
+DESCRIPTION:Research Council of Norway\nhttps://www.forskningsradet.no/en/c
+ all-for-proposals/International-joint-calls/nordic-energy-solutions/\nSour
+ ce dataset: GrantScout (Dulabx)
+URL:https://www.forskningsradet.no/en/call-for-proposals/International-join
+ t-calls/nordic-energy-solutions/
+END:VEVENT
+END:VCALENDAR
