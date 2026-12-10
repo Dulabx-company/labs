@@ -1,6 +1,8 @@
 // Generated from official CORDIS bulk data — https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip
 // Download snapshot: 2026-11-10 (downloaded 2026-12-10). 279 partners, one row per organisation.
 // Every partner links to its official CORDIS project page.
+// Snapshot on this page is shown in the page header via window.EU_PARTNERS_SNAPSHOT.
+window.EU_PARTNERS_SNAPSHOT = {"downloaded": "2026-12-10", "source": "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip"};
 window.EU_PARTNERS = [
   {
     "id": "868163581",

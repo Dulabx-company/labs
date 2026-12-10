@@ -26,6 +26,8 @@
   .detail-links{margin-top:.5rem}
   .detail-links a{font-size:.9rem}
   .detail-project{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:var(--surface)}
+  .country-links{margin:.8rem 0;font-size:.85rem;line-height:1.9}
+  .country-link{font-size:.7rem}
   .detail-project h2{margin:0 0 .4rem;font-size:1.1rem}
   .back-link{display:inline-block;margin-bottom:.8rem}
   @media (max-width:600px){.controls label{min-width:100%}}
@@ -36,6 +38,7 @@
   <section id="hero">
     <h1>EU Partner Finder</h1>
     <p class="tagline">Search EU project partners by country, programme, topic, and organisation type.</p>
+    <p class="stats" id="snapshotNote" aria-live="polite"></p>
     <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
     <a class="btn" href="https://dulabx-company.github.io/research/eu-partner-finder/">The evidence behind this tool</a>
   </section>
@@ -78,6 +81,10 @@
     <div class="stats" id="stats"></div>
 
     <div id="detail"></div>
+
+    <div id="countryLanding"></div>
+
+    <div class="country-links" id="countryLinks"></div>
 
     <div id="results" class="results" hidden>
       <div class="results-list" id="list"></div>
@@ -135,10 +142,8 @@ function readUrlFilters(){
   // or its 2-letter ISO code (?country=DE), case-insensitively, e.g. a link
   // hand-written or produced by another tool. Unknown values are ignored.
   let country = q.get('country');
-  if (country && !countries.includes(country)) {
-    const byIso = window.EU_PARTNERS.find(p => p.isoCode && p.isoCode.toUpperCase() === country.toUpperCase());
-    if (byIso) country = byIso.country;
-  }
+  const resolved = resolveCountry(country);
+  if (resolved) country = resolved;
   setSelect('country', country);
   setSelect('activityType', q.get('type'));
   if (q.get('sme') === 'true' || q.get('sme') === 'false') document.getElementById('smeFilter').value = q.get('sme');
@@ -217,6 +222,26 @@ function partnerLink(name, oid){
   a.href = detailUrl('org', oid);
   return a;
 }
+function countryLink(name){
+  // A country landing: one country, its partner organisations and projects,
+  // shareable via ?country=<name> (the ISO-code form also resolves).
+  const a = document.createElement('a');
+  a.textContent = name;
+  a.href = detailUrl('country', name);
+  a.className = 'country-link';
+  return a;
+}
+function resolveCountry(q){
+  // Full name as written by this page, or a 2-letter ISO code any case.
+  // Returns the canonical country name in the snapshot, or null.
+  if (!q) return null;
+  if (countries.includes(q)) return q;
+  const byIso = window.EU_PARTNERS.find(p => p.isoCode && p.isoCode.toUpperCase() === String(q).toUpperCase());
+  return byIso ? byIso.country : null;
+}
+function partnersByCountry(name){
+  return window.EU_PARTNERS.filter(p => p.country === name);
+}
 
 // Build one result card with textContent only (no innerHTML with feed data).
 function cardElement(p){
@@ -234,6 +259,11 @@ function cardElement(p){
   };
   badges.appendChild(badge(p.country, 'badge'));
   badges.appendChild(badge(p.activityType, 'badge'));
+  if (p.country) {
+    const cl = countryLink(p.country);
+    cl.className = 'badge country-link';
+    badges.appendChild(cl);
+  }
   if (p.sme) badges.appendChild(badge('SME', 'badge sme-badge'));
   card.appendChild(badges);
   const proj = document.createElement('p');
@@ -367,6 +397,62 @@ function renderDetail(){
   return { kind: 'org', key: oid, count: rows.length };
 }
 
+// --- Country landing (?country=<name or ISO code>) ---------------------------
+// One country: its partner organisations and their projects from the
+// committed snapshot, shareable as ?country=XX. A listed country can never
+// render 0 (the picker is built from the same data); an unknown country
+// shows a clear empty state instead of fabricating a partner.
+function renderCountryLanding(){
+  const box = document.getElementById('countryLanding');
+  box.textContent = '';
+  const q = new URLSearchParams(location.search);
+  const raw = q.get('country');
+  if (!raw) return null;
+  const name = resolveCountry(raw);
+  const panel = document.createElement('div');
+  panel.className = 'detail-project';
+  const back = document.createElement('a');
+  back.className = 'back-link';
+  back.href = detailUrl('', '');
+  back.textContent = '← Back to search';
+  panel.appendChild(back);
+  const h = document.createElement('h2');
+  if (!name) {
+    h.textContent = 'No partners found for country ' + raw;
+    panel.appendChild(h);
+    const msg = document.createElement('p');
+    msg.className = 'no-results';
+    msg.textContent = 'This country is not in the CORDIS snapshot on this page.';
+    panel.appendChild(msg);
+    box.appendChild(panel);
+    return { kind: 'country', key: raw, country: null, count: 0 };
+  }
+  const rows = partnersByCountry(name);
+  h.textContent = 'Partners in ' + name;
+  panel.appendChild(h);
+  const iso = (rows[0] && rows[0].isoCode) || '';
+  const meta = document.createElement('p');
+  meta.className = 'stats';
+  meta.textContent = rows.length + ' partner organisation' + (rows.length !== 1 ? 's' : '') +
+    ' in this snapshot' + (iso ? ' · ' + iso : '');
+  panel.appendChild(meta);
+  rows.forEach(p => { panel.appendChild(cardElement(p)); });
+  box.appendChild(panel);
+  return { kind: 'country', key: name, country: name, count: rows.length };
+}
+
+function renderCountryLinks(){
+  const box = document.getElementById('countryLinks');
+  if (!box) return;
+  box.textContent = '';
+  const label = document.createTextNode('Browse by country: ');
+  box.appendChild(label);
+  countries.forEach((c, i) => {
+    if (i) box.appendChild(document.createTextNode(' · '));
+    box.appendChild(countryLink(c));
+  });
+}
+
 function render(){
   const filtered = lastResults();
   syncUrl();
@@ -439,6 +525,22 @@ document.getElementById('copy').addEventListener('click', () => { copyNames(); }
 readUrlFilters();
 render();
 renderDetail();
+renderCountryLanding();
+renderCountryLinks();
+
+// Data freshness note under the tagline: the committed snapshot date comes
+// from the partners.js header via window.EU_PARTNERS_SNAPSHOT (written by
+// build_partners.py), so the page never claims a date the data does not carry.
+const partnersSource = document.getElementById('partnersSource');
+const snapshotNote = document.getElementById('snapshotNote');
+function snapshotNoteText(){
+  const snap = window.EU_PARTNERS_SNAPSHOT || {};
+  const fromEl = (partnersSource && typeof partnersSource.getAttribute === 'function' && partnersSource.getAttribute('data-src') || '').match(/Download snapshot:[ ]*([0-9]{4}-[0-9]{2}-[0-9]{2})/);
+  const snapDate = typeof snap.downloaded === 'string' ? snap.downloaded : ''; const date = snapDate.match(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) ? snapDate : (fromEl ? fromEl[1] : null);
+  if (date) return 'Data: CORDIS snapshot · downloaded ' + date + ' · ' + window.EU_PARTNERS.length + ' partner organisations.';
+  return 'Data: CORDIS snapshot · ' + window.EU_PARTNERS.length + ' partner organisations.';
+}
+if (snapshotNote) snapshotNote.textContent = snapshotNoteText();
 </script>
 </body>
 </html>
