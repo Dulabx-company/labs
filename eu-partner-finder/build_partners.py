@@ -4,7 +4,7 @@ Source: https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip
 (Downloaded 2026-12-10; snapshot Last-Modified 2026-11-10. No API key needed.)
 
 Selection: one row per organisation (latest contentUpdateDate), then:
-- keep EU-27 + associated countries (44 codes),
+- keep EU-27 + associated countries (47 codes),
 - balanced pick across countries (most partners) and activity types,
 - prefer a topic spread: per country, prefer projects whose topic titles
   cover distinct clusters, so "no filter" is topical but still searchable,
@@ -173,5 +173,8 @@ with open(OUT, 'w', encoding='utf-8') as fh:
     fh.write('// Generated from official CORDIS bulk data — https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip\n')
     fh.write(f"// Download snapshot: {__import__('datetime').date.today().isoformat()} (downloaded from cordis.europa.eu). " + str(len(rows)) + ' partners, one row per organisation.\n')
     fh.write('// Every partner links to its official CORDIS project page.\n')
+    fh.write('// Snapshot on this page is shown in the page header via window.EU_PARTNERS_SNAPSHOT.\n')
+    today = __import__('datetime').date.today().isoformat()
+    fh.write('window.EU_PARTNERS_SNAPSHOT = ' + json.dumps({'downloaded': today, 'source': 'https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip'}) + ';\n')
     fh.write('window.EU_PARTNERS = ' + json.dumps(rows, indent=2, ensure_ascii=False) + ';\n')
 print('written', OUT)
