@@ -454,7 +454,23 @@ test('regionFromURL parses ?region= deep links and rejects unknown values', () =
   assert.strictEqual(api.regionFromURL('?region=EU'), 'EU');
   assert.strictEqual(api.regionFromURL('?region=eu'), 'EU');
   assert.strictEqual(api.regionFromURL('?region=closing-soon'), 'closing-soon');
-  assert.strictEqual(api.regionFromURL('?region=Denmark'), 'Denmark');
+  // A per-country value resolves to its canonical bucket (case-insensitive),
+  // so the select, the table and the ICS download all agree.
+  assert.strictEqual(api.regionFromURL('?region=Denmark'), 'Nordics');
+  assert.strictEqual(api.regionFromURL('?region=denmark'), 'Nordics');
+  assert.strictEqual(api.regionFromURL('?region=DENMARK'), 'Nordics');
+  assert.strictEqual(api.regionFromURL('?region=Norway'), 'Nordics');
+  assert.strictEqual(api.regionFromURL('?region=SaudiArabia'), 'SaudiArabia');
+  assert.strictEqual(api.regionFromURL('?region=Saudi Arabia'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=saudi arabia'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=UAE'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=uae'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=Kuwait'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=Qatar'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=Oman'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=Bahrain'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=GCC'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=Nordic'), 'Nordics');
   assert.strictEqual(api.regionFromURL('?foo=1&region=UK'), 'UK');
   assert.strictEqual(api.regionFromURL('?region=%20Gulf%20'), 'Gulf');
   assert.strictEqual(api.regionFromURL('?region='), '');
@@ -478,6 +494,38 @@ test('a valid ?region= deep link pre-selects its bucket and download', async () 
   const lines = unfold(blob._parts);
   assert.strictEqual(lines.filter((l) => l === 'BEGIN:VEVENT').length, 2,
     'Nordics ICS holds the dated Nordics-labelled and Denmark grants');
+});
+
+test('a ?region=<country> deep link resolves to its canonical bucket', async () => {
+  // Denmark is a Nordics country: the select shows Nordics, the table and
+  // the ICS cover the Nordics bucket.
+  const dk = boot(liveResponse(LIVE), '?region=Denmark');
+  await dk.api.ready;
+  assert.strictEqual(dk.api.pendingRegion(), 'Nordics');
+  assert.strictEqual(dk.els.region.value, 'Nordics');
+  assert.match(dk.els.count.textContent, /in Nordics$/);
+  const dkIcs = downloadForRegion(dk, 'Nordics');
+  const dkLines = unfold(dkIcs.blob._parts);
+  assert.strictEqual(dkLines.filter((l) => l === 'BEGIN:VEVENT').length, 2,
+    'a Denmark link downloads the Nordics ICS');
+
+  // Saudi Arabia is a Gulf country (case-insensitive).
+  const sa = boot(liveResponse(LIVE), '?region=saudi%20arabia');
+  await sa.api.ready;
+  assert.strictEqual(sa.api.pendingRegion(), 'Gulf');
+  assert.strictEqual(sa.els.region.value, 'Gulf');
+  assert.match(sa.els.count.textContent, /in Gulf$/);
+  const saIcs = downloadForRegion(sa, 'Gulf');
+  const saLines = unfold(saIcs.blob._parts);
+  assert.strictEqual(saLines.filter((l) => l === 'BEGIN:VEVENT').length, 1,
+    'a Saudi Arabia link downloads the Gulf ICS (dated GCC grant only)');
+
+  // An unknown country-like value stays fail-closed.
+  const bad = boot(liveResponse(LIVE), '?region=Atlantis');
+  await bad.api.ready;
+  assert.strictEqual(bad.api.pendingRegion(), 'Atlantis');
+  assert.strictEqual(bad.api.invalidRegionFor(bad.api.getData(), 'Atlantis'), 'Atlantis');
+  assert.match(bad.els.count.textContent, /^Unknown region "Atlantis"/);
 });
 
 test('an unknown ?region= is fail-closed: no rows, no ICS, until the reader picks a region', async () => {

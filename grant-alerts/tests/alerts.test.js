@@ -382,11 +382,13 @@ test('?region= param is honoured case-insensitively; unknown region fails closed
 
   const lower = boot(liveResponse(LIVE), { search: '?region=kuwait' });
   await lower.api.ready;
-  // Kuwait alone is a Gulf country, not its own alerts bucket: fail closed.
-  assert.strictEqual(lower.api.getRegion(), null);
-  assert.strictEqual(lower.api.visibleItems().length, 0);
-  assert.match(lower.els.count.textContent, /Unknown region "kuwait"/);
-  assert.strictEqual(lower.els['calendar-link'].hidden, true);
+  // Kuwait is a Gulf country: the param resolves to the Gulf bucket.
+  assert.strictEqual(lower.api.getRegion(), 'Gulf');
+  assert.strictEqual(lower.api.visibleItems().map((g) => g.id).join(','), 'gcc-2,kw-4,sa-6,gcc-9');
+  assert.strictEqual(lower.els.region.value, 'Gulf');
+  assert.match(lower.els.count.textContent, /in Gulf$/);
+  assert.strictEqual(lower.els['calendar-link'].hidden, false);
+  assert.strictEqual(lower.els['calendar-link'].href, lower.api.CALENDAR_BASE + '?region=Gulf');
 
   const unknown = boot(liveResponse(LIVE), { search: '?region=Atlantis' });
   await unknown.api.ready;
@@ -407,6 +409,15 @@ test('resolveRegionParam and filterByRegion unit behaviour (beta buckets)', () =
   assert.strictEqual(api.resolveRegionParam('eu', regions), 'EU');
   assert.strictEqual(api.resolveRegionParam('  gulf ', regions), 'Gulf');
   assert.strictEqual(api.resolveRegionParam('nordics', regions), 'Nordics');
+  // Per-country values resolve to their canonical bucket (case-insensitive).
+  assert.strictEqual(api.resolveRegionParam('Denmark', regions), 'Nordics');
+  assert.strictEqual(api.resolveRegionParam('denmark', regions), 'Nordics');
+  assert.strictEqual(api.resolveRegionParam('Saudi Arabia', regions), 'Gulf');
+  assert.strictEqual(api.resolveRegionParam('saudi arabia', regions), 'Gulf');
+  assert.strictEqual(api.resolveRegionParam('UAE', regions), 'Gulf');
+  assert.strictEqual(api.resolveRegionParam('Kuwait', regions), 'Gulf');
+  assert.strictEqual(api.resolveRegionParam('Norway', regions), 'Nordics');
+  assert.strictEqual(api.resolveRegionParam('GCC', regions), 'Gulf');
   assert.strictEqual(api.resolveRegionParam('Atlantis', regions), null);
   assert.strictEqual(api.resolveRegionParam('Nordics', ['EU', 'GCC']), null, 'empty bucket fails closed');
 
