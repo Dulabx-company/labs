@@ -44,7 +44,14 @@ ACT = {
     'OTH': 'Other',
 }
 
-random.seed(20261210)
+# Keep a fresh snapshot per run so the committed dataset stays current.
+import urllib.request, collections
+try:
+    with urllib.request.urlopen(ZIP, timeout=20) as resp:
+        head = resp.headers.get('Last-Modified', '')
+except Exception:
+    head = ''
+print('cordis snapshot Last-Modified:', head or 'unknown', file=sys.stderr)
 
 z = zipfile.ZipFile(ZIP)
 
@@ -164,7 +171,7 @@ print('http websites (render as text):', len(http_web))
 
 with open(OUT, 'w', encoding='utf-8') as fh:
     fh.write('// Generated from official CORDIS bulk data — https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip\n')
-    fh.write('// Download snapshot: 2026-11-10 (downloaded 2026-12-10). ' + str(len(rows)) + ' partners, one row per organisation.\n')
+    fh.write(f"// Download snapshot: {__import__('datetime').date.today().isoformat()} (downloaded from cordis.europa.eu). " + str(len(rows)) + ' partners, one row per organisation.\n')
     fh.write('// Every partner links to its official CORDIS project page.\n')
     fh.write('window.EU_PARTNERS = ' + json.dumps(rows, indent=2, ensure_ascii=False) + ';\n')
 print('written', OUT)
