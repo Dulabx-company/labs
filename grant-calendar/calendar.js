@@ -119,11 +119,26 @@ function isGulfRegion(region) {
   return Object.prototype.hasOwnProperty.call(GULF_REGIONS, String(region));
 }
 
+function isClosingSoon(deadline) {
+  // Keep only ISO-date deadlines that are today or in the future
+  // and within the next 90 days (inclusive), excluding "rolling".
+  if (deadline === ROLLING || !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return false;
+  var today = todayStr();
+  // deadlines < today are already dropped by normalizeItems, but guard anyway
+  if (deadline < today) return false;
+  var soon = new Date();
+  soon.setUTCDate(soon.getUTCDate() + 90);
+  var soonStr = soon.toISOString().slice(0, 10);
+  return deadline <= soonStr;
+}
+
 function regionBuckets(data) {
   var present = regions(data);
   var buckets = [{ value: '', label: 'All regions' }];
   var gulfCount = data.filter(function (g) { return isGulfRegion(g.region); }).length;
   if (gulfCount > 0) buckets.push({ value: 'Gulf', label: 'Gulf' });
+  // Closing soon — next 90 days, dated grants only, sorted soonest-first.
+  buckets.push({ value: 'closing-soon', label: 'Closing soon (next 90 days)' });
   present.forEach(function (r) {
     if (isGulfRegion(r)) return;
     buckets.push({ value: r, label: r });
@@ -135,6 +150,9 @@ function grantsForRegion(data, value) {
   if (!value) return data.slice();
   if (value === 'Gulf') {
     return data.filter(function (g) { return isGulfRegion(g.region); });
+  }
+  if (value === 'closing-soon') {
+    return data.filter(function (g) { return isClosingSoon(g.deadline); });
   }
   return data.filter(function (g) { return g.region === value; });
 }
@@ -182,7 +200,7 @@ function render() {
     rowsBody.append(tr);
   });
   count.textContent = rows.length + ' open deadline' + (rows.length === 1 ? '' : 's') +
-    (region ? ' in ' + region : ' across all regions');
+    (region === 'closing-soon' ? ' closing in the next 90 days' : region ? ' in ' + region : ' across all regions');
   empty.hidden = rows.length > 0;
 }
 
@@ -309,6 +327,7 @@ window.GrantCalendar = {
   icsEscape: icsEscape,
   regions: regions,
   isGulfRegion: isGulfRegion,
+  isClosingSoon: isClosingSoon,
   regionBuckets: regionBuckets,
   grantsForRegion: grantsForRegion,
   regionSlug: regionSlug,
