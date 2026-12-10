@@ -117,7 +117,91 @@ var listDiv = document.getElementById('list');
 var countDiv = document.getElementById('count');
 var statusDiv = document.getElementById('status');
 var form = document.getElementById('eligibility-form');
+var shareDiv = document.getElementById('share');
 var answers = {}; // programme id -> {itemIndex: true}
+
+// Shareable results: answers are encoded in the URL query as one
+// 'answers=<programme id>:<ticked indexes, csv>' pair per programme,
+// so a submitted result reproduces when the link is opened and can be
+// shared. On load, any encoded answers are applied before the first
+// render; on submit, the current answers replace the query in place
+// (history.replaceState, no navigation). Malformed pairs, unknown
+// programme ids and out-of-range indexes are ignored, so a link can
+// never point at an item that does not exist.
+function currentSearch() {
+  if (typeof location === 'undefined' || !location) return '';
+  return String(location.search || '');
+}
+
+// Parse a query string ('?answers=...&answers=...') into
+// {programme id: {itemIndex: true}}, validated against the bundled data.
+function parseShareQuery(search) {
+  var out = {};
+  var s = String(search == null ? '' : search).trim();
+  if (s.charAt(0) === '?') s = s.slice(1);
+  if (!s) return out;
+  s.split('&').forEach(function (pair) {
+    var eq = pair.indexOf('=');
+    var key = eq === -1 ? pair : pair.slice(0, eq);
+    var val = eq === -1 ? '' : pair.slice(eq + 1);
+    if (key !== 'answers') return;
+    var dec;
+    try { dec = decodeURIComponent(val); } catch (err) { return; }
+    var colon = dec.indexOf(':');
+    if (colon < 1) return;
+    var pid = dec.slice(0, colon);
+    var data = null;
+    DATA.forEach(function (g) { if (g.id === pid) data = g; });
+    if (!data) return;
+    var set = {};
+    dec.slice(colon + 1).split(',').forEach(function (tok) {
+      if (tok === '' || !/^\d+$/.test(tok)) return;
+      var i = Number(tok);
+      if (i >= data.checklist.length) return;
+      set[i] = true;
+    });
+    if (Object.keys(set).length > 0) out[pid] = set;
+  });
+  return out;
+}
+
+// Encode the answers set as a query string ('' when nothing is ticked).
+function buildShareQuery(src) {
+  var set = src || {};
+  var pairs = [];
+  DATA.forEach(function (g) {
+    var a = set[g.id];
+    if (!a || typeof a !== 'object') return;
+    var idx = [];
+    g.checklist.forEach(function (_, i) { if (a[i] === true) idx.push(i); });
+    if (idx.length === 0) return;
+    pairs.push('answers=' + encodeURIComponent(g.id + ':' + idx.join(',')));
+  });
+  return pairs.join('&');
+}
+
+// Replace the query in place and tell the reader the link is shareable.
+// Returns the new URL path (no-op when history.replaceState is missing).
+function writeAnswersToUrl() {
+  var query = buildShareQuery(answers);
+  if (typeof history === 'undefined' || !history || !history.replaceState) return '';
+  var base = '';
+  if (typeof location !== 'undefined' && location) {
+    if (typeof location.pathname === 'string' && location.pathname) {
+      base = location.pathname;
+    } else if (typeof location.href === 'string') {
+      base = String(location.href).split(/[?#]/)[0];
+    }
+  }
+  var url = base + (query ? '?' + query : '');
+  history.replaceState(null, '', url);
+  if (shareDiv) {
+    shareDiv.textContent = query
+      ? 'Your answers are in the address bar — copy it to share this result.'
+      : 'No items ticked yet — tick the criteria that apply, then resubmit to share a result.';
+  }
+  return url;
+}
 
 if (regionSel) {
   var regions = [];
@@ -249,8 +333,22 @@ function walkForScore(el, fn) {
 if (regionSel && regionSel.addEventListener) regionSel.addEventListener('change', render);
 if (programmeSel && programmeSel.addEventListener) programmeSel.addEventListener('change', render);
 if (form && form.addEventListener) {
-  form.addEventListener('submit', function (e) { if (e && e.preventDefault) e.preventDefault(); });
+  form.addEventListener('submit', function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+    writeAnswersToUrl();
+  });
 }
+
+// Reproduce a shared result: answers encoded in the URL query are
+// applied before the first render (unknown ids and indexes already
+// filtered out by parseShareQuery).
+var shared = parseShareQuery(currentSearch());
+Object.keys(shared).forEach(function (pid) {
+  if (!answers[pid]) answers[pid] = {};
+  Object.keys(shared[pid]).forEach(function (i) {
+    answers[pid][i] = shared[pid][i];
+  });
+});
 
 render();
 
@@ -266,4 +364,7 @@ window.GccEligibility = {
   render: render,
   getData: function () { return DATA; },
   getAnswers: function () { return answers; },
+  parseShareQuery: parseShareQuery,
+  buildShareQuery: buildShareQuery,
+  writeAnswersToUrl: writeAnswersToUrl,
 };
