@@ -23,6 +23,11 @@
   .sme-badge{background:#0a3;color:#040}
   .no-results{color:var(--muted);font-style:italic}
   .stats{font-size:.85rem;color:var(--muted);margin-bottom:.5rem}
+  .detail-links{margin-top:.5rem}
+  .detail-links a{font-size:.9rem}
+  .detail-project{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:var(--surface)}
+  .detail-project h2{margin:0 0 .4rem;font-size:1.1rem}
+  .back-link{display:inline-block;margin-bottom:.8rem}
   @media (max-width:600px){.controls label{min-width:100%}}
 </style>
 </head>
@@ -71,6 +76,8 @@
     </div>
 
     <div class="stats" id="stats"></div>
+
+    <div id="detail"></div>
 
     <div id="results" class="results" hidden>
       <div class="results-list" id="list"></div>
@@ -143,6 +150,10 @@ function readUrlFilters(){
 }
 
 function syncUrl(){
+  // A detail landing (?project= / ?org=) keeps its param; do not let filter
+  // rendering strip it on load.
+  const req0 = requestedDetail();
+  const keepPid = cleanId(req0.pid), keepOid = cleanId(req0.oid);
   const q = new URLSearchParams();
   const c = document.getElementById('country').value;
   const a = document.getElementById('activityType').value;
@@ -152,6 +163,8 @@ function syncUrl(){
   if (a) q.set('type', a);
   if (s) q.set('sme', s);
   if (t) q.set('topic', t);
+  if (keepPid) q.set('project', keepPid);
+  if (keepOid) q.set('org', keepOid);
   const qs = q.toString();
   history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
 }
@@ -181,6 +194,30 @@ function linkOrText(value, href){
   return document.createTextNode(value == null ? '' : String(value));
 }
 
+// Project/org id helpers: the CORDIS project id is the last path segment of
+// the partner's projectUrl; the org id is the partner's CORDIS organisation id.
+function projectIdOf(p){
+  const m = /\/project\/id\/(\d+)$/.exec(String(p.projectUrl || ''));
+  return m ? m[1] : null;
+}
+function projectPartners(pid){
+  if (!/^\d+$/.test(pid)) return [];
+  return window.EU_PARTNERS.filter(p => projectIdOf(p) === pid);
+}
+function partnersByOrg(oid){
+  if (!/^\d+$/.test(oid)) return [];
+  return window.EU_PARTNERS.filter(p => p.id === oid);
+}
+function detailUrl(kind, key){
+  return '/labs/eu-partner-finder/?' + kind + '=' + encodeURIComponent(key);
+}
+function partnerLink(name, oid){
+  const a = document.createElement('a');
+  a.textContent = name;
+  a.href = detailUrl('org', oid);
+  return a;
+}
+
 // Build one result card with textContent only (no innerHTML with feed data).
 function cardElement(p){
   const card = document.createElement('div');
@@ -203,11 +240,25 @@ function cardElement(p){
   const strong = document.createElement('strong');
   strong.textContent = 'Project:';
   proj.appendChild(strong);
-  proj.appendChild(document.createTextNode(' ' + (p.projectTitle || '') + ' '));
+  const pid = projectIdOf(p);
+  const projName = document.createTextNode(' ' + (p.projectTitle || '') + ' ');
+  proj.appendChild(projName);
   const em = document.createElement('em');
   em.textContent = '(' + (p.programme || '') + ')';
   proj.appendChild(em);
   card.appendChild(proj);
+  const dl = document.createElement('p');
+  dl.className = 'detail-links';
+  const ol = partnerLink('Organisation profile', p.id);
+  dl.appendChild(ol);
+  if (pid) {
+    dl.appendChild(document.createTextNode(' · '));
+    const pl = document.createElement('a');
+    pl.textContent = 'Partners in this project';
+    pl.href = detailUrl('project', pid);
+    dl.appendChild(pl);
+  }
+  card.appendChild(dl);
   const cordis = document.createElement('p');
   const cs = document.createElement('strong');
   cs.textContent = 'CORDIS:';
@@ -229,6 +280,91 @@ function cardElement(p){
 
 function lastResults(){
   return window.EU_PARTNERS.filter(matches);
+}
+
+// --- Detail landing (?project=<cordis-id>, ?org=<org-id>) ---------------------
+// A project landing lists the organisations in this snapshot that take part in
+// that project; an org landing lists the organisation and its project (in this
+// snapshot each org has one row). An unknown id shows a clear empty state:
+// "404 empty" — no partner is fabricated.
+function requestedDetail(){
+  const q = new URLSearchParams(location.search);
+  return { pid: q.get('project'), oid: q.get('org') };
+}
+function cleanId(v){ return v && /^\d+$/.test(v) ? v : null; }
+
+function renderDetail(){
+  const box = document.getElementById('detail');
+  box.textContent = '';
+  const req = requestedDetail();
+  const pid = cleanId(req.pid);
+  const oid = cleanId(req.oid);
+  if (!pid && !oid) return null;
+
+  const back = document.createElement('a');
+  back.className = 'back-link';
+  back.href = detailUrl('', '');
+  back.textContent = '← Back to search';
+  box.appendChild(back);
+
+  if (pid) {
+    const parts = projectPartners(pid);
+    const panel = document.createElement('div');
+    panel.className = 'detail-project';
+    const h = document.createElement('h2');
+    if (parts.length === 0) {
+      h.textContent = 'No partners found for project ' + pid;
+      panel.appendChild(h);
+      const msg = document.createElement('p');
+      msg.className = 'no-results';
+      msg.textContent = 'This project id is not in the CORDIS snapshot on this page.';
+      panel.appendChild(msg);
+    } else {
+      h.textContent = parts[0].projectTitle || ('Project ' + pid);
+      panel.appendChild(h);
+      const meta = document.createElement('p');
+      const src = safeUrl(parts[0].projectUrl);
+      const ms = document.createElement('strong');
+      ms.textContent = 'CORDIS project:';
+      meta.appendChild(ms);
+      meta.appendChild(document.createTextNode(' '));
+      meta.appendChild(linkOrText(pid, src));
+      meta.appendChild(document.createTextNode(' · ' + (parts[0].programme || '')));
+      panel.appendChild(meta);
+      const count = document.createElement('p');
+      count.className = 'stats';
+      count.textContent = parts.length + ' partner' + (parts.length !== 1 ? 's' : '') + ' in this snapshot';
+      panel.appendChild(count);
+      parts.forEach(p => {
+        panel.appendChild(cardElement(p));
+      });
+    }
+    box.appendChild(panel);
+    return { kind: 'project', key: pid, count: parts.length };
+  }
+
+  const rows = partnersByOrg(oid);
+  const panel = document.createElement('div');
+  panel.className = 'detail-project';
+  const h = document.createElement('h2');
+  if (rows.length === 0) {
+    h.textContent = 'No organisation found for id ' + oid;
+    panel.appendChild(h);
+    const msg = document.createElement('p');
+    msg.className = 'no-results';
+    msg.textContent = 'This organisation id is not in the CORDIS snapshot on this page.';
+    panel.appendChild(msg);
+  } else {
+    h.textContent = rows[0].name || ('Organisation ' + oid);
+    panel.appendChild(h);
+    const count = document.createElement('p');
+    count.className = 'stats';
+    count.textContent = rows.length + ' project' + (rows.length !== 1 ? 's' : '') + ' in this snapshot';
+    panel.appendChild(count);
+    rows.forEach(p => { panel.appendChild(cardElement(p)); });
+  }
+  box.appendChild(panel);
+  return { kind: 'org', key: oid, count: rows.length };
 }
 
 function render(){
@@ -298,9 +434,11 @@ function copyNames(){
 
 document.getElementById('copy').addEventListener('click', () => { copyNames(); });
 
-// Restore filters from a shared link, then render (render keeps the URL in sync).
+// Restore filters from a shared link, then render (render keeps the URL in sync),
+// then show a ?project= / ?org= landing when the link carries one.
 readUrlFilters();
 render();
+renderDetail();
 </script>
 </body>
 </html>
