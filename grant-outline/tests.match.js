@@ -33,10 +33,13 @@ test('a plain fallback link works when refresh is off', () => {
   assert.ok(html.includes('href="../grant-proposal-outline/"'));
 });
 
-test('no script-based or javascript: redirect', () => {
-  assert.ok(!/location\.href|location\.replace|window\.open/i.test(html),
-    'no script redirect');
+test('no script-based or javascript: redirect except location.search query preservation', () => {
   assert.ok(!/href="javascript:/i.test(html), 'no javascript: href');
+  assert.ok(!/window\.open/i.test(html), 'no window.open');
+});
+
+test('script-based redirect preserves location.search if present', () => {
+  assert.ok(html.includes("location.replace('../grant-proposal-outline/' + location.search)"));
 });
 
 test('README names the canonical project', () => {
