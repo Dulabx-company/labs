@@ -260,6 +260,25 @@ test('digestItems drops malformed entries and keeps the window honest', () => {
   assert.strictEqual(api.daysUntil(shift(0)), 0);
 });
 
+test('digestItems dedupes by grant id and a passed deadline drops off', async () => {
+  const { api } = boot(liveResponse([
+    { id: 'dup', title: 'First copy', funder: 'F', region: 'EU', deadline: shift(2), url: 'https://example.org/first' },
+    { id: 'dup', title: 'Second copy', funder: 'F', region: 'EU', deadline: shift(2), url: 'https://example.org/second' },
+    { id: 'dup-later', title: 'Dup pair later', funder: 'F', region: 'EU', deadline: shift(4), url: 'https://example.org/a' },
+    { id: 'dup-later', title: 'Dup pair later again', funder: 'F', region: 'EU', deadline: shift(4), url: 'https://example.org/b' },
+    { id: 'just-passed', title: 'Closed yesterday', funder: 'F', region: 'EU', deadline: shift(-1), url: 'https://example.org/old' },
+    { id: 'still-live', title: 'Still live', funder: 'F', region: 'GCC', deadline: shift(1), url: 'https://example.org/live' },
+  ]));
+  await api.ready;
+  const ids = api.getData().map((g) => g.id);
+  assert.strictEqual(ids.join(','), 'still-live,dup,dup-later',
+    'each id appears once, soonest first; the passed deadline is gone');
+  const dupEntry = api.getData().find((g) => g.id === 'dup');
+  assert.strictEqual(dupEntry.title, 'First copy', 'the first occurrence wins');
+  assert.strictEqual(dupEntry.url, 'https://example.org/first');
+  assert.ok(!ids.includes('just-passed'), 'a grant whose deadline passed drops off');
+});
+
 test('fetch failure keeps the bundled closing-soon snapshot on screen', async () => {
   const booted = boot('reject');
   await booted.api.ready;
