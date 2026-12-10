@@ -96,7 +96,7 @@ if (inline) {
       dispatchEvent(ev) { (this.handlers[ev.type] || []).forEach(fn => fn(ev)); } };
   }
   const els = {};
-  const ids = ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results', 'copyStatus', 'search', 'reset', 'copy', 'detail'];
+  const ids = ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results', 'copyStatus', 'search', 'reset', 'copy', 'detail', 'snapshotNote', 'countryLanding', 'countryLinks'];
   ids.forEach(id => { els[id] = makeEl(); });
   const document = { getElementById: id => els[id] || (els[id] = makeEl()),
     createElement: () => makeEl(),
@@ -119,7 +119,7 @@ if (inline) {
   // cardElement and safeUrl are declared in the inline script's scope; re-run
   // it in a sandbox that exposes them by wrapping the source in an export.
   const exported = vm.runInContext(
-    '(function(){' + inline[1] + '; return {cardElement: cardElement, safeUrl: safeUrl, render: render, copyNames: copyNames, readUrlFilters: readUrlFilters, syncUrl: syncUrl, projectIdOf: projectIdOf, projectPartners: projectPartners, partnersByOrg: partnersByOrg, renderDetail: renderDetail, requestedDetail: requestedDetail};})()',
+    '(function(){' + inline[1] + '; return {cardElement: cardElement, safeUrl: safeUrl, render: render, copyNames: copyNames, readUrlFilters: readUrlFilters, syncUrl: syncUrl, projectIdOf: projectIdOf, projectPartners: projectPartners, partnersByOrg: partnersByOrg, renderDetail: renderDetail, requestedDetail: requestedDetail, snapshotNoteText: snapshotNoteText, countryLink: countryLink, resolveCountry: resolveCountry, partnersByCountry: partnersByCountry, renderCountryLanding: renderCountryLanding, renderCountryLinks: renderCountryLinks};})()',
     vmCtx);
   check('cardElement is exposed by the page script', typeof exported.cardElement === 'function');
 
@@ -324,6 +324,107 @@ if (inline) {
       sandbox.history.calls[sandbox.history.calls.length - 1].indexOf('project=' + knownPid) !== -1);
     sandbox.location.search = '';
     els.detail.children = []; els.detail.textContent = '';
+    // 10. Freshness note: the page shows the committed snapshot date so a
+    //     searcher can tell how fresh the data is; the header date in
+    //     partners.js must stay a real ISO date (never let the picker show 0,
+    //     never claim a date the data does not carry).
+    const headM = code.match(/Download snapshot:[ ]*([0-9]{4}-[0-9]{2}-[0-9]{2})/);
+    check('partners.js header carries a snapshot date', !!headM);
+    check('snapshot date is a real ISO date', !!headM && !isNaN(Date.parse(headM[1])));
+    check('page note text is the snapshot note', els.snapshotNote.textContent.indexOf('CORDIS snapshot') !== -1);
+    check('snapshotNoteText shows the snapshot date',
+      exported.snapshotNoteText().indexOf(sandbox.window.EU_PARTNERS_SNAPSHOT.downloaded) !== -1);
+    check('page note shows the partner count', els.snapshotNote.textContent.indexOf(String(partners.length)) !== -1);
+    check('snapshotNoteText is the page function', typeof exported.snapshotNoteText === 'function');
+    const savedSnap = sandbox.window.EU_PARTNERS_SNAPSHOT;
+    delete sandbox.window.EU_PARTNERS_SNAPSHOT;
+    check('without metadata the note falls back without a date',
+      exported.snapshotNoteText().indexOf('downloaded') === -1 &&
+      exported.snapshotNoteText().indexOf(String(partners.length)) !== -1);
+    sandbox.window.EU_PARTNERS_SNAPSHOT = { downloaded: 'not-a-date', source: 'x' };
+    check('a malformed snapshot date is never shown',
+      exported.snapshotNoteText().indexOf('not-a-date') === -1);
+    if (savedSnap !== undefined) sandbox.window.EU_PARTNERS_SNAPSHOT = savedSnap;
+    // 11. Country landings (t_mocca_killua_eup_country_20261210_1796940000):
+    //     ?country=<name or ISO> lands on that one country — its partner
+    //     organisations and projects from the committed snapshot — shareable
+    //     as a URL round-trip, never 0 for a listed country.
+    check('resolveCountry resolves a full country name', exported.resolveCountry('Germany') === 'Germany');
+    check('resolveCountry resolves an ISO code any case', exported.resolveCountry('DE') === 'Germany' && exported.resolveCountry('fr') === 'France');
+    check('resolveCountry returns null for an unknown country', exported.resolveCountry('Atlantis') === null && exported.resolveCountry('XX') === null);
+    check('resolveCountry returns null for an empty value', exported.resolveCountry('') === null && exported.resolveCountry(null) === null);
+    check('every listed country resolves and has >=1 partner (never 0)',
+      pickerCountries.every(c => exported.resolveCountry(c) === c && exported.partnersByCountry(c).length > 0));
+    check('every listed country ISO code resolves to that country',
+      pickerCountries.every(c => { const iso = partners.find(p => p.country === c).isoCode; return exported.resolveCountry(iso) === c; }));
+    sandbox.location.search = '?country=Germany';
+    const cl1 = exported.renderCountryLanding();
+    check('country landing ?country=Germany lists its partners',
+      cl1.kind === 'country' && cl1.country === 'Germany' && cl1.count === partners.filter(p => p.country === 'Germany').length && cl1.count > 0);
+    check('country landing heading names the country',
+      textOf(els.countryLanding).indexOf('Partners in Germany') !== -1);
+    check('country landing shows the ISO code',
+      textOf(els.countryLanding).indexOf('DE') !== -1);
+    sandbox.location.search = '?country=DE';
+    const cl2 = exported.renderCountryLanding();
+    check('ISO country landing ?country=DE lands on Germany with the same count',
+      cl2.country === 'Germany' && cl2.count === cl1.count);
+    sandbox.location.search = '?country=fr';
+    const cl3 = exported.renderCountryLanding();
+    check('lowercase ISO country landing ?country=fr lands on France',
+      cl3.country === 'France' && cl3.count === partners.filter(p => p.country === 'France').length);
+    // shareable URL round-trip: render() writes the country, readUrlFilters + landing restore it
+    els.country.value = 'Germany'; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+    exported.render();
+    const written = sandbox.history.calls[sandbox.history.calls.length - 1];
+    check('render() writes ?country=Germany for a country filter', written.indexOf('country=Germany') !== -1);
+    sandbox.location.search = written.slice(written.indexOf('?'));
+    els.country.value = '';
+    exported.readUrlFilters();
+    const cl4 = exported.renderCountryLanding();
+    check('URL round-trip: written country link restores the same landing',
+      els.country.value === 'Germany' && cl4.country === 'Germany' && cl4.count === cl1.count);
+    sandbox.location.search = '?country=Atlantis';
+    const cl5 = exported.renderCountryLanding();
+    check('unknown country landing is an explicit empty state, not a fabricated partner',
+      cl5.count === 0 && cl5.country === null && textOf(els.countryLanding).indexOf('No partners found for country Atlantis') !== -1);
+    check('no country param renders no landing',
+      (() => { sandbox.location.search = ''; return exported.renderCountryLanding() === null; })());
+    // every picker country links to a landing that returns >=1 partner
+    check('every country link targets its landing URL',
+      pickerCountries.every(c => exported.countryLink(c).href === '/labs/eu-partner-finder/?country=' + encodeURIComponent(c)));
+    exported.renderCountryLinks();
+    const linkHrefs = hrefsOf(els.countryLinks);
+    check('browse-by-country strip links every listed country once',
+      pickerCountries.every(c => linkHrefs.indexOf('/labs/eu-partner-finder/?country=' + encodeURIComponent(c)) !== -1) &&
+      linkHrefs.length >= pickerCountries.length);
+    // a hostile country param is text, never an href
+    sandbox.location.search = '?country=' + encodeURIComponent('x" onclick="alert(1)');
+    const cl6 = exported.renderCountryLanding();
+    check('hostile country param renders as text, never a link',
+      cl6.count === 0 && hrefsOf(els.countryLanding).every(h => h.indexOf('onclick') === -1));
+    const cardDest = exported.cardElement(partners[0]);
+    check('result card links to its country landing',
+      hrefsOf(cardDest).indexOf('/labs/eu-partner-finder/?country=' + encodeURIComponent(partners[0].country)) !== -1);
+    sandbox.location.search = '';
+    els.countryLanding.children = []; els.countryLanding.textContent = '';
+
+    // 12. Docstring country-code count (Yuji review of labs #45): the count in
+    //     build_partners.py's selection note must match ISO_TO_NAME, so the two
+    //     never drift apart again. The 47 codes: EU-27 plus IS, NO, LI, CH,
+    //     UK, ME, MK, RS, TR, BA, XK, AL, AM, GE, MD, UA, TN, IL, FO, GL.
+    const bpSrc = fs.readFileSync(__dirname + '/build_partners.py', 'utf8');
+    const docM = bpSrc.match(/EU-27 \+ associated countries \((\d+) codes\)/);
+    check('build_partners.py docstring states the code count', !!docM);
+    const isoBlock = bpSrc.match(/ISO_TO_NAME = \{([\s\S]*?)\n\}/);
+    check('ISO_TO_NAME dict is present in build_partners.py', !!isoBlock);
+    if (isoBlock) {
+      const codes = [...isoBlock[1].matchAll(/'([A-Z]{2})':/g)].map(m => m[1]);
+      check('ISO_TO_NAME holds EU-27 + 20 associated = 47 codes', codes.length === 47);
+      check('ISO_TO_NAME keeps EU-27', ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','EL','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE'].every(c => codes.includes(c)));
+      check('ISO_TO_NAME keeps the 20 associated codes', ['IS','NO','LI','CH','UK','ME','MK','RS','TR','BA','XK','AL','AM','GE','MD','UA','TN','IL','FO','GL'].every(c => codes.includes(c)));
+      check('docstring count matches ISO_TO_NAME size', !!docM && Number(docM[1]) === codes.length);
+    }
     finish();
   });
 } else {
