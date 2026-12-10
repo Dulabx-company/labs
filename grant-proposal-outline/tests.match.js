@@ -218,3 +218,71 @@ test2('?call= deep link survives the live GrantScout feed replacing the picker',
   assert.equal(elsLD.call.value, 'live-gcc-1');
   assert.ok(String(elsLD.caltext.value).includes('GCC-wide innovation grant'));
 });
+
+// --- ?call= picker -> URL sync ---------------------------------------------
+// History stub for the contexts booted below: replaceState rewrites
+// win.location.href/search, like a real browser address bar.
+function bootWithHistory(fetchImpl, bundled, search) {
+  const win = { PROP_OUTLINE_CALLS: bundled, console };
+  const callsLog = [];
+  win.history = {
+    replaceState(_state, _title, url) {
+      callsLog.push(String(url));
+      win.location.href = String(url);
+      win.location.search = new URL(String(url)).search;
+    },
+  };
+  win.location = {
+    href: 'https://dulabx-company.github.io/labs/grant-proposal-outline/' + (search || ''),
+    search: search || '',
+  };
+  win.__replaceStateLog = callsLog;
+  const els2 = {};
+  const doc2 = {
+    getElementById: (id) => els2[id] || (els2[id] = el()),
+    createElement: () => el(),
+  };
+  const sandbox = { window: win, document: doc2, navigator: {}, console, Date, URL, URLSearchParams };
+  if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
+  else if (fetchImpl === 'reject') sandbox.fetch = () => Promise.reject(new Error('offline'));
+  vm.runInContext(code, vm.createContext(sandbox));
+  return { win, els: els2, callsLog };
+}
+
+test2('picking a call in the dropdown writes ?call= to the URL; blank pick clears it, other params kept', async () => {
+  const { win, els: elsS, callsLog } = bootWithHistory('reject', calls, '?utm=share');
+  await win.ProposalOutline.ready;
+  assert.equal(new URL(win.location.href).searchParams.get('utm'), 'share');
+  elsS.call.value = 'good-1';
+  elsS.call.dispatchEvent({ type: 'change' });
+  const afterPick = new URL(win.location.href);
+  assert.equal(afterPick.searchParams.get('call'), 'good-1', 'picked call is shareable from the address bar');
+  assert.equal(afterPick.searchParams.get('utm'), 'share', 'unrelated params preserved');
+  assert.ok(callsLog.length >= 1, 'replaceState used (no reload)');
+  elsS.call.value = '';
+  elsS.call.dispatchEvent({ type: 'change' });
+  const afterBlank = new URL(win.location.href);
+  assert.equal(afterBlank.searchParams.get('call'), null, 'blank paste-my-own pick removes ?call=');
+  assert.equal(afterBlank.searchParams.get('utm'), 'share', 'unrelated params still preserved');
+});
+
+test2('invalid picked id never writes ?call= or wipes an applied deep link', async () => {
+  const { win, els: elsI, callsLog } = bootWithHistory('reject', calls, '?call=good-1&utm=x');
+  await win.ProposalOutline.ready;
+  // Deep-link application found ?call= already correct, so no rewrite needed.
+  assert.equal(new URL(win.location.href).searchParams.get('call'), 'good-1');
+  const before = callsLog.length;
+  elsI.call.value = 'no-such-call';
+  elsI.call.dispatchEvent({ type: 'change' });
+  assert.equal(new URL(win.location.href).searchParams.get('call'), 'good-1',
+    'invalid id does not clear the applied ?call=');
+  assert.equal(callsLog.length, before, 'no replaceState for an invalid id');
+});
+
+test2('picking a live-feed call after the feed replaces the picker writes ?call=', async () => {
+  const { win, els: elsLP } = bootWithHistory(liveResponse(LIVE), calls, '');
+  await win.ProposalOutline.ready;
+  elsLP.call.value = 'live-gcc-1';
+  elsLP.call.dispatchEvent({ type: 'change' });
+  assert.equal(new URL(win.location.href).searchParams.get('call'), 'live-gcc-1');
+});
