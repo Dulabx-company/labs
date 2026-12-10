@@ -67,7 +67,9 @@ function walk(el, fn) {
 
 // Boot calendar.js. fetchImpl: null = no fetch (bundled-only run),
 // 'reject' = fetch fails, otherwise a (url) => Promise<response> stub.
-function boot(fetchImpl) {
+// search: the window.location.search string for ?region= deep-link tests;
+// the default '' means no deep link, as with a plain visit.
+function boot(fetchImpl, search) {
   const window = {};
   const dataFiles = ['grants.js', 'grants-gcc.js'];
   const dataCtx = vm.createContext({ window, console });
@@ -104,6 +106,7 @@ function boot(fetchImpl) {
   const sandbox = {
     window,
     document,
+    location: { search: typeof search === 'string' ? search : '' },
     URL,
     Blob,
     console,
@@ -160,6 +163,8 @@ const LIVE = [
   { id: 'live-rolling-1', title: 'Rolling Saudi grant', funder: 'Saudi Funder', region: 'Saudi Arabia', deadline: 'rolling', url: 'https://example.org/rolling' },
   { id: 'live-past-1', title: 'Closed grant', funder: 'Old Funder', region: 'EU', deadline: '2000-01-01', url: 'https://example.org/old' },
   { id: 'live-evil-1', title: 'Evil grant', funder: 'Evil, Funder; Inc', region: 'EU', deadline: '2099-03-01', url: 'javascript:alert(1)' },
+  { id: 'live-Nordics-1', title: 'Live Nordics grant', funder: 'Nordic Funder', region: 'Nordics', deadline: '2099-04-01', url: 'https://example.org/nordics' },
+  { id: 'live-Denmark-1', title: 'Live Denmark grant', funder: 'Danish Funder', region: 'Denmark', deadline: '2099-05-01', url: 'https://example.org/dk' },
 ];
 
 test('region select defaults to "All regions" (first option, empty value)', () => {
@@ -179,15 +184,15 @@ test('live feed replaces the bundled copy; past dropped, rolling kept, ICS dated
   // deepStrictEqual would reject it on prototype identity alone.)
   assert.strictEqual(
     api.getData().map((g) => g.id).sort().join(','),
-    'live-eu-1,live-evil-1,live-gcc-1,live-rolling-1');
-  assert.match(els.region.children[0].textContent, /^All regions \(4\)$/);
+    'live-Denmark-1,live-Nordics-1,live-eu-1,live-evil-1,live-gcc-1,live-rolling-1');
+  assert.match(els.region.children[0].textContent, /^All regions \(6\)$/);
   assert.ok(els.region.children.some((c) => c.value === 'Gulf'),
     'the Gulf bucket (incl. the rolling-only Saudi Arabia rows) must appear in the select');
 
   // Count text reflects the live rows.
   els.region.value = '';
   els.region.fire('change');
-  assert.match(els.count.textContent, /^4 open deadlines across all regions$/);
+  assert.match(els.count.textContent, /^6 open deadlines across all regions$/);
 
   // GCC ICS carries exactly the one dated GCC grant; the rolling Saudi grant
   // has no date and must not become an event. (Both sit in the Gulf bucket
@@ -347,13 +352,20 @@ test('per-region buckets: Gulf groups every GCC state, EU stays separate, All is
     { id: 'g7', title: 'GCC-wide grant', funder: 'F', region: 'GCC', deadline: '2099-01-07', url: 'https://example.org/gcc' },
     { id: 'g8', title: 'Rolling Gulf grant', funder: 'F', region: 'UAE', deadline: 'rolling', url: 'https://example.org/roll' },
     { id: 'e1', title: 'EU grant', funder: 'F', region: 'EU', deadline: '2099-02-01', url: 'https://example.org/eu' },
+    { id: 'n1', title: 'Denmark grant', funder: 'F', region: 'Denmark', deadline: '2099-02-02', url: 'https://example.org/dk' },
+    { id: 'n2', title: 'Norway grant', funder: 'F', region: 'Norway', deadline: '2099-02-03', url: 'https://example.org/no' },
+    { id: 'n3', title: 'Finland grant', funder: 'F', region: 'Finland', deadline: '2099-02-04', url: 'https://example.org/fi' },
+    { id: 'n4', title: 'Sweden grant', funder: 'F', region: 'Sweden', deadline: '2099-02-05', url: 'https://example.org/se' },
+    { id: 'n5', title: 'Iceland grant', funder: 'F', region: 'Iceland', deadline: '2099-02-06', url: 'https://example.org/is' },
+    { id: 'n6', title: 'Nordics-wide grant', funder: 'F', region: 'Nordics', deadline: '2099-02-07', url: 'https://example.org/nordics' },
+    { id: 'n7', title: 'Rolling Nordic grant', funder: 'F', region: 'Norway', deadline: 'rolling', url: 'https://example.org/nordics' },
     { id: 'x1', title: 'Other region grant', funder: 'F', region: 'UK', deadline: '2099-03-01', url: 'https://example.org/uk' },
   ];
 
-  // Bucket list: All first, then Gulf, then the synthetic closing-soon
-  // window, then every non-Gulf region (EU, UK).
+  // Bucket list: All first, then Gulf, Nordics, then the synthetic
+  // closing-soon window, then every non-grouped region (EU, UK).
   const buckets = api.regionBuckets(data).map((b) => b.value).join(',');
-  assert.strictEqual(buckets, ',Gulf,closing-soon,EU,UK');
+  assert.strictEqual(buckets, ',Gulf,Nordics,closing-soon,EU,UK');
 
   // Gulf = all six states + the regional GCC label + the rolling row.
   const gulfIds = api.grantsForRegion(data, 'Gulf').map((g) => g.id).sort().join(',');
@@ -366,14 +378,26 @@ test('per-region buckets: Gulf groups every GCC state, EU stays separate, All is
   assert.strictEqual(api.grantsForRegion(data, 'UK').map((g) => g.id).join(','), 'x1');
   assert.strictEqual(api.grantsForRegion(data, '').length, data.length);
 
+  // Nordics = the five Nordic countries + the regional label + rolling row.
+  const nordicsIds = api.grantsForRegion(data, 'Nordics').map((g) => g.id).sort().join(',');
+  assert.strictEqual(nordicsIds, 'n1,n2,n3,n4,n5,n6,n7');
+  assert.ok(api.isNordicRegion('Denmark') && api.isNordicRegion('Finland') && api.isNordicRegion('Nordic'));
+  assert.ok(!api.isNordicRegion('EU') && !api.isNordicRegion('GCC') && !api.isNordicRegion('UK'));
+
   // Filenames carry the bucket slug; rolling rows never enter the ICS.
   assert.strictEqual(api.regionSlug('Gulf'), 'gulf');
+  assert.strictEqual(api.regionSlug('Nordics'), 'nordics');
+  assert.strictEqual(api.regionSlug('closing-soon'), 'closing-soon');
   assert.strictEqual(api.regionSlug('EU'), 'eu');
   assert.strictEqual(api.regionSlug(''), 'all');
   const gulfIcs = unfold(api.toICS(api.sorted(api.grantsForRegion(data, 'Gulf'))));
   assert.strictEqual(gulfIcs.filter((l) => l === 'BEGIN:VEVENT').length, 7,
     'Gulf ICS holds the 7 dated Gulf grants; the rolling one is listed but not downloaded');
   assert.ok(!gulfIcs.some((l) => l.includes('Rolling Gulf grant')));
+  const nordicsIcs = unfold(api.toICS(api.sorted(api.grantsForRegion(data, 'Nordics'))));
+  assert.strictEqual(nordicsIcs.filter((l) => l === 'BEGIN:VEVENT').length, 6,
+    'Nordics ICS holds the 6 dated Nordic grants; the rolling one is listed but not downloaded');
+  assert.ok(!nordicsIcs.some((l) => l.includes('Rolling Nordic grant')));
 });
 
 test('closing-soon bucket keeps only dated deadlines within 90 days, soonest-first', () => {
@@ -410,14 +434,84 @@ test('closing-soon bucket keeps only dated deadlines within 90 days, soonest-fir
   assert.deepStrictEqual(closing.map((g) => g.id).sort(), ['c1', 'c2']);
 });
 
-test('live feed first paint offers All / Gulf / EU / Closing-soon buckets with feed counts', async () => {
+test('live feed first paint offers All / Gulf / Nordics / EU / Closing-soon buckets with feed counts', async () => {
   const booted = boot(liveResponse(LIVE));
   await booted.api.ready;
   const values = booted.els.region.children.map((c) => c.value);
-  assert.deepStrictEqual(values, ['', 'Gulf', 'closing-soon', 'EU']);
+  assert.deepStrictEqual(values, ['', 'Gulf', 'Nordics', 'closing-soon', 'EU']);
   const labels = booted.els.region.children.map((c) => c.textContent);
-  assert.strictEqual(labels[0], 'All regions (4)');
+  assert.strictEqual(labels[0], 'All regions (6)');
   assert.strictEqual(labels[1], 'Gulf (2)');
-  assert.strictEqual(labels[2], 'Closing soon (next 90 days) (0)');
-  assert.strictEqual(labels[3], 'EU (2)');
+  assert.strictEqual(labels[2], 'Nordics (2)');
+  assert.strictEqual(labels[3], 'Closing soon (next 90 days) (0)');
+  assert.strictEqual(labels[4], 'EU (2)');
+});
+
+test('regionFromURL parses ?region= deep links and rejects unknown values', () => {
+  const { api } = boot(null);
+  assert.strictEqual(api.regionFromURL('?region=Gulf'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=nordics'), 'Nordics');
+  assert.strictEqual(api.regionFromURL('?region=EU'), 'EU');
+  assert.strictEqual(api.regionFromURL('?region=eu'), 'EU');
+  assert.strictEqual(api.regionFromURL('?region=closing-soon'), 'closing-soon');
+  assert.strictEqual(api.regionFromURL('?region=Denmark'), 'Denmark');
+  assert.strictEqual(api.regionFromURL('?foo=1&region=UK'), 'UK');
+  assert.strictEqual(api.regionFromURL('?region=%20Gulf%20'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region='), '');
+  assert.strictEqual(api.regionFromURL('?region=all'), '');
+  assert.strictEqual(api.regionFromURL('?foo=1'), null);
+  assert.strictEqual(api.regionFromURL(''), null);
+  assert.strictEqual(api.regionFromURL(undefined), null);
+  assert.strictEqual(api.regionFromURL('?region=Gulf&region=EU'), 'Gulf');
+  assert.strictEqual(api.regionFromURL('?region=%zz'), null);
+  assert.strictEqual(api.regionFromURL('?region=..%2F..%2Fsecret'), '../../secret');
+});
+
+test('a valid ?region= deep link pre-selects its bucket and download', async () => {
+  const booted = boot(liveResponse(LIVE), '?region=nordics');
+  await booted.api.ready;
+  const { els, api } = booted;
+  assert.strictEqual(els.region.value, 'Nordics');
+  assert.strictEqual(api.pendingRegion(), 'Nordics');
+  assert.match(els.count.textContent, /in Nordics$/);
+  const { blob } = downloadForRegion(booted, 'Nordics');
+  const lines = unfold(blob._parts);
+  assert.strictEqual(lines.filter((l) => l === 'BEGIN:VEVENT').length, 2,
+    'Nordics ICS holds the dated Nordics-labelled and Denmark grants');
+});
+
+test('an unknown ?region= is fail-closed: no rows, no ICS, until the reader picks a region', async () => {
+  const booted = boot(liveResponse(LIVE), '?region=Atlantis');
+  await booted.api.ready;
+  const { els, api } = booted;
+  assert.strictEqual(api.pendingRegion(), 'Atlantis');
+  assert.strictEqual(api.invalidRegionFor(api.getData(), 'Atlantis'), 'Atlantis');
+  assert.strictEqual(els.region.value, '');
+  assert.match(els.count.textContent, /^Unknown region "Atlantis"/);
+  assert.strictEqual(els.empty.hidden, true, 'the empty-state must not contradict the unknown-region message');
+  const rows = renderTree(els).filter((el) => el.tagName === 'td');
+  assert.strictEqual(rows.length, 0, 'an unknown region must not leak any grant rows');
+
+  // The download is blocked while the deep link is invalid.
+  els.download.fire('click');
+  assert.strictEqual(booted.lastBlobRef(), null, 'no ICS may be built for an unknown region');
+
+  // Picking a region in the select clears the bad deep link.
+  els.region.value = 'EU';
+  els.region.fire('change');
+  assert.strictEqual(api.pendingRegion(), null);
+  assert.match(els.count.textContent, /in EU$/);
+  const { blob } = downloadForRegion(booted, 'EU');
+  assert.ok(blob, 'downloads work again after a valid pick');
+});
+
+test('a region that only exists in the live feed is not rejected against the bundled copy', async () => {
+  // The bundled snapshot has no Nordic rows, so ?region=Nordics first paints
+  // as unknown; once the live feed lands the same link resolves.
+  const booted = boot(liveResponse(LIVE), '?region=Nordics');
+  await booted.api.ready;
+  const { els, api } = booted;
+  assert.strictEqual(els.region.value, 'Nordics');
+  assert.match(els.count.textContent, /in Nordics$/);
+  assert.strictEqual(api.invalidRegionFor(api.getData(), 'Nordics'), null);
 });

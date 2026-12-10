@@ -1,12 +1,15 @@
 'use strict';
 // Renders the grant deadlines and builds per-region ICS files (RFC 5545,
-// all-day events). The region select offers All / Gulf / EU (plus any
-// other region the feed carries); the table and the download always
-// cover exactly the grants in the selected bucket, and the downloaded
-// file is named grant-deadlines-<region>.ics.
+// all-day events). The region select offers All / Gulf / EU / Nordics
+// (plus any other region the feed carries); the table and the download
+// always cover exactly the grants in the selected bucket, and the
+// downloaded file is named grant-deadlines-<region>.ics. A ?region=
+// deep link (read by `regionFromURL`) pre-selects the matching bucket;
+// an unknown region value is rejected ("fail-closed") so a typo'd or
+// hostile link can never silently filter, or leak, a different bucket.
 //
 // Data source: the live GrantScout feed
-// (https://dulabx-company.github.io/grantscout/grants.json, ~675 grants) is
+// (https://dulabx-company.github.io/grantscout/grants.json, ~740 grants) is
 // fetched first so this calendar never drifts from GrantScout. The bundled
 // grants.js / grants-gcc.js arrays are only a fallback, used if the fetch
 // fails or returns nothing usable. Entries with a real ISO deadline in the
@@ -98,13 +101,15 @@ function regions(data) {
 }
 
 // Per-region ICS grouping from the live feed. The feed carries one row per
-// country (EU, Saudi Arabia, UAE, Qatar, Oman, Kuwait, Bahrain, GCC), but a
-// calendar user wants two buckets: "Gulf" (every GCC member state plus the
-// regional "GCC" label) and "EU". Anything else falls back to its own
-// entry so a future region is never silently dropped from the downloads.
+// country (EU, Saudi Arabia, UAE, Qatar, Oman, Kuwait, Bahrain, GCC,
+// Denmark, Norway, Finland), but a calendar user wants three buckets:
+// "Gulf" (every GCC member state plus the regional "GCC" label), "Nordics"
+// (the five Nordic countries plus the regional "Nordics"/"Nordic" labels),
+// and "EU". Anything else falls back to its own entry so a future region
+// is never silently dropped from the downloads.
 // Returns [{ value: '', label: 'All regions' }, { value: 'Gulf', label: 'Gulf' }, ...]
-// where value '' means every grant, 'Gulf'/'EU' means that bucket, and any
-// other value is the exact region string it matches.
+// where value '' means every grant, 'Gulf'/'Nordics'/'EU' means that bucket,
+// and any other value is the exact region string it matches.
 var GULF_REGIONS = {
   'GCC': true,
   'Saudi Arabia': true,
@@ -118,6 +123,31 @@ var GULF_REGIONS = {
 function isGulfRegion(region) {
   return Object.prototype.hasOwnProperty.call(GULF_REGIONS, String(region));
 }
+
+var NORDICS_REGIONS = {
+  'Nordics': true,
+  'Nordic': true,
+  'Denmark': true,
+  'Norway': true,
+  'Finland': true,
+  'Sweden': true,
+  'Iceland': true,
+};
+
+function isNordicRegion(region) {
+  return Object.prototype.hasOwnProperty.call(NORDICS_REGIONS, String(region));
+}
+
+// Canonical per-region buckets, in select order. `value` is what the
+// region select, the ?region= deep link, and the download filename all
+// share, so the table and the ICS download can never disagree. Values are
+// matched case-insensitively by regionFromURL (EU, eu, Eu all work).
+var REGION_BUCKETS = [
+  { value: '', label: 'All regions' },
+  { value: 'Gulf', label: 'Gulf' },
+  { value: 'Nordics', label: 'Nordics' },
+  { value: 'closing-soon', label: 'Closing soon (next 90 days)' },
+];
 
 function isClosingSoon(deadline) {
   // Keep only ISO-date deadlines that are today or in the future
@@ -134,13 +164,17 @@ function isClosingSoon(deadline) {
 
 function regionBuckets(data) {
   var present = regions(data);
-  var buckets = [{ value: '', label: 'All regions' }];
+  var buckets = REGION_BUCKETS.slice();
   var gulfCount = data.filter(function (g) { return isGulfRegion(g.region); }).length;
-  if (gulfCount > 0) buckets.push({ value: 'Gulf', label: 'Gulf' });
-  // Closing soon — next 90 days, dated grants only, sorted soonest-first.
-  buckets.push({ value: 'closing-soon', label: 'Closing soon (next 90 days)' });
+  if (gulfCount === 0) {
+    buckets = buckets.filter(function (b) { return b.value !== 'Gulf'; });
+  }
+  var nordicsCount = data.filter(function (g) { return isNordicRegion(g.region); }).length;
+  if (nordicsCount === 0) {
+    buckets = buckets.filter(function (b) { return b.value !== 'Nordics'; });
+  }
   present.forEach(function (r) {
-    if (isGulfRegion(r)) return;
+    if (isGulfRegion(r) || isNordicRegion(r)) return;
     buckets.push({ value: r, label: r });
   });
   return buckets;
@@ -151,6 +185,9 @@ function grantsForRegion(data, value) {
   if (value === 'Gulf') {
     return data.filter(function (g) { return isGulfRegion(g.region); });
   }
+  if (value === 'Nordics') {
+    return data.filter(function (g) { return isNordicRegion(g.region); });
+  }
   if (value === 'closing-soon') {
     return data.filter(function (g) { return isClosingSoon(g.deadline); });
   }
@@ -158,7 +195,43 @@ function grantsForRegion(data, value) {
 }
 
 function regionSlug(value) {
+  if (value === 'Gulf') return 'gulf';
+  if (value === 'Nordics') return 'nordics';
+  if (value === 'closing-soon') return 'closing-soon';
   return value ? String(value).toLowerCase().replace(/[^a-z0-9-]/g, '-') : 'all';
+}
+
+// Read ?region= (deep link). Bucket values are matched case-insensitively
+// and per-country values exactly, both trimmed; anything unknown returns
+// null so the caller can reject it instead of guessing.
+function regionFromURL(search) {
+  var s = typeof search === 'string' ? search : '';
+  if (s.charAt(0) === '?') s = s.slice(1);
+  var parts = s.split('&');
+  for (var i = 0; i < parts.length; i++) {
+    var kv = parts[i].split('=');
+    if (kv[0] !== 'region') continue;
+    var raw = '';
+    try {
+      raw = decodeURIComponent(kv.slice(1).join('='));
+    } catch (e) {
+      return null;
+    }
+    var value = raw.trim();
+    if (value === '') return '';
+    var lower = value.toLowerCase();
+    for (var j = 0; j < REGION_BUCKETS.length; j++) {
+      if (REGION_BUCKETS[j].value.toLowerCase() === lower) {
+        return REGION_BUCKETS[j].value;
+      }
+    }
+    if (lower === 'all') return '';
+    // EU is not in REGION_BUCKETS (it falls through as a feed region), so
+    // canonicalise its case by hand.
+    if (lower === 'eu') return 'EU';
+    return value;
+  }
+  return null;
 }
 
 function sorted(data) {
@@ -174,9 +247,30 @@ function sorted(data) {
   });
 }
 
+// ?region= deep link, read once. pendingRegion is the raw bucket value it
+// names (or null when there is no usable parameter); it is cleared as soon
+// as the reader picks a region in the select, so the deep link only ever
+// steers the first paint.
+var pendingRegion;
+try {
+  pendingRegion = regionFromURL((typeof location !== 'undefined' && location && location.search) || '');
+} catch (e) {
+  pendingRegion = null;
+}
+
+// Fail-closed: a pending region the current data does not offer is invalid.
+// Recomputed against the current buckets on every render, so a region that
+// only exists in the live feed is not rejected against the bundled copy.
+function invalidRegionFor(data, pending) {
+  if (typeof pending !== 'string' || pending === '') return null;
+  var values = regionBuckets(data).map(function (b) { return b.value; });
+  return values.indexOf(pending) === -1 ? pending : null;
+}
+
 function render() {
-  var region = regionSelect.value;
-  var rows = sorted(grantsForRegion(DATA, region));
+  var badRegion = invalidRegionFor(DATA, pendingRegion);
+  var region = badRegion ? null : regionSelect.value;
+  var rows = badRegion ? [] : sorted(grantsForRegion(DATA, region));
   rowsBody.textContent = '';
   rows.forEach(function (g) {
     var tr = document.createElement('tr');
@@ -199,9 +293,13 @@ function render() {
     tr.append(td1, td2, td3);
     rowsBody.append(tr);
   });
-  count.textContent = rows.length + ' open deadline' + (rows.length === 1 ? '' : 's') +
-    (region === 'closing-soon' ? ' closing in the next 90 days' : region ? ' in ' + region : ' across all regions');
-  empty.hidden = rows.length > 0;
+  if (badRegion) {
+    count.textContent = 'Unknown region "' + badRegion + '" — pick a region below.';
+  } else {
+    count.textContent = rows.length + ' open deadline' + (rows.length === 1 ? '' : 's') +
+      (region === 'closing-soon' ? ' closing in the next 90 days' : region ? ' in ' + region : ' across all regions');
+  }
+  empty.hidden = rows.length > 0 || !!badRegion;
 }
 
 // "All regions" is the first option so the select defaults to showing every
@@ -224,6 +322,9 @@ function populateRegions(data) {
   });
   var values = buckets.map(function (b) { return b.value; });
   if (values.indexOf(previous) !== -1) regionSelect.value = previous;
+  if (typeof pendingRegion === 'string' && values.indexOf(pendingRegion) !== -1) {
+    regionSelect.value = pendingRegion;
+  }
 }
 
 // --- ICS -------------------------------------------------------------------
@@ -272,6 +373,8 @@ function toICS(grants) {
 }
 
 function downloadICS() {
+  // Fail-closed: an unknown ?region= must not produce an ICS at all.
+  if (invalidRegionFor(DATA, pendingRegion)) return;
   var region = regionSelect.value;
   var grants = grantsForRegion(DATA, region);
   var blob = new Blob([toICS(sorted(grants))], { type: 'text/calendar;charset=utf-8' });
@@ -311,7 +414,11 @@ function loadLive() {
 }
 
 populateRegions(DATA);
-regionSelect.addEventListener('change', render);
+regionSelect.addEventListener('change', function () {
+  // A manual pick supersedes any ?region= deep link.
+  pendingRegion = null;
+  render();
+});
 download.addEventListener('click', downloadICS);
 render();
 var livePromise = loadLive();
@@ -327,6 +434,10 @@ window.GrantCalendar = {
   icsEscape: icsEscape,
   regions: regions,
   isGulfRegion: isGulfRegion,
+  isNordicRegion: isNordicRegion,
+  regionFromURL: regionFromURL,
+  invalidRegionFor: invalidRegionFor,
+  pendingRegion: function () { return pendingRegion; },
   isClosingSoon: isClosingSoon,
   regionBuckets: regionBuckets,
   grantsForRegion: grantsForRegion,
