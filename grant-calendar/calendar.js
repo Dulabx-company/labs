@@ -138,6 +138,36 @@ function isNordicRegion(region) {
   return Object.prototype.hasOwnProperty.call(NORDICS_REGIONS, String(region));
 }
 
+// Lowercased lookups so a shared ?region=<country> link resolves to its
+// bucket regardless of the case the sender used (SaudiArabia, DENMARK...).
+var GULF_REGIONS_LOWER = {
+  'gcc': true,
+  'saudi arabia': true,
+  'uae': true,
+  'qatar': true,
+  'oman': true,
+  'kuwait': true,
+  'bahrain': true,
+};
+
+function isGulfRegionLower(region) {
+  return Object.prototype.hasOwnProperty.call(GULF_REGIONS_LOWER, String(region).trim().toLowerCase());
+}
+
+var NORDICS_REGIONS_LOWER = {
+  'nordics': true,
+  'nordic': true,
+  'denmark': true,
+  'norway': true,
+  'finland': true,
+  'sweden': true,
+  'iceland': true,
+};
+
+function isNordicRegionLower(region) {
+  return Object.prototype.hasOwnProperty.call(NORDICS_REGIONS_LOWER, String(region).trim().toLowerCase());
+}
+
 // Canonical per-region buckets, in select order. `value` is what the
 // region select, the ?region= deep link, and the download filename all
 // share, so the table and the ICS download can never disagree. Values are
@@ -202,8 +232,11 @@ function regionSlug(value) {
 }
 
 // Read ?region= (deep link). Bucket values are matched case-insensitively
-// and per-country values exactly, both trimmed; anything unknown returns
-// null so the caller can reject it instead of guessing.
+// and trimmed; a per-country value (Saudi Arabia, UAE, Denmark...) resolves
+// to its canonical bucket (Gulf / Nordics) so a shared country link lands
+// on the same view the select offers, and the table and ICS agree.
+// Anything unknown returns null so the caller can reject it instead of
+// guessing (fail-closed).
 function regionFromURL(search) {
   var s = typeof search === 'string' ? search : '';
   if (s.charAt(0) === '?') s = s.slice(1);
@@ -229,6 +262,9 @@ function regionFromURL(search) {
     // EU is not in REGION_BUCKETS (it falls through as a feed region), so
     // canonicalise its case by hand.
     if (lower === 'eu') return 'EU';
+    // Country values resolve to their canonical bucket (case-insensitive).
+    if (isGulfRegionLower(value)) return 'Gulf';
+    if (isNordicRegionLower(value)) return 'Nordics';
     return value;
   }
   return null;

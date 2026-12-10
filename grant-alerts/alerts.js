@@ -142,6 +142,37 @@ function isNordicRegion(region) {
   return Object.prototype.hasOwnProperty.call(NORDICS_REGIONS, String(region));
 }
 
+// Lowercased lookups so a shared ?region=<country> link resolves to its
+// bucket regardless of the case the sender used (SaudiArabia, DENMARK...),
+// mirroring grant-calendar/calendar.js.
+var GULF_REGIONS_LOWER = {
+  'gcc': true,
+  'saudi arabia': true,
+  'uae': true,
+  'qatar': true,
+  'oman': true,
+  'kuwait': true,
+  'bahrain': true,
+};
+
+function isGulfRegionLower(region) {
+  return Object.prototype.hasOwnProperty.call(GULF_REGIONS_LOWER, String(region).trim().toLowerCase());
+}
+
+var NORDICS_REGIONS_LOWER = {
+  'nordics': true,
+  'nordic': true,
+  'denmark': true,
+  'norway': true,
+  'finland': true,
+  'sweden': true,
+  'iceland': true,
+};
+
+function isNordicRegionLower(region) {
+  return Object.prototype.hasOwnProperty.call(NORDICS_REGIONS_LOWER, String(region).trim().toLowerCase());
+}
+
 // Canonical buckets offered whenever the data carries that bucket.
 var REGION_BUCKETS = [
   { value: '', label: 'All regions' },
@@ -181,9 +212,11 @@ function grantsForRegion(items, value) {
 }
 
 // Resolve a region param/selection against the buckets actually offered.
-// '' (All regions) always resolves. A non-empty value that is unknown —
-// or that names a bucket with no grants in this digest — resolves to null,
-// which the caller fails closed on (empty digest, never another bucket).
+// '' (All regions) always resolves. A per-country value resolves to its
+// canonical bucket (Gulf / Nordics) when that bucket is offered, mirroring
+// grant-calendar. A non-empty value that is unknown — or that names a
+// bucket with no grants in this digest — resolves to null, which the
+// caller fails closed on (empty digest, never another bucket).
 function resolveRegionParam(value, regions) {
   var buckets = regionBucketsFromRegions(regions);
   if (value == null || String(value).trim() === '') return '';
@@ -194,6 +227,12 @@ function resolveRegionParam(value, regions) {
   if (want === 'all') return '';
   if (want === 'eu') {
     return buckets.some(function (b) { return b.value === 'EU'; }) ? 'EU' : null;
+  }
+  if (isGulfRegionLower(value)) {
+    return buckets.some(function (b) { return b.value === 'Gulf'; }) ? 'Gulf' : null;
+  }
+  if (isNordicRegionLower(value)) {
+    return buckets.some(function (b) { return b.value === 'Nordics'; }) ? 'Nordics' : null;
   }
   return null;
 }
