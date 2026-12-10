@@ -9,8 +9,12 @@
 //     credentials (userinfo) never become links;
 //   - the "closing soon" badge appears only for grants due within 7 days;
 //   - the browser-local email subscription validates, stores to
-//     localStorage, shows a confirmation, and removes cleanly — nothing
-//     is ever sent anywhere (fetch stays the grant feed only).
+//     localStorage (with the selected region), shows a confirmation, and
+//     removes cleanly — nothing is ever sent anywhere (fetch stays the
+//     grant feed only);
+//   - beta: region buckets match the grant-calendar (Gulf/EU/Nordics),
+//     unknown/empty regions fail closed (empty digest, no calendar link),
+//     and each row/region deep-links to the calendar's ?region= view.
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -100,7 +104,7 @@ function boot(fetchImpl, opts) {
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'grants.js'), 'utf8'), dataCtx, { filename: 'grants.js' });
 
   const els = {};
-  ['rows', 'count', 'empty', 'hint', 'scope', 'region',
+  ['rows', 'count', 'empty', 'hint', 'scope', 'region', 'calendar-link',
    'subscribe-form', 'subscribe-email', 'subscribe-status', 'subscribe-remove']
     .forEach((id) => {
       els[id] = makeElement(id.split('-').pop());
@@ -168,6 +172,8 @@ const LIVE = [
   { id: 'gcc-2', title: 'GCC grant due soon', funder: 'GCC Funder', region: 'GCC', deadline: shift(2), url: 'https://example.org/gcc' },
   { id: 'gcc-9', title: 'GCC grant due later', funder: 'GCC Funder', region: 'GCC', deadline: shift(9), url: 'https://example.org/gcc-later' },
   { id: 'kw-4', title: 'Kuwait grant', funder: 'Kuwait Funder', region: 'Kuwait', deadline: shift(4), url: 'https://example.org/kw' },
+  { id: 'sa-6', title: 'Saudi grant', funder: 'Saudi Funder', region: 'Saudi Arabia', deadline: shift(6), url: 'https://example.org/sa' },
+  { id: 'dk-8', title: 'Danish grant', funder: 'Nordic Funder', region: 'Denmark', deadline: shift(8), url: 'https://example.org/dk' },
   { id: 'out-31', title: 'Just outside the window', funder: 'EU Funder', region: 'EU', deadline: shift(31), url: 'https://ec.europa.eu/outside' },
   { id: 'past-1', title: 'Closed yesterday', funder: 'Old Funder', region: 'EU', deadline: shift(-1), url: 'https://ec.europa.eu/old' },
   { id: 'rolling-1', title: 'Rolling grant', funder: 'EU Funder', region: 'EU', deadline: 'rolling', url: 'https://ec.europa.eu/rolling' },
@@ -184,8 +190,8 @@ test('live feed replaces the bundled snapshot; window edges inclusive, past and 
   // deepStrictEqual would reject it on prototype identity alone.
   assert.strictEqual(
     api.getData().map((g) => g.id).join(','),
-    'in-0,gcc-2,evil-1,kw-4,userinfo-1,in-7,gcc-9,in-30');
-  assert.match(els.count.textContent, /^8 grants closing in the next 30 days$/);
+    'in-0,gcc-2,evil-1,kw-4,userinfo-1,sa-6,in-7,dk-8,gcc-9,in-30');
+  assert.match(els.count.textContent, /^10 grants closing in the next 30 days$/);
   assert.match(els.scope.textContent, /^Grants closing between \d{4}-\d{2}-\d{2} and \d{4}-\d{2}-\d{2}, soonest first\.$/);
 
   // Sorted soonest first.
@@ -212,8 +218,8 @@ test('"closing soon" badge marks only grants due within 7 days', async () => {
   const badges = renderTree(booted.els)
     .filter((el) => el.tagName === 'span' && el.className === 'badge')
     .map((el) => el.textContent);
-  // in-0, gcc-2 (+2), evil-1 (+3), kw-4 (+4), userinfo-1 (+5), in-7 are inside 7 days.
-  assert.strictEqual(badges.length, 6);
+  // in-0, gcc-2 (+2), evil-1 (+3), kw-4 (+4), userinfo-1 (+5), sa-6 (+6), in-7 are inside 7 days.
+  assert.strictEqual(badges.length, 7);
   assert.ok(badges.every((b) => b === 'closing soon'));
 });
 
@@ -334,73 +340,88 @@ test('subscription rehydrates from storage and survives absent or blocked storag
   assert.match(blocked.els['subscribe-status'].textContent, /nothing was sent/i);
 });
 
-test('region selector lists the regions present, All regions first, and filters the digest', async () => {
+test('region selector lists calendar buckets, All regions first, and filters the digest', async () => {
   const booted = boot(liveResponse(LIVE));
   await booted.api.ready;
   const { els, api } = booted;
 
-  // Options: '' = All regions, then each region in the digest, sorted.
+  // Options: '' = All regions, then Gulf/EU/Nordics present in the digest
+  // (Kuwait + Saudi Arabia fold into Gulf; Denmark folds into Nordics).
   const optionValues = els.region.children.map((o) => o.value).join(',');
-  assert.strictEqual(optionValues, ',EU,GCC,Kuwait');
+  assert.strictEqual(optionValues, ',Gulf,EU,Nordics');
   assert.strictEqual(els.region.children[0].textContent, 'All regions');
   assert.strictEqual(els.region.value, '');
   assert.strictEqual(api.getRegion(), '');
 
-  api.setRegion('GCC');
-  assert.strictEqual(api.visibleItems().map((g) => g.id).join(','), 'gcc-2,gcc-9');
-  assert.strictEqual(api.getData().length, 8, 'filtering must not mutate the full digest');
-  assert.match(els.count.textContent, /^2 grants closing in the next 30 days in GCC$/);
-  assert.strictEqual(els.region.value, 'GCC');
+  api.setRegion('Gulf');
+  assert.strictEqual(api.visibleItems().map((g) => g.id).join(','), 'gcc-2,kw-4,sa-6,gcc-9');
+  assert.strictEqual(api.getData().length, 10, 'filtering must not mutate the full digest');
+  assert.match(els.count.textContent, /^4 grants closing in the next 30 days in Gulf$/);
+  assert.strictEqual(els.region.value, 'Gulf');
 
-  // The rendered rows are only the GCC grants (linked titles sit in the <a>).
+  // The rendered rows are only the Gulf grants (linked titles sit in the <a>).
   const allTexts = renderTree(els).map((el) => el.textContent);
   assert.ok(allTexts.includes('GCC grant due soon'));
   assert.ok(!allTexts.includes('Due today grant'));
 
+  api.setRegion('Nordics');
+  assert.strictEqual(api.visibleItems().map((g) => g.id).join(','), 'dk-8');
+
   // Back to all regions.
   api.setRegion('');
-  assert.strictEqual(api.visibleItems().length, 8);
-  assert.match(els.count.textContent, /^8 grants closing in the next 30 days$/);
+  assert.strictEqual(api.visibleItems().length, 10);
+  assert.match(els.count.textContent, /^10 grants closing in the next 30 days$/);
 });
 
-test('?region= param is honoured case-insensitively; unknown region falls back to all', async () => {
-  const gcc = boot(liveResponse(LIVE), { search: '?region=GCC' });
-  await gcc.api.ready;
-  assert.strictEqual(gcc.api.getRegion(), 'GCC');
-  assert.strictEqual(gcc.api.visibleItems().map((g) => g.id).join(','), 'gcc-2,gcc-9');
-  assert.strictEqual(gcc.els.region.value, 'GCC');
+test('?region= param is honoured case-insensitively; unknown region fails closed (empty)', async () => {
+  const gulf = boot(liveResponse(LIVE), { search: '?region=Gulf' });
+  await gulf.api.ready;
+  assert.strictEqual(gulf.api.getRegion(), 'Gulf');
+  assert.strictEqual(gulf.api.visibleItems().map((g) => g.id).join(','), 'gcc-2,kw-4,sa-6,gcc-9');
+  assert.strictEqual(gulf.els.region.value, 'Gulf');
 
   const lower = boot(liveResponse(LIVE), { search: '?region=kuwait' });
   await lower.api.ready;
-  assert.strictEqual(lower.api.getRegion(), 'Kuwait');
-  assert.strictEqual(lower.api.visibleItems().map((g) => g.id).join(','), 'kw-4');
+  // Kuwait alone is a Gulf country, not its own alerts bucket: fail closed.
+  assert.strictEqual(lower.api.getRegion(), null);
+  assert.strictEqual(lower.api.visibleItems().length, 0);
+  assert.match(lower.els.count.textContent, /Unknown region "kuwait"/);
+  assert.strictEqual(lower.els['calendar-link'].hidden, true);
 
   const unknown = boot(liveResponse(LIVE), { search: '?region=Atlantis' });
   await unknown.api.ready;
-  assert.strictEqual(unknown.api.getRegion(), '', 'unknown region must fall back to all regions');
-  assert.strictEqual(unknown.api.visibleItems().length, 8);
+  assert.strictEqual(unknown.api.getRegion(), null, 'unknown region must fail closed, never fall back to all');
+  assert.strictEqual(unknown.api.visibleItems().length, 0);
   assert.strictEqual(unknown.els.region.value, '');
-  assert.match(unknown.els.count.textContent, /^8 grants closing in the next 30 days$/);
+  assert.match(unknown.els.count.textContent, /Unknown region "Atlantis"/);
+  assert.strictEqual(unknown.els.empty.hidden, false);
+  assert.strictEqual(unknown.els['calendar-link'].hidden, true);
   assert.strictEqual(unknown.api.regionFromUrl(), 'Atlantis');
 });
 
-test('resolveRegionParam and filterByRegion unit behaviour', () => {
+test('resolveRegionParam and filterByRegion unit behaviour (beta buckets)', () => {
   const { api } = boot(null);
-  const regions = ['EU', 'GCC', 'Saudi Arabia'];
+  const regions = ['EU', 'GCC', 'Saudi Arabia', 'Denmark'];
   assert.strictEqual(api.resolveRegionParam('', regions), '');
   assert.strictEqual(api.resolveRegionParam(null, regions), '');
   assert.strictEqual(api.resolveRegionParam('eu', regions), 'EU');
-  assert.strictEqual(api.resolveRegionParam('  gcc ', regions), 'GCC');
-  assert.strictEqual(api.resolveRegionParam('saudi arabia', regions), 'Saudi Arabia');
-  assert.strictEqual(api.resolveRegionParam('Atlantis', regions), '');
+  assert.strictEqual(api.resolveRegionParam('  gulf ', regions), 'Gulf');
+  assert.strictEqual(api.resolveRegionParam('nordics', regions), 'Nordics');
+  assert.strictEqual(api.resolveRegionParam('Atlantis', regions), null);
+  assert.strictEqual(api.resolveRegionParam('Nordics', ['EU', 'GCC']), null, 'empty bucket fails closed');
 
   const items = [
-    { region: 'EU' }, { region: 'GCC' }, { region: 'EU' },
+    { region: 'EU' }, { region: 'GCC' }, { region: 'EU' }, { region: 'Kuwait' }, { region: 'Denmark' },
   ];
-  assert.strictEqual(api.filterByRegion(items, '').length, 3);
+  assert.strictEqual(api.filterByRegion(items, '').length, 5);
   assert.strictEqual(api.filterByRegion(items, 'EU').length, 2);
-  assert.strictEqual(api.filterByRegion(items, 'Kuwait').length, 0);
-  assert.strictEqual(api.distinctRegions(items).join(','), 'EU,GCC');
+  assert.strictEqual(api.filterByRegion(items, 'Gulf').length, 2);
+  assert.strictEqual(api.filterByRegion(items, 'Nordics').length, 1);
+  assert.strictEqual(api.filterByRegion(items, 'Kuwait').length, 1);
+  assert.strictEqual(api.filterByRegion(items, null).length, 0);
+  assert.strictEqual(api.filterByRegion(items, 'Atlantis').length, 0);
+  assert.strictEqual(api.distinctRegions(items).join(','), 'Denmark,EU,GCC,Kuwait');
+  assert.strictEqual(api.regionBuckets(items).map((b) => b.value).join(','), ',Gulf,EU,Nordics');
 });
 
 test('changing the selector updates the URL (shareable) and re-renders', async () => {
@@ -408,13 +429,51 @@ test('changing the selector updates the URL (shareable) and re-renders', async (
   await booted.api.ready;
   const { els, window } = booted;
 
-  els.region.value = 'GCC';
+  els.region.value = 'Gulf';
   els.region.dispatchEvent({ type: 'change' });
-  assert.ok(window.history.replaced.some((u) => u.includes('?region=GCC')), 'URL should carry the region');
-  assert.match(els.count.textContent, /in GCC$/);
+  assert.ok(window.history.replaced.some((u) => u.includes('?region=Gulf')), 'URL should carry the region');
+  assert.match(els.count.textContent, /in Gulf$/);
 
   els.region.value = '';
   els.region.dispatchEvent({ type: 'change' });
   assert.ok(!window.location.search.includes('region='), 'clearing the region drops the param');
-  assert.match(els.count.textContent, /^8 grants/);
+  assert.match(els.count.textContent, /^10 grants/);
+});
+
+test('calendar deep link tracks the selected region and hides when fail-closed', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, api } = booted;
+
+  assert.strictEqual(api.calendarHref(''), api.CALENDAR_BASE);
+  assert.strictEqual(api.calendarHref('Gulf'), api.CALENDAR_BASE + '?region=Gulf');
+  assert.strictEqual(api.calendarHref(null), null);
+  assert.strictEqual(els['calendar-link'].hidden, false);
+  assert.strictEqual(els['calendar-link'].href, api.CALENDAR_BASE);
+
+  api.setRegion('Gulf');
+  assert.strictEqual(els['calendar-link'].href, api.CALENDAR_BASE + '?region=Gulf');
+  assert.strictEqual(els['calendar-link'].hidden, false);
+  assert.match(els['calendar-link'].textContent, /Gulf/);
+
+  api.setRegion('Atlantis');
+  assert.strictEqual(els['calendar-link'].hidden, true, 'no calendar link for an invalid region');
+});
+
+test('subscription stores the selected region with the email and removes both', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  await booted.api.ready;
+  const { els, api, storage } = booted;
+  api.setRegion('Gulf');
+
+  els['subscribe-email'].value = 'founder@example.org';
+  els['subscribe-form'].dispatchEvent({ type: 'submit', preventDefault() {} });
+
+  assert.strictEqual(storage._dump()[api.SUBSCRIBE_REGION_KEY], 'Gulf');
+  assert.strictEqual(api.storedRegion(), 'Gulf');
+  assert.match(els['subscribe-status'].textContent, /for Gulf/);
+
+  els['subscribe-remove'].dispatchEvent({ type: 'click' });
+  assert.strictEqual(storage._dump()[api.SUBSCRIBE_REGION_KEY], undefined);
+  assert.strictEqual(api.storedRegion(), '');
 });

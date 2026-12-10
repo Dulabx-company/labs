@@ -1,29 +1,37 @@
 'use strict';
 // Grant-alerts digest: grants closing in the next 30 days, soonest first.
-// A region selector filters the digest (All regions by default); the choice
-// is shareable as ?region=<name> (case-insensitive, unknown values fall back
-// to All regions — the same rule GrantScout uses for its region view).
+// A per-region selector filters the digest using the same buckets as the
+// grant-calendar (All regions / Gulf / EU / Nordics, plus any other region
+// the feed carries); the choice is shareable as ?region=<bucket>. Unknown
+// or empty regions fail closed: the digest shows nothing (never another
+// region's grants) until the reader picks a valid region, so a typo'd or
+// hostile deep link cannot silently show the wrong bucket.
 //
 // Data source: the live GrantScout feed
 // (https://dulabx-company.github.io/grantscout/grants.json) is fetched first
 // so this page never drifts from GrantScout. The bundled grants.js snapshot
 // is only a fallback, used if the fetch fails or returns nothing usable.
 // Only grants with an ISO deadline between today and today+30 are listed;
-// "rolling" and past entries never appear in a 30-day alert digest.
+// "rolling" and past entries never appear in a 30-day alert digest. Each
+// row links the official programme page, and the page links the selected
+// region's view in the Grant Deadline Calendar (?region= deep link).
 //
 // Rendering is textContent-only (never innerHTML). Only absolute https://
 // URLs become links — URLs with embedded credentials (userinfo) are rejected
 // too, because the host a reader sees is not the host the link opens.
 //
 // Browser-local email subscription: registering stores the address in
-// localStorage only (key SUBSCRIBE_KEY) so we can show it back, offer a
-// remove action, and prove no backend exists yet. Nothing is ever sent;
+// localStorage only (key SUBSCRIBE_KEY) together with the region selected
+// at registration (key SUBSCRIBE_REGION_KEY), so we can show it back, offer
+// a remove action, and prove no backend exists yet. Nothing is ever sent;
 // the page copy says reminders are not being sent until early access opens.
 // The address is rendered via textContent only.
 
 var FEED_URL = 'https://dulabx-company.github.io/grantscout/grants.json';
+var CALENDAR_BASE = 'https://dulabx-company.github.io/labs/grant-calendar/';
 var WINDOW_DAYS = 30;
 var SUBSCRIBE_KEY = 'grant-alerts-email';
+var SUBSCRIBE_REGION_KEY = 'grant-alerts-region';
 
 // Only absolute https:// URLs may become links. Whitespace, quotes or angle
 // brackets are rejected outright, as is any authority containing '@'
@@ -89,7 +97,12 @@ function daysUntil(dateStr) {
   return Math.round(ms / 86400000);
 }
 
-// --- Region filter (shareable as ?region=<name>) ---
+// --- Region filter (shareable as ?region=<bucket>) ---
+// Buckets mirror grant-calendar/calendar.js: All regions (''), Gulf (every
+// GCC member plus the regional GCC label), EU, Nordics (plus any other
+// region the feed carries, matched exactly). The calendar understands the
+// same values in its ?region= deep link, so the link we emit always lands
+// on the calendar view for exactly this bucket.
 
 function distinctRegions(items) {
   var seen = {};
@@ -101,32 +114,116 @@ function distinctRegions(items) {
   return out;
 }
 
-// Resolve a region param/selection against the regions actually present.
-// '', null and unknown values mean "all regions" (null expected = canonical miss).
-function resolveRegionParam(value, regions) {
-  if (!value) return '';
-  var want = String(value).trim().toLowerCase();
-  if (!want) return '';
-  var list = regions || [];
-  for (var i = 0; i < list.length; i++) {
-    if (String(list[i]).toLowerCase() === want) return list[i];
+var GULF_REGIONS = {
+  'GCC': true,
+  'Saudi Arabia': true,
+  'UAE': true,
+  'Qatar': true,
+  'Oman': true,
+  'Kuwait': true,
+  'Bahrain': true,
+};
+
+function isGulfRegion(region) {
+  return Object.prototype.hasOwnProperty.call(GULF_REGIONS, String(region));
+}
+
+var NORDICS_REGIONS = {
+  'Nordics': true,
+  'Nordic': true,
+  'Denmark': true,
+  'Norway': true,
+  'Finland': true,
+  'Sweden': true,
+  'Iceland': true,
+};
+
+function isNordicRegion(region) {
+  return Object.prototype.hasOwnProperty.call(NORDICS_REGIONS, String(region));
+}
+
+// Canonical buckets offered whenever the data carries that bucket.
+var REGION_BUCKETS = [
+  { value: '', label: 'All regions' },
+  { value: 'Gulf', label: 'Gulf' },
+  { value: 'EU', label: 'EU' },
+  { value: 'Nordics', label: 'Nordics' },
+];
+
+function regionBuckets(items) {
+  var present = distinctRegions(items);
+  var buckets = REGION_BUCKETS.slice();
+  var hasGulf = present.some(function (r) { return isGulfRegion(r); });
+  var hasEU = present.indexOf('EU') !== -1;
+  var hasNordics = present.some(function (r) { return isNordicRegion(r); });
+  buckets = buckets.filter(function (b) {
+    if (b.value === 'Gulf') return hasGulf;
+    if (b.value === 'EU') return hasEU;
+    if (b.value === 'Nordics') return hasNordics;
+    return true;
+  });
+  present.forEach(function (r) {
+    if (isGulfRegion(r) || isNordicRegion(r) || r === 'EU') return;
+    buckets.push({ value: r, label: r });
+  });
+  return buckets;
+}
+
+function grantsForRegion(items, value) {
+  if (value === '') return (items || []).slice();
+  if (value === 'Gulf') {
+    return (items || []).filter(function (g) { return isGulfRegion(g.region); });
   }
-  return '';
+  if (value === 'Nordics') {
+    return (items || []).filter(function (g) { return isNordicRegion(g.region); });
+  }
+  return (items || []).filter(function (g) { return g.region === value; });
+}
+
+// Resolve a region param/selection against the buckets actually offered.
+// '' (All regions) always resolves. A non-empty value that is unknown —
+// or that names a bucket with no grants in this digest — resolves to null,
+// which the caller fails closed on (empty digest, never another bucket).
+function resolveRegionParam(value, regions) {
+  var buckets = regionBucketsFromRegions(regions);
+  if (value == null || String(value).trim() === '') return '';
+  var want = String(value).trim().toLowerCase();
+  for (var i = 0; i < buckets.length; i++) {
+    if (String(buckets[i].value).toLowerCase() === want) return buckets[i].value;
+  }
+  if (want === 'all') return '';
+  if (want === 'eu') {
+    return buckets.some(function (b) { return b.value === 'EU'; }) ? 'EU' : null;
+  }
+  return null;
+}
+
+function regionBucketsFromRegions(regions) {
+  var items = (regions || []).map(function (r) { return { region: r }; });
+  return regionBuckets(items);
 }
 
 function filterByRegion(items, region) {
-  if (!region) return (items || []).slice();
-  return (items || []).filter(function (g) { return g.region === region; });
+  if (region == null) return [];
+  return grantsForRegion(items, region);
 }
 
 function regionFromUrl() {
   try {
     if (typeof window !== 'undefined' && window.location && window.location.search) {
       var v = new URLSearchParams(window.location.search).get('region');
-      return v || '';
+      if (v !== null && v !== undefined) return String(v);
     }
   } catch (e) { /* malformed search string: treat as no region */ }
   return '';
+}
+
+// Official calendar deep link for a bucket (calendar's ?region= format).
+// '' for All regions; null for an invalid region (fail closed, no link).
+function calendarHref(region) {
+  if (region === '') return CALENDAR_BASE;
+  if (region == null) return null;
+  return CALENDAR_BASE + '?region=' + encodeURIComponent(region);
 }
 
 function bundledData() {
@@ -159,14 +256,27 @@ function storedEmail() {
   }
 }
 
-function storeEmail(email) {
+function storeEmail(email, region) {
   var store = emailStorage();
   if (!store) return false;
   try {
     store.setItem(SUBSCRIBE_KEY, email);
+    if (region) store.setItem(SUBSCRIBE_REGION_KEY, region);
+    else store.removeItem(SUBSCRIBE_REGION_KEY);
     return true;
   } catch (e) {
     return false;
+  }
+}
+
+function storedRegion() {
+  var store = emailStorage();
+  if (!store) return '';
+  try {
+    var v = store.getItem(SUBSCRIBE_REGION_KEY);
+    return typeof v === 'string' ? v : '';
+  } catch (e) {
+    return '';
   }
 }
 
@@ -175,6 +285,7 @@ function clearStoredEmail() {
   if (!store) return;
   try {
     store.removeItem(SUBSCRIBE_KEY);
+    store.removeItem(SUBSCRIBE_REGION_KEY);
   } catch (e) {
     // Nothing to remove if storage is blocked.
   }
@@ -190,8 +301,10 @@ function refreshSubscribeUI() {
   if (subRemove) subRemove.hidden = !saved;
   if (subInput && saved) subInput.value = saved;
   if (subStatus) {
+    var region = storedRegion();
+    var scopeText = region ? ' for ' + region : ' (all regions)';
     subStatus.textContent = saved
-      ? 'Registered for the launch heads-up: ' + saved +
+      ? 'Registered for the launch heads-up' + scopeText + ': ' + saved +
         ' (saved in this browser only — no email is sent until early access opens).'
       : '';
   }
@@ -206,7 +319,8 @@ function handleSubscribeSubmit(e) {
     }
     return { ok: false };
   }
-  if (!storeEmail(email)) {
+  var active = (typeof activeRegion === 'string') ? activeRegion : '';
+  if (!storeEmail(email, active)) {
     if (subStatus) {
       subStatus.textContent = 'This browser will not save the address — nothing was sent.';
     }
@@ -238,32 +352,40 @@ var empty = document.getElementById('empty');
 var hint = document.getElementById('hint');
 var scope = document.getElementById('scope');
 var regionSelect = document.getElementById('region');
+var calendarLink = document.getElementById('calendar-link');
 var DESIRED_REGION = regionFromUrl();
+var activeRegion = '';
+
+function resolvedRegion() {
+  return resolveRegionParam(DESIRED_REGION, distinctRegions(DATA));
+}
 
 function visibleItems() {
-  var regions = distinctRegions(DATA);
-  return filterByRegion(DATA, resolveRegionParam(DESIRED_REGION, regions));
+  var resolved = resolvedRegion();
+  activeRegion = resolved;
+  if (resolved === null) return [];
+  return filterByRegion(DATA, resolved);
 }
 
 function syncRegionOptions() {
   if (!regionSelect) return;
-  var regions = distinctRegions(DATA);
-  var current = resolveRegionParam(DESIRED_REGION, regions);
-  DESIRED_REGION = current;
+  var buckets = regionBuckets(DATA);
+  var current = resolvedRegion();
+  activeRegion = current;
+  // Invalid (fail-closed) selections reset the <select> to All regions for
+  // display only; DESIRED_REGION still holds the bad value so the digest
+  // stays empty until the reader picks a valid region.
+  var shown = current === null ? '' : current;
   // Rebuild options with textContent only (never innerHTML).
   if (regionSelect.replaceChildren) regionSelect.replaceChildren();
   else regionSelect.textContent = '';
-  var all = document.createElement('option');
-  all.value = '';
-  all.textContent = 'All regions';
-  regionSelect.append(all);
-  regions.forEach(function (r) {
+  buckets.forEach(function (b) {
     var opt = document.createElement('option');
-    opt.value = r;
-    opt.textContent = r;
+    opt.value = b.value;
+    opt.textContent = b.label;
     regionSelect.append(opt);
   });
-  regionSelect.value = current;
+  regionSelect.value = shown;
   if (regionSelect._listenersAttached !== true && regionSelect.addEventListener) {
     regionSelect.addEventListener('change', function () {
       DESIRED_REGION = regionSelect.value || '';
@@ -283,6 +405,9 @@ function syncRegionOptions() {
 function render() {
   var items = visibleItems();
   syncRegionOptions();
+  var regionNow = resolvedRegion();
+  activeRegion = regionNow;
+  var invalid = regionNow === null;
   rowsBody.textContent = '';
   items.forEach(function (g) {
     var tr = document.createElement('tr');
@@ -318,15 +443,35 @@ function render() {
     tr.append(td1, td2, td3, td4, td5);
     rowsBody.append(tr);
   });
-  var activeRegion = resolveRegionParam(DESIRED_REGION, distinctRegions(DATA));
-  count.textContent = items.length + ' grant' + (items.length === 1 ? '' : 's') +
-    ' closing in the next ' + WINDOW_DAYS + ' days' +
-    (activeRegion ? ' in ' + activeRegion : '');
+  if (invalid) {
+    count.textContent = 'Unknown region "' + String(DESIRED_REGION) + '" — pick a region below.';
+  } else {
+    count.textContent = items.length + ' grant' + (items.length === 1 ? '' : 's') +
+      ' closing in the next ' + WINDOW_DAYS + ' days' +
+      (regionNow ? ' in ' + regionNow : '');
+  }
   empty.hidden = items.length > 0;
   if (empty.textContent) {
-    empty.textContent = activeRegion
-      ? 'No grants in ' + activeRegion + ' close in the next ' + WINDOW_DAYS + ' days.'
-      : 'No grants close in the next ' + WINDOW_DAYS + ' days.';
+    if (invalid) {
+      empty.textContent = 'No grants in the selected region close in the next ' + WINDOW_DAYS + ' days.';
+    } else {
+      empty.textContent = regionNow
+        ? 'No grants in ' + regionNow + ' close in the next ' + WINDOW_DAYS + ' days.'
+        : 'No grants close in the next ' + WINDOW_DAYS + ' days.';
+    }
+  }
+  if (calendarLink) {
+    var calHref = invalid ? null : calendarHref(regionNow);
+    if (calHref) {
+      calendarLink.href = calHref;
+      calendarLink.textContent = regionNow
+        ? 'Open ' + regionNow + ' in Grant Deadline Calendar'
+        : 'Open in Grant Deadline Calendar (all regions)';
+      calendarLink.hidden = false;
+    } else {
+      calendarLink.href = '';
+      calendarLink.hidden = true;
+    }
   }
 }
 
@@ -368,8 +513,11 @@ window.GrantAlerts = {
   FEED_URL: FEED_URL,
   WINDOW_DAYS: WINDOW_DAYS,
   SUBSCRIBE_KEY: SUBSCRIBE_KEY,
+  SUBSCRIBE_REGION_KEY: SUBSCRIBE_REGION_KEY,
+  CALENDAR_BASE: CALENDAR_BASE,
   isEmailLike: isEmailLike,
   storedEmail: storedEmail,
+  storedRegion: storedRegion,
   storeEmail: storeEmail,
   clearStoredEmail: clearStoredEmail,
   handleSubscribeSubmit: handleSubscribeSubmit,
@@ -381,8 +529,13 @@ window.GrantAlerts = {
   daysUntil: daysUntil,
   addDays: addDays,
   distinctRegions: distinctRegions,
+  isGulfRegion: isGulfRegion,
+  isNordicRegion: isNordicRegion,
+  regionBuckets: regionBuckets,
+  grantsForRegion: grantsForRegion,
   resolveRegionParam: resolveRegionParam,
   filterByRegion: filterByRegion,
+  calendarHref: calendarHref,
   regionFromUrl: regionFromUrl,
   visibleItems: visibleItems,
   setRegion: function (v) { DESIRED_REGION = v || ''; render(); },

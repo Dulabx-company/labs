@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grant Alerts — Dulabx Labs</title>
-<meta name="description" content="Grants closing in the next 30 days from the GrantScout public dataset, soonest first. Register interest in email alerts — nothing is sent yet.">
+<meta name="description" content="Grants closing in the next 30 days from the GrantScout public dataset, soonest first, by region (Gulf, EU, Nordics). Register interest in email alerts — nothing is sent yet.">
 <link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
@@ -35,6 +35,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <span id="scope"></span>
       <label for="region">Region</label>
       <select id="region" name="region"><option value="">All regions</option></select>
+      <a id="calendar-link" href="https://dulabx-company.github.io/labs/grant-calendar/">Open in Grant Deadline Calendar (all regions)</a>
       <span id="hint"></span>
     </div>
     <table>
@@ -45,7 +46,8 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
   </section>
   <section id="subscribe">
     <h2>Get a heads-up when alerts launch</h2>
-    <p>Register interest in the 30-day closing digest by email. <strong>No email is
+    <p>Register interest in the 30-day closing digest for the region you have
+    selected above by email. <strong>No email is
     sent yet</strong> — alerts are not live until early access opens, and your address
     stays in this browser only (nothing leaves this page, no sign-up on a server).</p>
     <form id="subscribe-form" novalidate>
