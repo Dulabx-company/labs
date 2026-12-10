@@ -12,7 +12,9 @@
 // so this page never drifts from GrantScout. The bundled grants.js snapshot
 // is only a fallback, used if the fetch fails or returns nothing usable.
 // Only grants with an ISO deadline between today and today+30 are listed;
-// "rolling" and past entries never appear in a 30-day alert digest. Each
+// "rolling" and past entries never appear in a 30-day alert digest, and the
+// list is deduped by grant id (the feed is append-merged upstream, so the
+// same id can arrive twice). Each
 // row links the official programme page, and the page links the selected
 // region's view in the Grant Deadline Calendar (?region= deep link).
 //
@@ -70,12 +72,16 @@ function digestItems(raw) {
   var today = todayStr();
   var horizon = addDays(today, WINDOW_DAYS);
   var out = [];
+  var seenIds = {};
   list.forEach(function (g) {
     if (!g || typeof g !== 'object') return;
     var deadline = String(g.deadline == null ? '' : g.deadline).trim();
     if (!isISODate(deadline)) return;
     if (deadline < today || deadline > horizon) return;
     if (!g.id || !g.title || !g.funder || !g.region) return;
+    var id = String(g.id);
+    if (seenIds[id]) return;
+    seenIds[id] = true;
     out.push({
       id: String(g.id),
       title: String(g.title),
