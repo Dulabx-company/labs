@@ -12,7 +12,11 @@ Search EU project partners by country, organisation type, SME status, and topic 
 
 **Sharing a search:** The active filters are written to the URL (`?country=…&type=…&sme=…&topic=…`), so a search can be sent to a colleague as a link; opening it restores the same results. The `country` parameter also accepts a 2-letter ISO code (`?country=DE` or `?country=fr`), not only the full country name this page writes.
 
+**Data freshness:** The page header shows the snapshot date and partner count from the committed data (for example "Data: CORDIS snapshot · downloaded 2026-11-10 · 279 partner organisations."), so a reader can tell how fresh the data is without opening the source. The date comes from `window.EU_PARTNERS_SNAPSHOT`, written by `build_partners.py` alongside the data; the guard in `tests.match.js` fails if the header date stops being a real ISO date. `build_partners.py` re-downloads the live CORDIS zip on the next expiry run (scheduled 2026-12-17) and refreshes both the data and the date in one small PR.
+
 **Project and organisation pages:** Every result card links to two landings built from the same committed snapshot: `?project=<CORDIS project id>` lists the organisations in this snapshot that take part in that project, and `?org=<organisation id>` shows the organisation and its project(s). An id that is not in the snapshot shows a clear empty state («No partners found…») instead of fabricating a partner. Both landings link back to the search.
+
+**Country pages:** A “Browse by country” strip under the results links to `?country=<name>` landings (the 2-letter ISO form, e.g. `?country=DE`, also resolves) showing that country's partner organisations and projects from the committed snapshot, shareable as a URL and linking back to the search. A country with no partners in the snapshot shows a clear empty state instead of fabricating a partner.
 
 **Project structure:**
 - `index.html` — the partner finder UI
