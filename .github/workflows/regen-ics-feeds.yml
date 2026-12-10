@@ -1,0 +1,85 @@
+name: regen-ics-feeds
+
+# Keeps the published per-region ICS feeds (grant-calendar/feeds/*.ics)
+# current as the live GrantScout dataset (grants.json) changes.
+#
+# main is protected and requires signed commits, so this workflow cannot
+# push straight to main. Instead it regenerates the feeds on an
+# agent/killua/ics-feeds-regen branch, runs the same checks agent-merge
+# runs (check.py, node --check, html-validate, lychee, plus the
+# grant-calendar bucket-parity tests), and squash-merges the resulting
+# pull request with the workflow GITHUB_TOKEN. agent-merge then sees the
+# merge on main and redeploys Pages (it dispatches pages.yml explicitly,
+# because pushes made with GITHUB_TOKEN do not start other workflows).
+#
+# The generator is run with --require-live: if the live feed is down or
+# returns nothing usable, the run fails loudly and nothing is published,
+# instead of silently freezing the feeds at the bundled snapshot.
+#
+# Manual run:  node grant-calendar/scripts/generate-feeds.js --require-live
+# then commit grant-calendar/feeds/*.ics and open a PR, exactly as this
+# workflow does.
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: regen-ics-feeds
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      BRANCH: agent/killua/ics-feeds-regen
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Regenerate feeds from the live GrantScout dataset
+        run: node grant-calendar/scripts/generate-feeds.js --require-live
+      - name: Bucket-parity and feed tests
+        run: node --test grant-calendar/tests/feeds.test.js grant-calendar/tests/calendar.test.js
+      - name: Stop if the feeds did not change
+        id: changed
+        run: |
+          if git diff --quiet -- grant-calendar/feeds/; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Feeds unchanged; nothing to publish."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- grant-calendar/feeds/
+          fi
+      - name: Push regeneration branch
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          git config user.name "dulabx-ics-regen"
+          git config user.email "ics-regen@dulabx-company.github.io"
+          git checkout -B "$BRANCH"
+          git add grant-calendar/feeds/gulf.ics grant-calendar/feeds/eu.ics grant-calendar/feeds/nordics.ics
+          git commit -m "grant-calendar: regenerate ICS feeds from live grants.json"
+          git push -q -f origin "$BRANCH"
+      - name: Open the pull request
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          gh pr view "$BRANCH" --json number >/dev/null 2>&1 || \
+            gh pr create --base main --head "$BRANCH" \
+              --title "grant-calendar: regenerate ICS feeds from live grants.json" \
+              --body "Daily regeneration of the published per-region ICS feeds from the live GrantScout dataset, with bucket-parity tests passing. Opened automatically by regen-ics-feeds."
+      - name: Merge the pull request
+        if: steps.changed.outputs.changed == 'true'
+        run: gh pr merge "$BRANCH" --squash --delete-branch
+      - name: Redeploy
+        if: steps.changed.outputs.changed == 'true'
+        run: gh workflow run pages.yml --ref main

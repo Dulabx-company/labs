@@ -42,6 +42,20 @@ Each feed carries its calendar name (`X-WR-CALNAME`/`NAME`) and, like the
 in-browser download, contains only dated all-day events: rolling calls
 stay on the page but are never events.
 
+**Regeneration:** `.github/workflows/regen-ics-feeds.yml` regenerates the
+three feeds daily from the live `grants.json` (and on manual
+`workflow_dispatch`), runs the bucket-parity tests, and merges the result
+through a pull request — `main` is protected and requires signed commits,
+so there is no direct push. To regenerate by hand:
+
+```
+node grant-calendar/scripts/generate-feeds.js --require-live
+```
+
+`--require-live` fails loudly if the live feed is down instead of silently
+publishing the bundled snapshot; without the flag the bundled
+`grants.js`/`grants-gcc.js` fallback is used, as before.
+
 **Tests:** `node --test grant-calendar/tests/` runs the regression tests
 (default region, live-feed load and offline fallback, URL scheme guard, ICS
 escaping, well-formed GCC, EU and Nordics ICS, region split and
