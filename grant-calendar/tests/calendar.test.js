@@ -350,9 +350,10 @@ test('per-region buckets: Gulf groups every GCC state, EU stays separate, All is
     { id: 'x1', title: 'Other region grant', funder: 'F', region: 'UK', deadline: '2099-03-01', url: 'https://example.org/uk' },
   ];
 
-  // Bucket list: All first, then Gulf, then every non-Gulf region (EU, UK).
+  // Bucket list: All first, then Gulf, then the synthetic closing-soon
+  // window, then every non-Gulf region (EU, UK).
   const buckets = api.regionBuckets(data).map((b) => b.value).join(',');
-  assert.strictEqual(buckets, ',Gulf,EU,UK');
+  assert.strictEqual(buckets, ',Gulf,closing-soon,EU,UK');
 
   // Gulf = all six states + the regional GCC label + the rolling row.
   const gulfIds = api.grantsForRegion(data, 'Gulf').map((g) => g.id).sort().join(',');
@@ -375,13 +376,48 @@ test('per-region buckets: Gulf groups every GCC state, EU stays separate, All is
   assert.ok(!gulfIcs.some((l) => l.includes('Rolling Gulf grant')));
 });
 
-test('live feed first paint offers All / Gulf / EU buckets with feed counts', async () => {
+test('closing-soon bucket keeps only dated deadlines within 90 days, soonest-first', () => {
+  const { api } = boot(null);
+  // Build deadlines relative to the current date so the 90-day window
+  // boundary stays valid no matter when the suite runs.
+  function daysFromNow(n) {
+    const d = new Date();
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  const within30 = daysFromNow(30);
+  const within89 = daysFromNow(89);
+  const beyond90 = daysFromNow(91);
+  const past = daysFromNow(-1);
+
+  // isClosingSoon: window is [today, today+90] inclusive, dated entries only.
+  assert.ok(api.isClosingSoon(within30), '30 days out is closing soon');
+  assert.ok(api.isClosingSoon(within89), '89 days out (boundary) is closing soon');
+  assert.ok(!api.isClosingSoon(beyond90), '91 days out is NOT closing soon');
+  assert.ok(!api.isClosingSoon(past), 'past deadlines are not closing soon');
+  assert.ok(!api.isClosingSoon('rolling'), 'rolling is not closing soon');
+  assert.ok(!api.isClosingSoon(''), 'blank deadline is not closing soon');
+
+  // grantsForRegion('closing-soon') picks exactly the in-window dated grants.
+  const data = [
+    { id: 'c1', title: 'Soon EU', funder: 'F', region: 'EU', deadline: within30, url: 'https://example.org/s1' },
+    { id: 'c2', title: 'Soon Gulf', funder: 'F', region: 'GCC', deadline: within89, url: 'https://example.org/s2' },
+    { id: 'c3', title: 'Later EU', funder: 'F', region: 'EU', deadline: beyond90, url: 'https://example.org/s3' },
+    { id: 'c4', title: 'Rolling GCC', funder: 'F', region: 'GCC', deadline: 'rolling', url: 'https://example.org/s4' },
+  ];
+  const closing = api.grantsForRegion(data, 'closing-soon');
+  assert.strictEqual(closing.length, 2, 'only the two in-window dated grants match');
+  assert.deepStrictEqual(closing.map((g) => g.id).sort(), ['c1', 'c2']);
+});
+
+test('live feed first paint offers All / Gulf / EU / Closing-soon buckets with feed counts', async () => {
   const booted = boot(liveResponse(LIVE));
   await booted.api.ready;
   const values = booted.els.region.children.map((c) => c.value);
-  assert.deepStrictEqual(values, ['', 'Gulf', 'EU']);
+  assert.deepStrictEqual(values, ['', 'Gulf', 'closing-soon', 'EU']);
   const labels = booted.els.region.children.map((c) => c.textContent);
   assert.strictEqual(labels[0], 'All regions (4)');
   assert.strictEqual(labels[1], 'Gulf (2)');
-  assert.strictEqual(labels[2], 'EU (2)');
+  assert.strictEqual(labels[2], 'Closing soon (next 90 days) (0)');
+  assert.strictEqual(labels[3], 'EU (2)');
 });
