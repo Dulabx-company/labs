@@ -1,0 +1,118 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Dulabx Labs//Grant Deadline Calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Dulabx Grant Deadlines — Gulf
+NAME:Dulabx Grant Deadlines — Gulf
+BEGIN:VEVENT
+UID:kfas-applied-research-grant@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:KFAS Applied Research Grant — deadline
+DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
+ kfas.org.kw/research/grants/Applied-Research-Grants\nSource dataset: Grant
+ Scout (Dulabx)
+URL:https://www.kfas.org.kw/research/grants/Applied-Research-Grants
+END:VEVENT
+BEGIN:VEVENT
+UID:kuwait-kfas-applied-research-grants@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:KFAS Applied Research Grants — deadline
+DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
+ kfas.org.kw/research/grants/Applied-Research-Grants\nSource dataset: Grant
+ Scout (Dulabx)
+URL:https://www.kfas.org.kw/research/grants/Applied-Research-Grants
+END:VEVENT
+BEGIN:VEVENT
+UID:kfas-fundamental-research-grant@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:KFAS Fundamental Research Grant — deadline
+DESCRIPTION:Kuwait Foundation for the Advancement of Sciences (KFAS)\nhttps
+ ://apply.kfas.org.kw/FormDetails/Index?Id=fd5163e4-b3f6-f011-8406-6045bd6a
+ 4103\nSource dataset: GrantScout (Dulabx)
+URL:https://apply.kfas.org.kw/FormDetails/Index?Id=fd5163e4-b3f6-f011-8406-
+ 6045bd6a4103
+END:VEVENT
+BEGIN:VEVENT
+UID:kuwait-kfas-fundamental-research-grants@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:KFAS Fundamental Research Grants — deadline
+DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
+ kfas.org.kw/research/grants/Fundamental-Research-Grants\nSource dataset: G
+ rantScout (Dulabx)
+URL:https://www.kfas.org.kw/research/grants/Fundamental-Research-Grants
+END:VEVENT
+BEGIN:VEVENT
+UID:kfas-policy-research-grant@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:KFAS Policy Research Grant — deadline
+DESCRIPTION:Kuwait Foundation for the Advancement of Sciences (KFAS)\nhttps
+ ://www.kfas.org.kw/research/grants/Policy-Research-Grants\nSource dataset:
+  GrantScout (Dulabx)
+URL:https://www.kfas.org.kw/research/grants/Policy-Research-Grants
+END:VEVENT
+BEGIN:VEVENT
+UID:kuwait-kfas-policy-research-grants@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:KFAS Policy Research Grants — deadline
+DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
+ kfas.org.kw/research/grants/Policy-Research-Grants\nSource dataset: GrantS
+ cout (Dulabx)
+URL:https://www.kfas.org.kw/research/grants/Policy-Research-Grants
+END:VEVENT
+BEGIN:VEVENT
+UID:kfas-young-researcher-grant@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:KFAS Young Researcher Grant — deadline
+DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
+ kfas.org.kw/research/grants/Young-Researcher-Grants\nSource dataset: Grant
+ Scout (Dulabx)
+URL:https://www.kfas.org.kw/research/grants/Young-Researcher-Grants
+END:VEVENT
+BEGIN:VEVENT
+UID:kuwait-kfas-young-researcher-grants@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:KFAS Young Researcher Grants — deadline
+DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
+ kfas.org.kw/research/grants/Young-Researcher-Grants\nSource dataset: Grant
+ Scout (Dulabx)
+URL:https://www.kfas.org.kw/research/grants/Young-Researcher-Grants
+END:VEVENT
+BEGIN:VEVENT
+UID:kaust-kgfp@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:KAUST Global Fellowship Program (KGFP) — deadline
+DESCRIPTION:King Abdullah University of Science and Technology (KAUST)\nhtt
+ ps://kgfp.kaust.edu.sa/\nSource dataset: GrantScout (Dulabx)
+URL:https://kgfp.kaust.edu.sa/
+END:VEVENT
+BEGIN:VEVENT
+UID:uaerep-research-grant@dulabx-labs
+DTSTAMP:20261210T133128Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:UAEREP Research Grant — Rain Enhancement Science — deadline
+DESCRIPTION:National Centre of Meteorology (NCM)\nhttps://assets.ncm.gov.ae
+ /assets/uaerep-2026-solicitation-c7.pdf\nSource dataset: GrantScout (Dulab
+ x)
+URL:https://assets.ncm.gov.ae/assets/uaerep-2026-solicitation-c7.pdf
+END:VEVENT
+END:VCALENDAR

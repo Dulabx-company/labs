@@ -19,6 +19,8 @@ th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;l
 td a{color:var(--accent)}
 .date{white-space:nowrap;font-variant-numeric:tabular-nums}
 footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
+.feeds{color:var(--muted);font-size:.9rem}
+.feeds a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -39,6 +41,11 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <span id="count"></span>
       <span id="hint"></span>
     </div>
+    <p class="feeds">Subscribe instead of downloading (regenerated from the live
+    GrantScout dataset):
+    <a href="feeds/gulf.ics">Gulf</a> ·
+    <a href="feeds/eu.ics">EU</a> ·
+    <a href="feeds/nordics.ics">Nordics</a></p>
     <table>
       <thead><tr><th scope="col">Deadline</th><th scope="col">Grant</th><th scope="col">Funder</th></tr></thead>
       <tbody id="rows"></tbody>
