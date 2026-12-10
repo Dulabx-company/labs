@@ -96,7 +96,7 @@ if (inline) {
       dispatchEvent(ev) { (this.handlers[ev.type] || []).forEach(fn => fn(ev)); } };
   }
   const els = {};
-  const ids = ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results', 'copyStatus', 'search', 'reset', 'copy'];
+  const ids = ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results', 'copyStatus', 'search', 'reset', 'copy', 'detail'];
   ids.forEach(id => { els[id] = makeEl(); });
   const document = { getElementById: id => els[id] || (els[id] = makeEl()),
     createElement: () => makeEl(),
@@ -119,7 +119,7 @@ if (inline) {
   // cardElement and safeUrl are declared in the inline script's scope; re-run
   // it in a sandbox that exposes them by wrapping the source in an export.
   const exported = vm.runInContext(
-    '(function(){' + inline[1] + '; return {cardElement: cardElement, safeUrl: safeUrl, render: render, copyNames: copyNames, readUrlFilters: readUrlFilters, syncUrl: syncUrl};})()',
+    '(function(){' + inline[1] + '; return {cardElement: cardElement, safeUrl: safeUrl, render: render, copyNames: copyNames, readUrlFilters: readUrlFilters, syncUrl: syncUrl, projectIdOf: projectIdOf, projectPartners: projectPartners, partnersByOrg: partnersByOrg, renderDetail: renderDetail, requestedDetail: requestedDetail};})()',
     vmCtx);
   check('cardElement is exposed by the page script', typeof exported.cardElement === 'function');
 
@@ -278,6 +278,52 @@ if (inline) {
     check('changing the type select writes the URL without Search',
       sandbox.history.calls[sandbox.history.calls.length - 1] === '/?' +
       new URLSearchParams({ country: 'Germany', type: 'Research Organisations' }).toString());
+    // 9. ID relationships: known project/org ids resolve, unknown ids are
+    //    empty ("404 empty"); a detail landing shows partners / projects.
+    const byPid = {};
+    partners.forEach(p => { const k = exported.projectIdOf(p); (byPid[k] = byPid[k] || []).push(p); });
+    const knownPid = Object.keys(byPid).sort((a, b) => byPid[b].length - byPid[a].length)[0];
+    check('projectIdOf extracts the CORDIS id from projectUrl',
+      partners.every(p => exported.projectIdOf(p) !== null && /^\d+$/.test(exported.projectIdOf(p))));
+    check('the busiest project in the snapshot returns its partners',
+      exported.projectPartners(knownPid).length === byPid[knownPid].length && byPid[knownPid].length >= 1);
+    check('a multi-partner project is in the snapshot (101288379)',
+      byPid['101288379'] && byPid['101288379'].length === 3 &&
+      exported.projectPartners('101288379').length === 3);
+    check('every project partner returned carries that project id',
+      exported.projectPartners(knownPid).every(p => exported.projectIdOf(p) === knownPid));
+    const knownOrg = partners[0];
+    check('a known org id resolves its row(s)',
+      exported.partnersByOrg(knownOrg.id).length >= 1 &&
+      exported.partnersByOrg(knownOrg.id).every(p => p.id === knownOrg.id));
+    check('unknown project id 404s empty', exported.projectPartners('000000000').length === 0);
+    check('unknown org id 404s empty', exported.partnersByOrg('000000000').length === 0);
+    check('non-numeric ids are rejected empty (no injection path)',
+      exported.projectPartners('<script>alert(1)</script>').length === 0 &&
+      exported.partnersByOrg('1 OR 1=1').length === 0);
+    els.detail.children = [];
+    els.detail.textContent = '';
+    sandbox.location.search = '?project=' + knownPid;
+    const d1 = exported.renderDetail();
+    check('project landing returns the known project partners',
+      d1.kind === 'project' && d1.key === knownPid && d1.count === byPid[knownPid].length);
+    check('project landing renders an empty state for an unknown id',
+      (() => { sandbox.location.search = '?project=000000000';
+               const d = exported.renderDetail();
+               return d.count === 0 && textOf(els.detail).indexOf('No partners found') !== -1; })());
+    check('org landing for an unknown id is empty',
+      (() => { sandbox.location.search = '?org=000000000';
+               const d = exported.renderDetail();
+               return d.count === 0 && textOf(els.detail).indexOf('No organisation found') !== -1; })());
+    check('no detail param renders nothing',
+      (() => { sandbox.location.search = ''; return exported.renderDetail() === null; })());
+    sandbox.location.search = '?project=' + knownPid;
+    els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+    exported.render();
+    check('render() preserves ?project= in the URL',
+      sandbox.history.calls[sandbox.history.calls.length - 1].indexOf('project=' + knownPid) !== -1);
+    sandbox.location.search = '';
+    els.detail.children = []; els.detail.textContent = '';
     finish();
   });
 } else {

@@ -12,6 +12,8 @@ Search EU project partners by country, organisation type, SME status, and topic 
 
 **Sharing a search:** The active filters are written to the URL (`?country=…&type=…&sme=…&topic=…`), so a search can be sent to a colleague as a link; opening it restores the same results. The `country` parameter also accepts a 2-letter ISO code (`?country=DE` or `?country=fr`), not only the full country name this page writes.
 
+**Project and organisation pages:** Every result card links to two landings built from the same committed snapshot: `?project=<CORDIS project id>` lists the organisations in this snapshot that take part in that project, and `?org=<organisation id>` shows the organisation and its project(s). An id that is not in the snapshot shows a clear empty state («No partners found…») instead of fabricating a partner. Both landings link back to the search.
+
 **Project structure:**
 - `index.html` — the partner finder UI
 - `partners.js` — the embedded partner data (generated from the CORDIS Horizon Europe bulk CSV, see above)
