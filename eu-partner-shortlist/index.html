@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU Partner Shortlist — Dulabx Labs</title>
+<meta name="description" content="Filter CORDIS EU partners, tick a shortlist, and export it as CSV or a printable one-page summary.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:960px;margin:auto;padding:1.5rem}
+  .controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;align-items:flex-end}
+  .controls label{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);gap:.25rem;min-width:160px}
+  select,input[type=text]{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
+  button{font:inherit;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:.5rem 1rem;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
+  .actions button{background:var(--accent)}
+  .result-card{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:var(--surface)}
+  .result-card h3{margin:.2rem 0 .4rem}
+  .result-card p{margin:.2rem 0;font-size:.85rem;color:#888}
+  .pick-row label{font-size:.9rem;color:var(--text);cursor:pointer}
+  .badge{display:inline-block;font-size:.7rem;padding:.1rem .4rem;border-radius:4px;background:#223;color:var(--muted);margin-right:.3rem}
+  .sme-badge{background:#0a3;color:#040}
+  .no-results{color:var(--muted);font-style:italic}
+  .stats{font-size:.85rem;color:var(--muted);margin-bottom:.5rem}
+  table{border-collapse:collapse;width:100%;font-size:.95rem}
+  th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid #1a2133;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+  section{margin-top:1.5rem}
+  #printArea{border:1px solid #223;border-radius:8px;padding:1rem;background:var(--surface)}
+  @media (max-width:600px){.controls label{min-width:100%}}
+  @media print{
+    body>*{display:none}
+    body>#top{display:block}
+    #finder,#subscribe-note{display:none}
+    #printArea{border:none;padding:0;background:#fff;color:#000}
+    #printArea table{font-size:.85rem}
+    #printArea th{color:#000}
+  }
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>EU Partner Shortlist</h1>
+    <p class="tagline">Filter CORDIS partners, tick your shortlist, then export it as CSV or a printable one-page summary.</p>
+    <p class="stats" id="snapshotNote" aria-live="polite"></p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+    <a class="btn" href="https://dulabx-company.github.io/labs/eu-partner-finder/">Open in EU Partner Finder</a>
+  </section>
+
+  <section id="finder">
+    <div class="controls">
+      <label>Country
+        <select id="country">
+          <option value="">All countries</option>
+        </select>
+      </label>
+      <label>Organisation type
+        <select id="activityType">
+          <option value="">All types</option>
+        </select>
+      </label>
+      <label>SME only
+        <select id="smeFilter">
+          <option value="">Any</option>
+          <option value="true">SMEs only</option>
+          <option value="false">Non-SMEs only</option>
+        </select>
+      </label>
+      <label>Topic / Programme keyword
+        <input type="text" id="topic" placeholder="e.g. marine, bioeconomy, health...">
+      </label>
+      <button id="search" type="button">Search</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+
+    <div class="stats" id="stats" aria-live="polite"></div>
+    <div id="results">
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <section id="shortlist">
+    <h2>Your shortlist <span id="selectedCount" class="stats"></span></h2>
+    <div id="shortlistList"></div>
+    <div class="actions">
+      <button id="exportCsv" type="button">Download CSV</button>
+      <button id="printSummary" type="button">Print one-page summary</button>
+      <button id="clearShortlist" type="button">Clear shortlist</button>
+      <span class="stats" id="exportStatus" aria-live="polite"></span>
+    </div>
+    <p class="stats">Your ticks are saved in this browser only (nothing is sent anywhere). The CSV and the print view contain exactly the partners ticked above, in snapshot order.</p>
+  </section>
+
+  <section id="printArea" aria-label="Printable one-page summary"></section>
+</main>
+
+<script src="../eu-partner-finder/partners.js"></script>
+<script src="shortlist.js"></script>
+</body>
+</html>
