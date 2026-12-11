@@ -13,6 +13,9 @@
 //     days-until and funder link; ICS export is a valid all-day-event
 //     calendar (BEGIN/END, UID, DTSTART/DTEND next day, folded lines);
 //   - exporting with nothing picked refuses and produces no download;
+//   - share links round-trip ticked ids in the URL hash, validate against
+//     the live grants on load (unknown ids ignored), never leak into
+//     exports, and Copy share link copies the URL;
 //   - the bundled snapshot stays current (sorted, deduped, in-window).
 
 const test = require('node:test');
@@ -36,9 +39,12 @@ function makeElement(tag) {
     href: '',
     download: '',
     rel: '',
+    style: {},
+    selected: false,
     children: [],
     listeners: {},
     attrs: {},
+    select() { this.selected = true; },
     append(...kids) {
       this.children.push(...kids);
     },
@@ -102,14 +108,25 @@ function makeStorage(seed) {
 function boot(fetchImpl, opts) {
   opts = opts || {};
   const window = {};
-  window.location = { search: '', pathname: '/labs/grant-shortlist/' };
-  window.history = { replaceState() {} };
+  window.location = {
+    search: '',
+    pathname: '/labs/grant-shortlist/',
+    href: 'https://dulabx-company.github.io/labs/grant-shortlist/',
+    hash: typeof opts.hash === 'string' ? opts.hash : '',
+  };
+  const replaceCalls = [];
+  window.history = {
+    state: null,
+    replaceState(state, title, url) { replaceCalls.push({ state, title, url }); },
+  };
+  window.promptCalls = [];
+  window.prompt = (msg, def) => { window.promptCalls.push({ msg, def }); return def; };
   const dataCtx = vm.createContext({ window, console });
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'grants.js'), 'utf8'), dataCtx, { filename: 'grants.js' });
 
   const els = {};
   ['rows', 'count', 'empty', 'hint', 'picked-count', 'picked-list',
-   'export-csv', 'export-ics', 'clear-picked', 'export-status']
+   'export-csv', 'export-ics', 'copy-share', 'clear-picked', 'export-status']
     .forEach((id) => {
       els[id] = makeElement(id.split('-').pop());
     });
@@ -124,9 +141,21 @@ function boot(fetchImpl, opts) {
       return n;
     },
     body: makeElement('body'),
+    execCommand: () => !!opts.execCopyOk,
   };
 
   const sandbox = { window, document, console, Date, Blob, setTimeout };
+  if (opts.clipboard === false) {
+    sandbox.navigator = {};
+  } else if (opts.clipboard === 'reject') {
+    sandbox.navigator = { clipboard: { writeText: () => Promise.reject(new Error('denied')) } };
+  } else if (opts.clipboard !== null) {
+    const copied = [];
+    sandbox.navigator = { clipboard: { writeText: (t) => { copied.push(String(t)); return Promise.resolve(); } } };
+    sandbox._copied = copied;
+  }
+  sandbox.location = window.location;
+  sandbox.history = window.history;
   sandbox.URL = {
     createObjectURL(blob) {
       const rec = { blob, url: 'blob:stub-' + downloads.length, text: null, name: null };
@@ -164,7 +193,7 @@ function boot(fetchImpl, opts) {
   const appCtx = vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'shortlist.js'), 'utf8'), appCtx, { filename: 'shortlist.js' });
 
-  return { window, els, api: window.GrantShortlist, storage: sandbox.localStorage, downloads };
+  return { window, els, api: window.GrantShortlist, storage: sandbox.localStorage, downloads, replaceCalls, copied: sandbox._copied || [], sandbox };
 }
 
 function liveResponse(items) {
@@ -437,4 +466,132 @@ test('export with nothing picked refuses and downloads nothing; export downloads
   // The on-page buttons are wired to the same path.
   els['export-csv'].dispatchEvent({ type: 'click' });
   assert.strictEqual(downloads.length, 3);
+});
+
+test('share hash codec: encode/decode round-trips, cleans junk, caps, never throws', () => {
+  const { api } = boot(null);
+  assert.strictEqual(api.encodeShareHash([]), '');
+  assert.strictEqual(api.encodeShareHash(['due-week', 'due-today']), '#shortlist=due-week,due-today');
+  assert.strictEqual(api.encodeShareHash(['a', 'a', ' b ', '']), '#shortlist=a,b');
+  assert.strictEqual(api.encodeShareHash(['has space', 'a/b', 'a,b', 'a&b']), '');
+  assert.strictEqual(JSON.stringify(api.decodeShareHash('#shortlist=due-week,due-today')), '["due-week","due-today"]');
+  assert.strictEqual(JSON.stringify(api.decodeShareHash('shortlist=due-week')), '["due-week"]');
+  assert.strictEqual(JSON.stringify(api.decodeShareHash('#shortlist=due%2Dweek')), '["due-week"]');
+  assert.strictEqual(JSON.stringify(api.decodeShareHash('#shortlist=due-week,due-week')), '["due-week"]');
+  assert.strictEqual(JSON.stringify(api.decodeShareHash('#shortlist=')), '[]');
+  assert.strictEqual(JSON.stringify(api.decodeShareHash('#shortlist')), 'null');
+  assert.strictEqual(JSON.stringify(api.decodeShareHash('#other=1')), 'null');
+  assert.strictEqual(JSON.stringify(api.decodeShareHash('')), 'null');
+  assert.strictEqual(JSON.stringify(api.decodeShareHash(null)), 'null');
+  assert.strictEqual(JSON.stringify(api.decodeShareHash('#shortlist=%E0%A4%A,due-week')), '["due-week"]');
+  assert.strictEqual(api.decodeShareHash('#shortlist=' + Array.from({ length: 500 }, (_, i) => 'x' + i).join(',')).length, 200, 'capped at 200 ids');
+  const many = Array.from({ length: 250 }, (_, i) => 'id-' + i);
+  assert.strictEqual(api.encodeShareHash(many).split(',').length, 200);
+  assert.strictEqual(JSON.stringify(api.cleanShareIds(['ok-1', '<script>', 'a b', 'ok_2', 'ok.3'])), '["ok-1","ok_2","ok.3"]');
+});
+
+test('a shared link applies its ticks on load against the live feed; unknown ids ignored', async () => {
+  const booted = boot(liveResponse(LIVE), {
+    storage: { 'grant-shortlist-ids': JSON.stringify(['due-far']) },
+    hash: '#shortlist=due-week,due-today,ghost-id,ghost-id',
+  });
+  await booted.api.ready;
+  const { els, api, storage } = booted;
+  assert.strictEqual(api.pickedIds().join(','), 'due-today,due-week');
+  assert.strictEqual(api.pickedGrants().length, 2);
+  assert.match(els['picked-count'].textContent, /^2 picked grants$/);
+  assert.strictEqual(els['copy-share'].disabled, false);
+  assert.strictEqual(els['export-csv'].disabled, false);
+  const saved = JSON.parse(storage._dump()[api.SHORTLIST_KEY]);
+  assert.deepStrictEqual(saved.slice().sort(), ['due-today', 'due-week']);
+  assert.ok(!saved.includes('ghost-id'));
+
+  const boxes = renderTree(els).filter((el) => el.tagName === 'input');
+  assert.strictEqual(boxes.filter((b) => b.checked).length, 2);
+});
+
+test('a shared link to only unknown ids (or an empty hash) starts empty, not from storage', async () => {
+  const ghost = boot(liveResponse(LIVE), {
+    storage: { 'grant-shortlist-ids': JSON.stringify(['due-far']) },
+    hash: '#shortlist=ghost-1,ghost-2',
+  });
+  await ghost.api.ready;
+  assert.strictEqual(ghost.api.pickedGrants().length, 0);
+  assert.strictEqual(ghost.els['copy-share'].disabled, true);
+
+  const empty = boot(liveResponse(LIVE), {
+    storage: { 'grant-shortlist-ids': JSON.stringify(['due-far']) },
+    hash: '#shortlist=',
+  });
+  await empty.api.ready;
+  assert.strictEqual(empty.api.pickedGrants().length, 0);
+});
+
+test('no hash keeps the browser-local shortlist; a shared link still applies on feed failure', async () => {
+  const plain = boot(liveResponse(LIVE), {
+    storage: { 'grant-shortlist-ids': JSON.stringify(['due-far']) },
+  });
+  await plain.api.ready;
+  assert.strictEqual(plain.api.pickedIds().join(','), 'due-far');
+
+  const firstBundled = (boot('reject').window.SHORTLIST_GRANTS || []).find((g) => g.deadline >= new Date().toISOString().slice(0, 10));
+  assert.ok(firstBundled, 'bundled snapshot needs one open grant for this test');
+  const fallback = boot('reject', { hash: '#shortlist=' + firstBundled.id + ',ghost-id' });
+  await fallback.api.ready;
+  assert.strictEqual(fallback.api.pickedIds().join(','), firstBundled.id);
+});
+
+test('Copy share link copies the ticked https URL, syncs the hash, and refuses when empty', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api, copied, replaceCalls } = booted;
+  await api.ready;
+
+  const refused = await api.copyShareLink();
+  assert.strictEqual(refused.ok, false);
+  assert.strictEqual(copied.length, 0);
+  assert.match(els['export-status'].textContent, /at least one/i);
+
+  api.setPicked('due-week', true);
+  api.setPicked('due-today', true);
+  assert.strictEqual(els['copy-share'].disabled, false);
+  const res = await api.copyShareLink();
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(res.url, 'https://dulabx-company.github.io/labs/grant-shortlist/#shortlist=due-today,due-week');
+  assert.strictEqual(copied.length, 1);
+  assert.strictEqual(copied[0], res.url);
+  assert.match(els['export-status'].textContent, /Share link copied/);
+  assert.ok(replaceCalls.some((c) => c.url === '/labs/grant-shortlist/#shortlist=due-today,due-week'),
+    'the address bar now carries the share hash: ' + JSON.stringify(replaceCalls));
+  assert.strictEqual(api.shareUrlFor(api.pickedIds()), res.url);
+  // Opening that link in a fresh page reproduces the same ticks.
+  const reopened = boot(liveResponse(LIVE), { storage: {}, hash: new URL(res.url).hash });
+  await reopened.api.ready;
+  assert.strictEqual(reopened.api.pickedIds().join(','), 'due-today,due-week');
+
+  els['copy-share'].dispatchEvent({ type: 'click' });
+  assert.strictEqual(copied.length, 2, 'the on-page button is wired to the same path');
+});
+
+test('Copy share link falls back to textarea execCommand, then prompt; clear drops the hash', async () => {
+  const viaExec = boot(liveResponse(LIVE), { storage: {}, clipboard: false, execCopyOk: true });
+  await viaExec.api.ready;
+  viaExec.api.setPicked('due-week', true);
+  const res1 = await viaExec.api.copyShareLink();
+  assert.strictEqual(res1.ok, true);
+  assert.ok(res1.url.endsWith('#shortlist=due-week'));
+  assert.strictEqual(viaExec.window.promptCalls.length, 0);
+
+  const viaPrompt = boot(liveResponse(LIVE), { storage: {}, clipboard: 'reject', execCopyOk: false });
+  await viaPrompt.api.ready;
+  viaPrompt.api.setPicked('due-week', true);
+  const res2 = await viaPrompt.api.copyShareLink();
+  assert.strictEqual(res2.ok, false);
+  assert.strictEqual(viaPrompt.window.promptCalls.length, 1);
+  assert.strictEqual(viaPrompt.window.promptCalls[0].def, res2.url);
+
+  viaPrompt.api.handleClearPicked();
+  assert.match(viaPrompt.els['export-status'].textContent, /cleared/i);
+  assert.ok(viaPrompt.replaceCalls.some((c) => c.url === '/labs/grant-shortlist/'),
+    'clearing removes the share hash from the address bar');
+  assert.strictEqual(viaPrompt.els['copy-share'].disabled, true);
 });
