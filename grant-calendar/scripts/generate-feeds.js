@@ -28,6 +28,7 @@ const FEEDS = [
   { bucket: 'EU', slug: 'eu', label: 'EU' },
   { bucket: 'Nordics', slug: 'nordics', label: 'Nordics' },
 ];
+const CLOSING_SOON = { slug: 'closing-soon', label: 'Closing soon (next 30 days)', days: 30 };
 
 function stubElement() {
   return {
@@ -129,6 +130,27 @@ function loadBundled(api) {
   return dedupeById(api.normalizeItems(raw) || []);
 }
 
+// Closing-soon feed: every dated grant closing within the next 30 days
+// (today .. today+30 inclusive), across all regions, soonest first. Uses
+// calendar.js sorted() + toICS() like the regional feeds, so the ICS format
+// and the 75-octet folding stay identical.
+function buildClosingSoon(api, data) {
+  const today = new Date().toISOString().slice(0, 10);
+  const soon = new Date();
+  soon.setUTCDate(soon.getUTCDate() + CLOSING_SOON.days);
+  const soonStr = soon.toISOString().slice(0, 10);
+  const grants = api.sorted(
+    data.filter((g) => api.isISODate(g.deadline) && g.deadline >= today && g.deadline <= soonStr)
+  );
+  const ics = withCalendarName(api.toICS(grants), CLOSING_SOON.label);
+  return {
+    slug: CLOSING_SOON.slug,
+    label: CLOSING_SOON.label,
+    count: grants.length,
+    ics: ics.endsWith('\r\n') ? ics : ics + '\r\n',
+  };
+}
+
 async function main(argv) {
   const requireLive = (argv || process.argv.slice(2)).includes('--require-live');
   const api = loadCalendar();
@@ -151,6 +173,9 @@ async function main(argv) {
     fs.writeFileSync(path.join(outDir, f.slug + '.ics'), f.ics);
     console.log(f.slug + '.ics: ' + f.count + ' events (source: ' + source + ')');
   });
+  const closing = buildClosingSoon(api, data);
+  fs.writeFileSync(path.join(outDir, closing.slug + '.ics'), closing.ics);
+  console.log(closing.slug + '.ics: ' + closing.count + ' events (source: ' + source + ')');
 }
 
 if (require.main === module) {
@@ -160,4 +185,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { FEEDS, loadCalendar, buildFeeds, loadLive, loadBundled, withCalendarName, dedupeById, main };
+module.exports = { FEEDS, loadCalendar, buildFeeds, loadLive, loadBundled, withCalendarName, dedupeById, main, CLOSING_SOON, buildClosingSoon };
