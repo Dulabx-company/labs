@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant Deadline Calendar Feed — Dulabx Labs</title>
+<meta name="description" content="Build your own subscribable grant-deadline calendar (ICS) from the live GrantScout dataset: pick a region and a deadline window.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+.controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin:0 0 1rem}
+.controls label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:.25rem}
+.controls .check{flex-direction:row;align-items:center;padding-bottom:.45rem}
+select,button{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid #1a2133;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+td a{color:var(--accent)}
+.date{white-space:nowrap;font-variant-numeric:tabular-nums}
+footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
+#sharelink{color:var(--accent);font-size:.9rem}
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>Grant Deadline Calendar Feed</h1>
+    <p class="tagline">Your region, your window: a subscribable ICS feed of grant deadlines from the live GrantScout dataset.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+  <section id="calendar">
+    <div class="controls">
+      <label>Region
+        <select id="region" aria-label="Region"></select>
+      </label>
+      <label>Deadline window
+        <select id="window" aria-label="Deadline window"></select>
+      </label>
+      <label class="check">
+        <input id="rolling" type="checkbox"> Also list rolling grants (no closing date — page only, never in the file)
+      </label>
+      <button id="download" type="button">Download ICS</button>
+    </div>
+    <div class="bar">
+      <span id="count"></span>
+      <span id="hint"></span>
+    </div>
+    <p>Share this exact view: <a id="sharelink" href="?region=&amp;days=90">copy this link</a>.
+    The downloaded file updates never — for a feed that stays current, download it and
+    subscribe in your calendar app, then re-download when the window passes; or use the
+    <a href="../grant-calendar/">Grant Deadline Calendar</a> for standing per-region feeds.</p>
+    <table>
+      <thead><tr><th scope="col">Deadline</th><th scope="col">Grant</th><th scope="col">Funder</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" hidden>No deadlines in this region and window yet.</p>
+  </section>
+</main>
+<footer>
+  <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open. Deadlines come from the
+  <a href="https://dulabx-company.github.io/grantscout/">GrantScout</a> public dataset; confirm every date with the funder before you apply.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
