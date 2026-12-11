@@ -13,6 +13,8 @@ th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid #1a2133;verti
 th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
 td a{color:var(--accent)}
 .date{white-space:nowrap;font-variant-numeric:tabular-nums}
+#region-calendar-links{color:var(--muted);font-size:.9rem;margin:.25rem 0 .75rem}
+#region-calendar-links a{color:var(--accent)}
 .badge{display:inline-block;padding:.1rem .45rem;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:.75rem;white-space:nowrap}
 footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 #subscribe{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin-top:1.5rem}
@@ -38,6 +40,12 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <a id="calendar-link" href="https://dulabx-company.github.io/labs/grant-calendar/">Open in Grant Deadline Calendar (all regions)</a>
       <span id="hint"></span>
     </div>
+    <p id="region-calendar-links">Open this region in the Grant Deadline Calendar:
+      <a href="https://dulabx-company.github.io/labs/grant-calendar/?region=Gulf">Gulf</a> ·
+      <a href="https://dulabx-company.github.io/labs/grant-calendar/?region=EU">EU</a> ·
+      <a href="https://dulabx-company.github.io/labs/grant-calendar/?region=Nordics">Nordics</a> ·
+      <a href="https://dulabx-company.github.io/labs/grant-calendar/?region=closing-soon">Closing soon</a>
+    </p>
     <table>
       <thead><tr><th scope="col">Deadline</th><th scope="col">Closes</th><th scope="col">Grant</th><th scope="col">Funder</th><th scope="col">Region</th></tr></thead>
       <tbody id="rows"></tbody>
