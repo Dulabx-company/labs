@@ -19,7 +19,8 @@ A 30-day closing-soon digest: every grant in the GrantScout public dataset that 
 **Project structure:**
 - `index.html` — the digest page UI
 - `alerts.js` — window filtering, live-feed load and rendering
-- `grants.js` — the bundled closing-soon snapshot (fallback only)
+- `grants.js` — the bundled closing-soon snapshot (fallback only); regenerated from the live feed with `scripts/build_grants.py` (the test suite guards it against drift)
+- `scripts/build_grants.py` — regenerates `grants.js` from a GrantScout `grants.json` (usage: `python3 scripts/build_grants.py <grants.json> [YYYY-MM-DD]`)
 - `tests/alerts.test.js` — regression tests
 - `README.md` — this file
 - This project is registered in `projects.json` at the labs repo root; the Labs `index.html` loads that file from the parent labs repo root.
