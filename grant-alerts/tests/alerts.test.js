@@ -292,6 +292,30 @@ test('fetch failure keeps the bundled closing-soon snapshot on screen', async ()
   assert.ok(els.hint.textContent.includes('bundled'), 'the fallback should be signposted to the reader');
 });
 
+test('bundled closing-soon snapshot is current: sorted, deduped, in-window, well-formed', () => {
+  // Regenerate with: python3 grant-alerts/scripts/build_grants.py <grants.json> <snapshot-date>
+  // This guard fails loudly (instead of a stale fallback silently showing an
+  // empty digest) when the committed snapshot drifts out of its window.
+  const booted = boot(null);
+  const bundled = booted.window.ALERT_GRANTS || [];
+  assert.ok(bundled.length > 0, 'bundled grants file should not be empty');
+  const today = new Date().toISOString().slice(0, 10);
+  const horizon = new Date(Date.parse(today + 'T00:00:00Z') + 30 * 86400000).toISOString().slice(0, 10);
+  const ids = new Set();
+  let prev = '';
+  for (const g of bundled) {
+    assert.ok(g.id && g.title && g.funder && g.region, 'bundled grant needs id/title/funder/region: ' + JSON.stringify(g));
+    assert.match(g.deadline, /^\d{4}-\d{2}-\d{2}$/, 'deadline must be ISO date: ' + g.deadline);
+    assert.ok(g.deadline >= today && g.deadline <= horizon,
+      'bundled deadline ' + g.deadline + ' is outside [' + today + ', ' + horizon + '] — regenerate grant-alerts/grants.js');
+    assert.ok(!ids.has(g.id), 'duplicate bundled id: ' + g.id);
+    ids.add(g.id);
+    const key = g.deadline + '|' + g.title;
+    assert.ok(key >= prev, 'bundled snapshot must be sorted by (deadline, title); saw ' + key + ' after ' + prev);
+    prev = key;
+  }
+});
+
 test('subscription stores a valid email locally, confirms honestly, and removes cleanly', async () => {
   const fetched = [];
   const booted = boot((url) => {
