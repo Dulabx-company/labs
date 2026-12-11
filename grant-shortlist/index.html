@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant Shortlist — Dulabx Labs</title>
+<meta name="description" content="Tick the live GrantScout grants you care about, then export your shortlist as CSV or a deadline calendar file (.ics). Saved in this browser only — nothing leaves the page.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid #1a2133;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+td a{color:var(--accent)}
+.date{white-space:nowrap;font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
+.actions button:disabled{opacity:.45;cursor:not-allowed}
+#picked-count{font-weight:600}
+#export-status{color:var(--muted);font-size:.9rem}
+footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
+#picked{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin-top:1.5rem}
+#picked h2{margin-top:0;font-size:1.1rem}
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>Grant Shortlist</h1>
+    <p class="tagline">Tick the grants you care about, then export your shortlist as CSV or a calendar file.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+    <a class="btn" href="https://dulabx-company.github.io/grantscout/">Open in GrantScout</a>
+  </section>
+  <section id="list">
+    <div class="bar">
+      <span id="count"></span>
+      <span id="hint"></span>
+    </div>
+    <p>Every open grant with a deadline from today onward, soonest first.
+    Your ticks are saved in this browser only — nothing leaves this page,
+    there is no account and no server.</p>
+    <table>
+      <thead><tr><th scope="col">Pick</th><th scope="col">Deadline</th><th scope="col">Closes</th><th scope="col">Grant</th><th scope="col">Funder</th><th scope="col">Region</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" hidden>No open grants with a deadline found.</p>
+  </section>
+  <section id="picked">
+    <h2>Your shortlist</h2>
+    <p><span id="picked-count">0 picked grants</span></p>
+    <ul id="picked-list"></ul>
+    <div class="actions">
+      <button id="export-csv" type="button" class="btn" disabled>Export CSV</button>
+      <button id="export-ics" type="button" class="btn" disabled>Export calendar (.ics)</button>
+      <button id="clear-picked" type="button" class="btn" disabled>Clear shortlist</button>
+    </div>
+    <p id="export-status" role="status" aria-live="polite"></p>
+    <p>The CSV carries title, funder, region, deadline, days until deadline,
+    the official funder link and the grant id. The calendar file (.ics) adds
+    one all-day event per grant on its deadline day — import it into any
+    calendar app. Confirm every date with the funder before you apply.</p>
+  </section>
+</main>
+<footer>
+  <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open. Deadlines come from the
+  <a href="https://dulabx-company.github.io/grantscout/">GrantScout</a> public dataset; confirm every date with the funder before you apply.</p>
+</footer>
+<script src="grants.js"></script>
+<script src="shortlist.js"></script>
+</body>
+</html>
