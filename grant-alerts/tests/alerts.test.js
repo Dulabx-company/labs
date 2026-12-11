@@ -514,6 +514,37 @@ test('calendar deep link tracks the selected region and hides when fail-closed',
   assert.strictEqual(els['calendar-link'].hidden, true, 'no calendar link for an invalid region');
 });
 
+test('static region calendar links in index.html match the calendar buckets', () => {
+  // The card ask: per-region (Gulf/EU/Nordics) deep links to the Grant
+  // Deadline Calendar, visible without touching the selector. Pin the
+  // literal hrefs in index.html to the CALENDAR_BASE the JS uses and to
+  // the ?region= values grant-calendar/calendar.js accepts, so a rename
+  // on either side fails this test loudly instead of 404-ing silently.
+  const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  const cal = fs.readFileSync(path.join(here, '..', '..', 'grant-calendar', 'calendar.js'), 'utf8');
+  const block = /id="region-calendar-links"([\s\S]*?)<\/p>/.exec(html);
+  assert.ok(block, 'index.html must carry a #region-calendar-links block');
+  const hrefs = [...block[1].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepStrictEqual(hrefs, [
+    'https://dulabx-company.github.io/labs/grant-calendar/?region=Gulf',
+    'https://dulabx-company.github.io/labs/grant-calendar/?region=EU',
+    'https://dulabx-company.github.io/labs/grant-calendar/?region=Nordics',
+    'https://dulabx-company.github.io/labs/grant-calendar/?region=closing-soon',
+  ]);
+  // Every linked region must be a bucket the calendar itself offers
+  // (REGION_BUCKETS) or canonicalises (EU falls through as a feed region).
+  ['Gulf', 'EU', 'Nordics', 'closing-soon'].forEach((r) => {
+    assert.ok(hrefs.some((h) => h.endsWith('?region=' + r)), 'missing calendar link for ' + r);
+    assert.ok(cal.includes("'" + r + "'"), 'calendar.js no longer knows region ' + r);
+  });
+  // And the links must hang off the same base the JS deep link uses.
+  const { api } = boot(null);
+  assert.ok(hrefs.every((h) => h.startsWith(api.CALENDAR_BASE + '?region=')));
+  assert.strictEqual(api.calendarHref('Gulf'), hrefs[0]);
+  assert.strictEqual(api.calendarHref('EU'), hrefs[1]);
+  assert.strictEqual(api.calendarHref('Nordics'), hrefs[2]);
+});
+
 test('subscription stores the selected region with the email and removes both', async () => {
   const booted = boot(liveResponse(LIVE), { storage: {} });
   await booted.api.ready;
