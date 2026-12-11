@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grant Shortlist — Dulabx Labs</title>
-<meta name="description" content="Tick the live GrantScout grants you care about, then export your shortlist as CSV or a deadline calendar file (.ics). Saved in this browser only — nothing leaves the page.">
+<meta name="description" content="Tick the live GrantScout grants you care about, then export your shortlist as CSV or a deadline calendar file (.ics), or copy a shareable link for your team. Saved in this browser only — nothing leaves the page.">
 <link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
@@ -51,13 +51,16 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
     <div class="actions">
       <button id="export-csv" type="button" class="btn" disabled>Export CSV</button>
       <button id="export-ics" type="button" class="btn" disabled>Export calendar (.ics)</button>
+      <button id="copy-share" type="button" class="btn" disabled>Copy share link</button>
       <button id="clear-picked" type="button" class="btn" disabled>Clear shortlist</button>
     </div>
     <p id="export-status" role="status" aria-live="polite"></p>
     <p>The CSV carries title, funder, region, deadline, days until deadline,
     the official funder link and the grant id. The calendar file (.ics) adds
     one all-day event per grant on its deadline day — import it into any
-    calendar app. Confirm every date with the funder before you apply.</p>
+    calendar app. <strong>Copy share link</strong> copies a link to this page
+    with the ticked grant ids in its address (#shortlist=…); anyone opening
+    it gets the same ticks. Confirm every date with the funder before you apply.</p>
   </section>
 </main>
 <footer>
