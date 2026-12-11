@@ -30,20 +30,22 @@ An unknown region is rejected: the table stays empty and no ICS downloads
 until a valid region is picked.
 
 **Subscribable feeds:** static snapshots of the same buckets are published at
-`feeds/gulf.ics`, `feeds/eu.ics` and `feeds/nordics.ics`, linked from the
-calendar page. Paste a feed URL into Google Calendar, Apple Calendar or
+`feeds/gulf.ics`, `feeds/eu.ics`, `feeds/nordics.ics` and
+`feeds/closing-soon.ics` (every dated grant closing in the next 30 days,
+soonest first, all regions), linked from the calendar page. Paste a feed URL into
+Google Calendar, Apple Calendar or
 Outlook ("Subscribe to calendar" / "Add calendar from internet") and new
 deadlines appear as the feeds are regenerated. They are built by
 `scripts/generate-feeds.js`, which loads the real `calendar.js` and reuses
 its bucket functions — so a published feed can never disagree with the
-in-browser download — then writes the three files from the live
+in-browser download — then writes the four files from the live
 GrantScout feed (falling back to the bundled copy if it is unreachable).
 Each feed carries its calendar name (`X-WR-CALNAME`/`NAME`) and, like the
 in-browser download, contains only dated all-day events: rolling calls
 stay on the page but are never events.
 
 **Regeneration:** `.github/workflows/regen-ics-feeds.yml` regenerates the
-three feeds daily from the live `grants.json` (and on manual
+four feeds daily from the live `grants.json` (and on manual
 `workflow_dispatch`), runs the bucket-parity tests, and merges the result
 through a pull request — `main` is protected and requires signed commits,
 so there is no direct push. To regenerate by hand:
