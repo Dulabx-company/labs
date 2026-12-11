@@ -19,7 +19,9 @@ td a{color:var(--accent)}
 #export-status{color:var(--muted);font-size:.9rem}
 footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 #picked{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin-top:1.5rem}
-#picked h2{margin-top:0;font-size:1.1rem}
+#closing{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin-top:1.5rem}
+#closing h2{margin-top:0;font-size:1.1rem}
+#closing-count{color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
@@ -43,6 +45,16 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <tbody id="rows"></tbody>
     </table>
     <p id="empty" hidden>No open grants with a deadline found.</p>
+  </section>
+  <section id="closing" hidden>
+    <h2>Closing in 30 days</h2>
+    <p><span id="closing-count"></span> Tick here too — it feeds the same
+    shortlist and exports below.</p>
+    <table>
+      <thead><tr><th scope="col">Pick</th><th scope="col">Deadline</th><th scope="col">Closes</th><th scope="col">Grant</th><th scope="col">Funder</th><th scope="col">Region</th></tr></thead>
+      <tbody id="closing-rows"></tbody>
+    </table>
+    <p id="closing-empty" hidden>Nothing closes in the next 30 days.</p>
   </section>
   <section id="picked">
     <h2>Your shortlist</h2>

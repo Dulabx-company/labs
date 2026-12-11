@@ -16,6 +16,9 @@
 //   - share links round-trip ticked ids in the URL hash, validate against
 //     the live grants on load (unknown ids ignored), never leak into
 //     exports, and Copy share link copies the URL;
+//   - the "Closing in 30 days" section lists the rolling 30-day window
+//     (today..today+30 inclusive) soonest first with days-left labels, and
+//     ticking there feeds the same shortlist/export;
 //   - the bundled snapshot stays current (sorted, deduped, in-window).
 
 const test = require('node:test');
@@ -122,10 +125,13 @@ function boot(fetchImpl, opts) {
   window.promptCalls = [];
   window.prompt = (msg, def) => { window.promptCalls.push({ msg, def }); return def; };
   const dataCtx = vm.createContext({ window, console });
-  vm.runInContext(fs.readFileSync(path.join(here, '..', 'grants.js'), 'utf8'), dataCtx, { filename: 'grants.js' });
+  const grantsSrc = opts.emptyBundled
+    ? 'window.SHORTLIST_GRANTS = [];'
+    : fs.readFileSync(path.join(here, '..', 'grants.js'), 'utf8');
+  vm.runInContext(grantsSrc, dataCtx, { filename: 'grants.js' });
 
   const els = {};
-  ['rows', 'count', 'empty', 'hint', 'picked-count', 'picked-list',
+  ['rows', 'closing-rows', 'closing-count', 'closing-empty', 'closing', 'count', 'empty', 'hint', 'picked-count', 'picked-list',
    'export-csv', 'export-ics', 'copy-share', 'clear-picked', 'export-status']
     .forEach((id) => {
       els[id] = makeElement(id.split('-').pop());
@@ -212,10 +218,28 @@ function renderTree(els) {
   return out;
 }
 
+function closingTree(els) {
+  const out = [];
+  walk(els['closing-rows'], (el) => out.push(el));
+  return out;
+}
+
+function rowTitleOf(tr) {
+  let linkTitle = '';
+  const tds = [];
+  walk(tr, (el) => {
+    if (el.tagName === 'a') linkTitle = el.textContent;
+    if (el.tagName === 'td') tds.push(el.textContent || '');
+  });
+  return linkTitle || (tds[3] || '');
+}
+
 const LIVE = [
   { id: 'due-today', title: 'Due today, with a comma', funder: 'EU "quoted" Funder', region: 'EU', deadline: shift(0), url: 'https://ec.europa.eu/today' },
   { id: 'due-week', title: 'Due in a week', funder: 'GCC Funder', region: 'GCC', deadline: shift(7), url: 'https://example.org/week' },
   { id: 'due-far', title: 'Due far ahead', funder: 'Nordic Funder', region: 'Denmark', deadline: shift(120), url: 'https://example.org/far' },
+  { id: 'due-edge-30', title: 'Due on day thirty', funder: 'Edge Funder', region: 'EU', deadline: shift(30), url: 'https://example.org/edge30' },
+  { id: 'due-edge-31', title: 'Due on day thirty-one', funder: 'Edge Funder', region: 'EU', deadline: shift(31), url: 'https://example.org/edge31' },
   { id: 'past-1', title: 'Closed yesterday', funder: 'Old Funder', region: 'EU', deadline: shift(-1), url: 'https://ec.europa.eu/old' },
   { id: 'rolling-1', title: 'Rolling grant', funder: 'EU Funder', region: 'EU', deadline: 'rolling', url: 'https://ec.europa.eu/rolling' },
   { id: 'evil-1', title: 'Evil grant', funder: 'Evil Funder', region: 'EU', deadline: shift(3), url: 'javascript:alert(1)' },
@@ -229,8 +253,8 @@ test('live feed replaces the bundled snapshot; past and rolling dropped, soonest
 
   assert.strictEqual(
     api.getData().map((g) => g.id).join(','),
-    'due-today,evil-1,userinfo-1,due-week,due-far');
-  assert.match(els.count.textContent, /^5 open grants/);
+    'due-today,evil-1,userinfo-1,due-week,due-edge-30,due-edge-31,due-far');
+  assert.match(els.count.textContent, /^7 open grants/);
   const deadlines = api.getData().map((g) => g.deadline);
   assert.deepStrictEqual(deadlines, deadlines.slice().sort());
 });
@@ -343,10 +367,14 @@ test('ticking persists to localStorage, shows picked, unticking and clear remove
   assert.strictEqual(els['export-csv'].disabled, false);
   assert.strictEqual(els['export-ics'].disabled, false);
 
-  // The checkbox for due-today renders checked after re-render.
+  // The checkbox for due-today renders checked after re-render (main
+  // table and closing section alike — same tick state).
   const boxes = renderTree(els).filter((el) => el.tagName === 'input');
-  assert.strictEqual(boxes.length, 5);
+  assert.strictEqual(boxes.length, 7);
   assert.strictEqual(boxes.filter((b) => b.checked).length, 2);
+  const closingBoxes = closingTree(els).filter((el) => el.tagName === 'input');
+  assert.strictEqual(closingBoxes.length, 5);
+  assert.strictEqual(closingBoxes.filter((b) => b.checked).length, 2);
 
   api.setPicked('due-week', false);
   assert.strictEqual(api.pickedIds().join(','), 'due-today');
@@ -594,4 +622,123 @@ test('Copy share link falls back to textarea execCommand, then prompt; clear dro
   assert.ok(viaPrompt.replaceCalls.some((c) => c.url === '/labs/grant-shortlist/'),
     'clearing removes the share hash from the address bar');
   assert.strictEqual(viaPrompt.els['copy-share'].disabled, true);
+});
+
+function shifted(from, days) {
+  const d = new Date(from + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function mkGrant(id, deadline) {
+  return { id, title: 'T ' + id, funder: 'F', region: 'EU', deadline, url: 'https://example.org/' + id };
+}
+
+test('closingWithin keeps the rolling 30-day window inclusive, soonest first, dated only', () => {
+  const { api } = boot(null);
+  const today = '2026-12-11';
+  assert.strictEqual(api.CLOSING_WINDOW_DAYS, 30);
+  const items = [
+    mkGrant('past', shifted(today, -1)),
+    mkGrant('today', today),
+    mkGrant('week', shifted(today, 7)),
+    mkGrant('edge30', shifted(today, 30)),
+    mkGrant('edge31', shifted(today, 31)),
+    mkGrant('rolling', 'rolling'),
+    { id: 'no-title', funder: 'F', region: 'EU', deadline: shifted(today, 1), url: 'https://example.org/x' },
+    mkGrant('same-day-b', shifted(today, 2)),
+    mkGrant('same-day-a', shifted(today, 2)),
+  ];
+  items[7].title = 'B same day';
+  items[8].title = 'A same day';
+  const out = api.closingWithin(items, 30, today);
+  assert.strictEqual(out.map((g) => g.id).join(','), 'today,same-day-a,same-day-b,week,edge30',
+    'window is [today, today+30] inclusive, soonest first, title tie-break');
+  assert.strictEqual(api.closingWithin(items, 7, today).map((g) => g.id).join(','), 'today,same-day-a,same-day-b,week');
+  assert.strictEqual(api.closingWithin(items, 0, today).map((g) => g.id).join(','), 'today');
+  assert.strictEqual(JSON.stringify(api.closingWithin(null, 30, today)), '[]');
+  assert.strictEqual(JSON.stringify(api.closingWithin([], 30, today)), '[]');
+  assert.strictEqual(api.daysUntilFrom(shifted(today, 30), today), 30);
+  assert.strictEqual(api.daysUntilFrom(today, today), 0);
+  assert.strictEqual(api.daysLeftLabel(0), 'closes today');
+  assert.strictEqual(api.daysLeftLabel(1), 'in 1 day');
+  assert.strictEqual(api.daysLeftLabel(30), 'in 30 days');
+});
+
+test('closingWithin is rolling: the same feed shifts with today (nothing hardcoded)', () => {
+  const { api } = boot(null);
+  const feed = [mkGrant('soon', '2026-12-20'), mkGrant('later', '2027-01-05')];
+  assert.strictEqual(api.closingWithin(feed, 30, '2026-12-11').map((g) => g.id).join(','), 'soon,later',
+    '2026-12-11 + 30 days reaches 2027-01-10, so the Jan grant is inside the window');
+  assert.strictEqual(api.closingWithin(feed, 30, '2026-12-01').map((g) => g.id).join(','), 'soon',
+    '2026-12-01 + 30 days reaches only 2026-12-31, so the Jan grant drops out');
+});
+
+test('Closing in 30 days section renders the window soonest-first with days-left labels', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els } = booted;
+  assert.strictEqual(els.closing.hidden, false, 'section shows when grants are open');
+  assert.match(els['closing-count'].textContent, /^5 grants closing in the next 30 days/);
+  const titles = els['closing-rows'].children.map(rowTitleOf);
+  assert.strictEqual(titles.join('|'),
+    'Due today, with a comma|Evil grant|Credentialed grant|Due in a week|Due on day thirty',
+    'section lists only the 30-day window, soonest first: ' + titles.join('|'));
+  const cellTexts = closingTree(els).filter((el) => el.tagName === 'td').map((el) => el.textContent);
+  assert.ok(cellTexts.includes('closes today'), 'today deadline is labelled closes today');
+  assert.ok(cellTexts.includes('in 7 days'), 'a week out is labelled in 7 days');
+  assert.ok(cellTexts.includes('in 30 days'), 'the day-30 edge is labelled in 30 days');
+  assert.ok(!cellTexts.includes('in 31 days'), 'day 31 stays out of the section');
+  assert.strictEqual(els['closing-empty'].hidden, true);
+  // No unsafe link may appear in the section either.
+  const links = closingTree(els).filter((el) => el.tagName === 'a');
+  assert.ok(links.every((a) => String(a.href).startsWith('https://')));
+  assert.ok(!links.some((a) => String(a.href).includes('evil.example')));
+});
+
+test('ticking in the Closing section feeds the same shortlist and exports; unticking there clears it', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api, storage, downloads } = booted;
+  await api.ready;
+  const closingBoxes = closingTree(els).filter((el) => el.tagName === 'input');
+  assert.strictEqual(closingBoxes.length, 5);
+  // Tick the first closing row (due-today) via its closing-section checkbox.
+  closingBoxes[0].checked = true;
+  closingBoxes[0].fire('change');
+  assert.strictEqual(api.pickedIds().join(','), 'due-today');
+  assert.deepStrictEqual(JSON.parse(storage._dump()[api.SHORTLIST_KEY]), ['due-today']);
+  assert.match(els['picked-count'].textContent, /^1 picked grant$/);
+  // The same tick is checked in the main table too.
+  const mainBoxes = renderTree(els).filter((el) => el.tagName === 'input');
+  assert.strictEqual(mainBoxes[0].checked, true);
+  // CSV export includes the closing-section tick.
+  const csv = api.shortlistCsv(api.pickedGrants());
+  assert.ok(csv.includes('Due today, with a comma'));
+  assert.ok(csv.includes('due-today'));
+  const res = api.exportPicked('csv');
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(downloads.length, 1);
+  // Tick a second grant, then untick it from the closing section.
+  api.setPicked('due-week', true);
+  const boxes2 = closingTree(els).filter((el) => el.tagName === 'input');
+  const weekBox = boxes2.find((b, i) => i === 3);
+  assert.strictEqual(weekBox.checked, true);
+  weekBox.checked = false;
+  weekBox.fire('change');
+  assert.strictEqual(api.pickedIds().join(','), 'due-today');
+  assert.deepStrictEqual(JSON.parse(storage._dump()[api.SHORTLIST_KEY]), ['due-today']);
+});
+
+test('Closing section hides with an empty feed and shows its empty note when nothing closes soon', async () => {
+  const farOnly = boot(liveResponse([mkGrant('far', shift(90))]));
+  await farOnly.api.ready;
+  assert.strictEqual(farOnly.els.closing.hidden, false, 'section still shows (grants are open)');
+  assert.match(farOnly.els['closing-count'].textContent, /^0 grants closing in the next 30 days/);
+  assert.strictEqual(farOnly.els['closing-empty'].hidden, false);
+  assert.strictEqual(farOnly.els['closing-rows'].children.length, 0);
+
+  const none = boot(liveResponse([]), { emptyBundled: true });
+  await none.api.ready;
+  assert.strictEqual(none.api.getData().length, 0, 'empty live feed + empty bundle means no grants');
+  assert.strictEqual(none.els.closing.hidden, true, 'no grants at all hides the section');
 });
