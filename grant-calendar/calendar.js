@@ -329,11 +329,17 @@ function render() {
     tr.append(td1, td2, td3);
     rowsBody.append(tr);
   });
+  // Dated events only: rolling rows stay listed above but never reach the
+  // ICS, so the count names that split instead of implying every row
+  // downloads. The bucket value itself is unchanged (grantsForRegion owns it).
+  var datedCount = rows.filter(function (g) { return isISODate(g.deadline); }).length;
+  var rollingCount = rows.length - datedCount;
   if (badRegion) {
     count.textContent = 'Unknown region "' + badRegion + '" — pick a region below.';
   } else {
     count.textContent = rows.length + ' open deadline' + (rows.length === 1 ? '' : 's') +
-      (region === 'closing-soon' ? ' closing in the next 90 days' : region ? ' in ' + region : ' across all regions');
+      (region === 'closing-soon' ? ' closing in the next 90 days' : region ? ' in ' + region : ' across all regions') +
+      ' (' + datedCount + ' dated' + (rollingCount ? ', ' + rollingCount + ' rolling (list only)' : '') + ')';
   }
   empty.hidden = rows.length > 0 || !!badRegion;
 }

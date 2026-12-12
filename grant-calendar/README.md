@@ -27,7 +27,10 @@ live feed at runtime — no hardcoded snapshot. Each bucket downloads its own
 and a `?region=` deep link (for example
 `grant-calendar/?region=Nordics`, case-insensitive) pre-selects that region.
 An unknown region is rejected: the table stays empty and no ICS downloads
-until a valid region is picked.
+empty until a valid region is picked. The count line names the dated /
+rolling split for the selected bucket (for example "6 open deadlines
+across all regions (5 dated, 1 rolling (list only))"): rolling calls have
+no closing date, so they stay in the list but never become ICS events.
 
 **Subscribable feeds:** static snapshots of the same buckets are published at
 `feeds/gulf.ics`, `feeds/eu.ics`, `feeds/nordics.ics`, `feeds/all.ics`
