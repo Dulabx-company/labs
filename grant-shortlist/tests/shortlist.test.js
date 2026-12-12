@@ -699,6 +699,24 @@ test('closingWithin is rolling: the same feed shifts with today (nothing hardcod
     '2026-12-01 + 30 days reaches only 2026-12-31, so the Jan grant drops out');
 });
 
+test('closingWithin lists rows by days-to-deadline ascending; equal days tie-break by title (locale-pinned)', () => {
+  const { api } = boot(null);
+  const today = '2026-12-11';
+  // Input is deliberately NOT in days order, so the assertion proves the sort.
+  const items = [
+    mkGrant('nine', shifted(today, 9)),    // in 9 days
+    mkGrant('charlie', shifted(today, 4)), // in 4 days (tie)
+    mkGrant('alpha', shifted(today, 4)),   // in 4 days (tie, alpha < charlie)
+    mkGrant('now', today),                 // closes today (most urgent)
+    mkGrant('week', shifted(today, 7)),    // in 7 days
+  ];
+  const out = api.closingWithin(items, 30, today);
+  assert.strictEqual(out.map((g) => g.id).join(','), 'now,alpha,charlie,week,nine',
+    'most urgent first; the day-4 tie breaks by title (alpha before charlie)');
+  assert.strictEqual(out.map((g) => api.daysUntilFrom(g.deadline, today)).join(','), '0,4,4,7,9',
+    'rows are listed in ascending days-to-deadline order');
+});
+
 test('Closing in 30 days section renders the window soonest-first with days-left labels', async () => {
   const booted = boot(liveResponse(LIVE));
   await booted.api.ready;
