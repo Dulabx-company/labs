@@ -67,7 +67,7 @@ jobs:
           git config user.name "dulabx-ics-regen"
           git config user.email "ics-regen@dulabx-company.github.io"
           git checkout -B "$BRANCH"
-          git add grant-calendar/feeds/gulf.ics grant-calendar/feeds/eu.ics grant-calendar/feeds/nordics.ics grant-calendar/feeds/closing-soon.ics
+          git add grant-calendar/feeds/gulf.ics grant-calendar/feeds/eu.ics grant-calendar/feeds/nordics.ics grant-calendar/feeds/all.ics grant-calendar/feeds/closing-soon.ics
           git commit -m "grant-calendar: regenerate ICS feeds from live grants.json"
           git push -q -f origin "$BRANCH"
       - name: Open the pull request
