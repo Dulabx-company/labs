@@ -162,6 +162,21 @@ test('every bundled programme has an https official url and a checklist; ids mat
     'QDB Qatari-ownership rule is a gate');
   assert.ok(byId['qrdi-small-business-innovation-grant'].checklist.some((c) => c.gate && /250 employees/.test(c.text)),
     'SBIG SME size cap is a gate');
+  // 2026-12-12 expansion: five more Bahrain/Qatar/Saudi checklists from
+  // official pages fetched HTTP 200 that day.
+  assert.ok(byId['bdb-riyadat-women-business-finance'], 'Riyadat checklist is bundled');
+  assert.ok(byId['export-bahrain-export-financing'], 'Export Bahrain export-financing checklist is bundled');
+  assert.ok(byId['qdb-go-digital-program'], 'QDB Go Digital checklist is bundled');
+  assert.ok(byId['monshaat-tomoh-fast-growing-smes'], 'Monshaat Tomoh checklist is bundled');
+  assert.ok(byId['saudi-exim-pre-export-financing'], 'Saudi EXIM pre-export checklist is bundled');
+  assert.ok(byId['bdb-riyadat-women-business-finance'].checklist.some((c) => c.gate && /51% Bahraini women/.test(c.text)),
+    'Riyadat ownership rule is a gate');
+  assert.ok(byId['qdb-go-digital-program'].checklist.some((c) => c.gate && /Qatar-based/.test(c.text)),
+    'Go Digital Qatar-based rule is a gate');
+  assert.ok(byId['monshaat-tomoh-fast-growing-smes'].checklist.some((c) => c.gate && /enterprise is Saudi/.test(c.text)),
+    'Tomoh Saudi-enterprise rule is a gate');
+  assert.ok(byId['monshaat-tomoh-fast-growing-smes'].checklist.some((c) => c.gate && /Absher/.test(c.text)),
+    'Tomoh Absher rule is a gate');
 });
 
 test('safeHref allows only absolute https urls without embedded credentials', () => {
