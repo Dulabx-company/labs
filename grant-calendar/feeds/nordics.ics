@@ -6,8 +6,32 @@ METHOD:PUBLISH
 X-WR-CALNAME:Dulabx Grant Deadlines — Nordics
 NAME:Dulabx Grant Deadlines — Nordics
 BEGIN:VEVENT
+UID:fi-business-finland-cooperation-research-smes-2026@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:Cooperation between research organizations and SMEs — deadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/call-research-organizations-and-smes/\nSource dataset: Gr
+ antScout (Dulabx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/call-rese
+ arch-organizations-and-smes/
+END:VEVENT
+BEGIN:VEVENT
+UID:fi-business-finland-china-most-joint-innovation-2026@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:Finland-China (MOST) Joint Innovation Call 2026 — deadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/finland-china-call-2026/\nSource dataset: GrantScout (Dul
+ abx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/finland-c
+ hina-call-2026/
+END:VEVENT
+BEGIN:VEVENT
 UID:dk-innofond-european-startup-scaleup-hubs-pilot@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
 SUMMARY:European Startup and Scaleup Hubs Pilot — deadline
@@ -18,8 +42,41 @@ URL:https://danmarksinnovationsfond.dk/en/calls/european-startup-and-scaleu
  p-hubs-pilot/
 END:VEVENT
 BEGIN:VEVENT
+UID:fi-rcf-nih-joint-call-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:2026 RCF–NIH joint call 2027: thematic areas of Finnish Research 
+ Flagships — deadline
+DESCRIPTION:Research Council of Finland\nhttps://www.aka.fi/en/research-fun
+ ding/apply-for-funding/calls-for-applications/international-calls/2026-rcf
+ nih-joint-call-2027-thematic-areas-of-finnish-research-flagships/\nSource 
+ dataset: GrantScout (Dulabx)
+URL:https://www.aka.fi/en/research-funding/apply-for-funding/calls-for-appl
+ ications/international-calls/2026-rcfnih-joint-call-2027-thematic-areas-of
+ -finnish-research-flagships/
+END:VEVENT
+BEGIN:VEVENT
+UID:fi-rcf-cultural-heritage-jtc-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:European Partnership for Resilient Cultural Heritage – Joint Tran
+ snational Call: Foundations for climate-resilient cultural heritage — de
+ adline
+DESCRIPTION:Research Council of Finland\nhttps://www.aka.fi/en/research-fun
+ ding/apply-for-funding/calls-for-applications/international-calls/european
+ -partnership-for-resilient-cultural-heritage-joint-transnational-call-foun
+ dations-for-climate-resilient-cultural-heritage\nSource dataset: GrantScou
+ t (Dulabx)
+URL:https://www.aka.fi/en/research-funding/apply-for-funding/calls-for-appl
+ ications/international-calls/european-partnership-for-resilient-cultural-h
+ eritage-joint-transnational-call-foundations-for-climate-resilient-cultura
+ l-heritage
+END:VEVENT
+BEGIN:VEVENT
 UID:dk-innofond-chips-ju-eurocdp-chip-design-smes@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270112
 DTEND;VALUE=DATE:20270113
 SUMMARY:Chips JU/EuroCDP – Chip Design and Prototyping Support for SMEs 
@@ -32,7 +89,7 @@ URL:https://danmarksinnovationsfond.dk/en/calls/chips-ju-eurocdp-support-fo
 END:VEVENT
 BEGIN:VEVENT
 UID:se-vinnova-innovative-startups-2026@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270112
 DTEND;VALUE=DATE:20270113
 SUMMARY:Innovative Startups 2026 — deadline
@@ -43,8 +100,21 @@ URL:https://www.vinnova.se/en/calls-for-proposals/innovative-startups/innov
  ative-startups-2026
 END:VEVENT
 BEGIN:VEVENT
+UID:dk-innofond-small-green-tdu-facilities-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Small-scale green test\, demonstration and development facilities 
+ — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/small-scale-green-test-demonstration-and-development-facilities/\nSo
+ urce dataset: GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/small-scale-green-test-demo
+ nstration-and-development-facilities/
+END:VEVENT
+BEGIN:VEVENT
 UID:se-vinnova-futurefoods-call-3-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270113
 DTEND;VALUE=DATE:20270114
 SUMMARY:European collaborations for sustainable food systems — FutureFood
@@ -56,8 +126,21 @@ URL:https://www.vinnova.se/en/calls-for-proposals/partnership-futurefoods/e
  uropean-collaborations-for-sustainable-2026-03975
 END:VEVENT
 BEGIN:VEVENT
+UID:fi-business-finland-futurefoods-call-2026@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:European Partnership for a Sustainable Future of Food Systems – C
+ all for Proposals 2026 (FutureFoodS) — deadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/european-partnership-for-a-sustainable-future-of-food-sys
+ tems-funding-call-2026/\nSource dataset: GrantScout (Dulabx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/european-
+ partnership-for-a-sustainable-future-of-food-systems-funding-call-2026/
+END:VEVENT
+BEGIN:VEVENT
 UID:se-vinnova-5g-automation-industry-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
 SUMMARY:5G and automation for operational industrial benefit — deadline
@@ -68,8 +151,20 @@ URL:https://www.vinnova.se/en/calls-for-proposals/advanced-digitalization-i
  ndustrial-2024-04161/5g-and-automation-for-operational-2026-02219
 END:VEVENT
 BEGIN:VEVENT
+UID:se-vinnova-cybersecurity-ai-resilience-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:Cybersecurity\, AI and resilience — deadline
+DESCRIPTION:Vinnova (Swedish Innovation Agency)\nhttps://www.vinnova.se/en/
+ calls-for-proposals/advanced-digitalization-industrial-2024-04161/cybersec
+ urity-ai-and-resilience\nSource dataset: GrantScout (Dulabx)
+URL:https://www.vinnova.se/en/calls-for-proposals/advanced-digitalization-i
+ ndustrial-2024-04161/cybersecurity-ai-and-resilience
+END:VEVENT
+BEGIN:VEVENT
 UID:se-vinnova-cyber-physical-product-development-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
 SUMMARY:Efficient product development of cyber-physical systems through adv
@@ -81,8 +176,33 @@ URL:https://www.vinnova.se/en/calls-for-proposals/advanced-digitalization-i
  ndustrial-2024-04161/efficient-product-development-of-2026-01892
 END:VEVENT
 BEGIN:VEVENT
+UID:no-rcn-cell-gene-therapy-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Cell and Gene Therapy for Personalised Medicine — deadline
+DESCRIPTION:Research Council of Norway\nhttps://www.forskningsradet.no/en/c
+ all-for-proposals/International-joint-calls/cell-and-gene-therapy-personal
+ ised-medicine/\nSource dataset: GrantScout (Dulabx)
+URL:https://www.forskningsradet.no/en/call-for-proposals/International-join
+ t-calls/cell-and-gene-therapy-personalised-medicine/
+END:VEVENT
+BEGIN:VEVENT
+UID:fi-business-finland-ep-permed-jtc2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:EP PerMed Partnership Call JTC2027: Cell and Gene Therapy for Perso
+ nalised Medicine — deadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/ep-permed-partnership-call-jtc2027/\nSource dataset: Gran
+ tScout (Dulabx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/ep-permed
+ -partnership-call-jtc2027/
+END:VEVENT
+BEGIN:VEVENT
 UID:no-rcn-norway-singapore-maritime-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270120
 DTEND;VALUE=DATE:20270121
 SUMMARY:Norway and Singapore Joint Maritime Research Call — deadline
@@ -93,8 +213,31 @@ URL:https://www.forskningsradet.no/en/call-for-proposals/2027/norway-and-si
  ngapore-joint-maritime-research-call/
 END:VEVENT
 BEGIN:VEVENT
+UID:no-rcn-pilot-health-phase-1-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:Pilot Health Phase 1 — deadline
+DESCRIPTION:Research Council of Norway\nhttps://www.forskningsradet.no/en/c
+ all-for-proposals/2026/pilot-health-phase-1/\nSource dataset: GrantScout (
+ Dulabx)
+URL:https://www.forskningsradet.no/en/call-for-proposals/2026/pilot-health-
+ phase-1/
+END:VEVENT
+BEGIN:VEVENT
+UID:fi-business-finland-eureka-xecs-call-6@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:Eureka Xecs Call 6 — deadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/eureka-xecs-call-6/\nSource dataset: GrantScout (Dulabx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/eureka-xe
+ cs-call-6/
+END:VEVENT
+BEGIN:VEVENT
 UID:dk-innofond-thcs-health-care-workforce-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270121
 DTEND;VALUE=DATE:20270122
 SUMMARY:THCS: Transforming the Health and Care Workforce Call 2027 — dead
@@ -106,8 +249,36 @@ URL:https://danmarksinnovationsfond.dk/en/calls/thcs-transforming-the-healt
  h-and-care-workforce-call-2027/
 END:VEVENT
 BEGIN:VEVENT
+UID:no-rcn-thcs-workforce-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:Transforming the Health and Care Workforce for Sustainable and Resi
+ lient Systems — deadline
+DESCRIPTION:Research Council of Norway\nhttps://www.forskningsradet.no/en/c
+ all-for-proposals/International-joint-calls/transforming-the-health-and-ca
+ re-workforce-sustainable-and-resilient-systems/\nSource dataset: GrantScou
+ t (Dulabx)
+URL:https://www.forskningsradet.no/en/call-for-proposals/International-join
+ t-calls/transforming-the-health-and-care-workforce-sustainable-and-resilie
+ nt-systems/
+END:VEVENT
+BEGIN:VEVENT
+UID:se-vinnova-eureka-smart-call10-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:Eureka SMART Call 10 — International collaborative projects in ad
+ vanced manufacturing 2027 — deadline
+DESCRIPTION:Vinnova (Swedish Innovation Agency)\nhttps://www.vinnova.se/en/
+ calls-for-proposals/eureka-cluster-within-sustainable-development/eureka-s
+ mart-international-2026-01106\nSource dataset: GrantScout (Dulabx)
+URL:https://www.vinnova.se/en/calls-for-proposals/eureka-cluster-within-sus
+ tainable-development/eureka-smart-international-2026-01106
+END:VEVENT
+BEGIN:VEVENT
 UID:fi-business-finland-eureka-smart-2026@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270126
 DTEND;VALUE=DATE:20270127
 SUMMARY:Eureka SMART Call 2026 — deadline
@@ -119,7 +290,7 @@ URL:https://www.businessfinland.fi/en/services/funding/calls/2026/eureka-sm
 END:VEVENT
 BEGIN:VEVENT
 UID:se-vinnova-ep-permed-cell-gene-therapies-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270127
 DTEND;VALUE=DATE:20270128
 SUMMARY:European collaboration for cell- and gene therapies in precision me
@@ -133,7 +304,7 @@ URL:https://www.vinnova.se/en/calls-for-proposals/european-partnership-for-
 END:VEVENT
 BEGIN:VEVENT
 UID:se-vinnova-life-science-innovative-solutions-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270209
 DTEND;VALUE=DATE:20270210
 SUMMARY:Innovative solutions of the future in life science — deadline
@@ -145,8 +316,20 @@ URL:https://www.vinnova.se/en/calls-for-proposals/call-for-proposals-for-in
  itiating-2026-01816/innovative-solutions-of-the-future-in-2026-01895
 END:VEVENT
 BEGIN:VEVENT
+UID:se-vinnova-ukraine-innovation-hub-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:Mobilising Innovation Collaboration with Ukraine — deadline
+DESCRIPTION:Vinnova (Swedish Innovation Agency)\nhttps://www.vinnova.se/en/
+ calls-for-proposals/utlysning-2026-00016/mobilising-innovation-collaborati
+ on-with-ukraine-/\nSource dataset: GrantScout (Dulabx)
+URL:https://www.vinnova.se/en/calls-for-proposals/utlysning-2026-00016/mobi
+ lising-innovation-collaboration-with-ukraine-/
+END:VEVENT
+BEGIN:VEVENT
 UID:fi-business-finland-creative-industries-rd-2026@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270301
 DTEND;VALUE=DATE:20270302
 SUMMARY:R&D Funding Call for Creative Industries — deadline
@@ -158,8 +341,49 @@ URL:https://www.businessfinland.fi/en/services/funding/calls/2026/rd-fundin
  w/
 END:VEVENT
 BEGIN:VEVENT
+UID:dk-innofond-grand-solutions-critical-digital-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Grand Solutions 2027 (Phase 1): Critical and digital technologies 
+ — space\, AI and nuclear power — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/grand-solutions-2027-phase-1-critical-and-digital-technologies-inclu
+ ding-space-technologies-ai-and-nuclear-power/\nSource dataset: GrantScout 
+ (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/grand-solutions-2027-phase-
+ 1-critical-and-digital-technologies-including-space-technologies-ai-and-nu
+ clear-power/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-grand-solutions-green-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Grand Solutions 2027 (Phase 1): Green research\, technology and inn
+ ovation — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/grand-solutions-2027-phase-1-green-research-technology-and-innovatio
+ n/\nSource dataset: GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/grand-solutions-2027-phase-
+ 1-green-research-technology-and-innovation/
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-grand-solutions-life-science-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:Grand Solutions 2027 (Phase 1): Life science\, health and welfare t
+ echnology — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/grand-solutions-2027-phase-1-life-science-health-and-welfare-technol
+ ogy/\nSource dataset: GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/grand-solutions-2027-phase-
+ 1-life-science-health-and-welfare-technology/
+END:VEVENT
+BEGIN:VEVENT
 UID:dk-innofond-grand-solutions-quantum-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270302
 DTEND;VALUE=DATE:20270303
 SUMMARY:Grand Solutions 2027 (Phase 1): Quantum Technologies — deadline
@@ -170,8 +394,23 @@ URL:https://danmarksinnovationsfond.dk/en/calls/grand-solutions-2027-phase-
  1-quantum-technologies/
 END:VEVENT
 BEGIN:VEVENT
+UID:fi-nordforsk-womens-health-equality-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:NordForsk call: Towards Health Equality: Transdisciplinary Research
+  on Women's Health — deadline
+DESCRIPTION:NordForsk\nhttps://www.aka.fi/en/research-funding/apply-for-fun
+ ding/calls-for-applications/international-calls/nordforsk-call-towards-hea
+ lth-equality-transdisciplinary-research-on-womens-health/\nSource dataset:
+  GrantScout (Dulabx)
+URL:https://www.aka.fi/en/research-funding/apply-for-funding/calls-for-appl
+ ications/international-calls/nordforsk-call-towards-health-equality-transd
+ isciplinary-research-on-womens-health/
+END:VEVENT
+BEGIN:VEVENT
 UID:dk-nordforsk-womens-health@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270302
 DTEND;VALUE=DATE:20270303
 SUMMARY:NordForsk Women's Health — deadline
@@ -183,7 +422,7 @@ URL:https://danmarksinnovationsfond.dk/en/calls/preannouncement-nordforsk-w
 END:VEVENT
 BEGIN:VEVENT
 UID:dk-innofond-eurostars-3-call-12@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270304
 DTEND;VALUE=DATE:20270305
 SUMMARY:Eurostars 3 Call 12 — deadline
@@ -194,8 +433,20 @@ URL:https://danmarksinnovationsfond.dk/en/calls/preannouncement-eurostars-3
  -call-12/
 END:VEVENT
 BEGIN:VEVENT
+UID:se-vinnova-eurostars-call12-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:Eurostars spring 2027 call 12 — deadline
+DESCRIPTION:Vinnova (Swedish Innovation Agency)\nhttps://www.vinnova.se/en/
+ calls-for-proposals/eurostars/eurostars-spring-2027-call-12\nSource datase
+ t: GrantScout (Dulabx)
+URL:https://www.vinnova.se/en/calls-for-proposals/eurostars/eurostars-sprin
+ g-2027-call-12
+END:VEVENT
+BEGIN:VEVENT
 UID:fi-business-finland-xecs-quantum-2026@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270305
 DTEND;VALUE=DATE:20270306
 SUMMARY:Xecs Quantum Call 2026 — deadline
@@ -207,7 +458,7 @@ URL:https://www.businessfinland.fi/en/services/funding/calls/2026/xecs-quan
 END:VEVENT
 BEGIN:VEVENT
 UID:dk-innofond-brain-health-jtc-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270309
 DTEND;VALUE=DATE:20270310
 SUMMARY:Brain Health JTC 2027 call 1: preventive and early interventions fo
@@ -222,7 +473,7 @@ URL:https://danmarksinnovationsfond.dk/en/calls/brain-health-jtc-2027-call-
 END:VEVENT
 BEGIN:VEVENT
 UID:dk-innofond-chips-ju-quantum-chips-design@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:Chips JU – Quantum Chips Design — deadline
@@ -233,7 +484,7 @@ URL:https://danmarksinnovationsfond.dk/en/calls/chips-ju-quantum-chips-desi
 END:VEVENT
 BEGIN:VEVENT
 UID:dk-innofond-chips-ju-quantum-chips-enabling@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:Chips JU – Quantum Chips Enabling Technologies — deadline
@@ -245,7 +496,7 @@ URL:https://danmarksinnovationsfond.dk/en/calls/chips-ju-quantum-chips-enab
 END:VEVENT
 BEGIN:VEVENT
 UID:se-vinnova-chips-ju-ecs-2026@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:Chips JU Calls 2026: European collaborative projects in electronic 
@@ -258,7 +509,7 @@ URL:https://www.vinnova.se/en/calls-for-proposals/chips-ju/chips-ju-calls-2
 END:VEVENT
 BEGIN:VEVENT
 UID:dk-innofond-find-funding-calls-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:Innovation Fund Denmark open calls 2027 — deadline
@@ -267,8 +518,21 @@ DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
 URL:https://danmarksinnovationsfond.dk/en/find-funding/
 END:VEVENT
 BEGIN:VEVENT
+UID:fi-business-finland-nordic-energy-solutions-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270414
+DTEND;VALUE=DATE:20270415
+SUMMARY:Nordic Energy Research Nordic Energy Solutions programme call — d
+ eadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/nordic-energy-researchin-nordic-energy-solutions--ohjelma
+ /\nSource dataset: GrantScout (Dulabx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/nordic-en
+ ergy-researchin-nordic-energy-solutions--ohjelma/
+END:VEVENT
+BEGIN:VEVENT
 UID:no-rcn-nordic-energy-solutions-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270414
 DTEND;VALUE=DATE:20270415
 SUMMARY:Nordic Energy Solutions — deadline
@@ -280,7 +544,7 @@ URL:https://www.forskningsradet.no/en/call-for-proposals/International-join
 END:VEVENT
 BEGIN:VEVENT
 UID:se-vinnova-eureka-celtic-next-ict-2027@dulabx-labs
-DTSTAMP:20261211T021919Z
+DTSTAMP:20261212T090628Z
 DTSTART;VALUE=DATE:20270423
 DTEND;VALUE=DATE:20270424
 SUMMARY:EUREKA CELTIC-NEXT calls 2027: ICT projects — deadline
@@ -289,5 +553,31 @@ DESCRIPTION:Vinnova (Swedish Innovation Agency)\nhttps://www.vinnova.se/en/
  n-and-2026-04273\nSource dataset: GrantScout (Dulabx)
 URL:https://www.vinnova.se/en/calls-for-proposals/eureka-cluster-financing/
  eureka-celtic-next-information-and-2026-04273
+END:VEVENT
+BEGIN:VEVENT
+UID:se-vinnova-chips-ju-pilot-lines-2027@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20270729
+DTEND;VALUE=DATE:20270730
+SUMMARY:Chips JU: Testing and validation of new semiconductor technology in
+  pilot lines — deadline
+DESCRIPTION:Vinnova (Swedish Innovation Agency)\nhttps://www.vinnova.se/en/
+ calls-for-proposals/chips-ju/chips-ju-testing-and-validation-of-new-2025-0
+ 4692\nSource dataset: GrantScout (Dulabx)
+URL:https://www.vinnova.se/en/calls-for-proposals/chips-ju/chips-ju-testing
+ -and-validation-of-new-2025-04692
+END:VEVENT
+BEGIN:VEVENT
+UID:fi-business-finland-nordforsk-ramp-2026@dulabx-labs
+DTSTAMP:20261212T090628Z
+DTSTART;VALUE=DATE:20280614
+DTEND;VALUE=DATE:20280615
+SUMMARY:NordForsk Preparatory Projects for Raw Materials Partnership (RAMP)
+  — deadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/nordforsk-call-ramp-2026/\nSource dataset: GrantScout (Du
+ labx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/nordforsk
+ -call-ramp-2026/
 END:VEVENT
 END:VCALENDAR

@@ -68,6 +68,48 @@ test('the closing-soon feed exists, is a well-formed calendar, and carries its s
   });
 });
 
+test('the all-regions feed exists, is a well-formed calendar, and carries its subscriber name', () => {
+  const file = path.join(feedsDir, 'all.ics');
+  assert.ok(fs.existsSync(file), 'all.ics must be published');
+  const ics = fs.readFileSync(file, 'utf8');
+  assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'), 'all.ics opens with BEGIN:VCALENDAR');
+  assert.ok(ics.trimEnd().endsWith('END:VCALENDAR'), 'all.ics closes with END:VCALENDAR');
+  assert.ok(
+    unfold(ics).some((l) => l === 'X-WR-CALNAME:Dulabx Grant Deadlines — ' + gen.ALL_FEED.label),
+    'all.ics advertises its calendar name to subscribers'
+  );
+  const uids = eventUids(ics);
+  assert.ok(uids.length > 0, 'all.ics must carry events');
+  Buffer.from(ics, 'utf8').toString('binary').split('\r\n').forEach((l) => {
+    assert.ok(l.length <= 75, 'all.ics physical line exceeds 75 octets: ' + l);
+  });
+});
+
+test('buildAllFeed spans every region: known regions, new regions, soonest first', () => {
+  const api = gen.loadCalendar();
+  const raw = [
+    { id: 'a-eu-late', title: 'EU later', funder: 'F', region: 'EU', deadline: '2099-12-01', url: 'https://example.org/eu' },
+    { id: 'a-uk-early', title: 'UK soon', funder: 'F', region: 'UK', deadline: '2099-01-01', url: 'https://example.org/uk' },
+    { id: 'a-gulf-mid', title: 'Gulf mid', funder: 'F', region: 'UAE', deadline: '2099-06-01', url: 'https://example.org/g' },
+    { id: 'a-roll', title: 'Rolling', funder: 'F', region: 'EU', deadline: 'rolling', url: 'https://example.org/r' },
+    { id: 'a-past', title: 'Past', funder: 'F', region: 'EU', deadline: '2000-01-01', url: 'https://example.org/p' },
+  ];
+  const data = api.normalizeItems(raw);
+  const built = gen.buildAllFeed(api, data);
+  assert.strictEqual(built.count, 3);
+  assert.strictEqual(
+    unfold(built.ics).filter((l) => l.startsWith('UID:')).map((l) => l.slice(4).replace(/@dulabx-labs$/, '')).join(','),
+    'a-uk-early,a-gulf-mid,a-eu-late',
+    'all dated future grants across regions, soonest first'
+  );
+  assert.ok(!built.ics.includes('UID:a-roll@'), 'rolling grants never become events');
+  assert.ok(!built.ics.includes('UID:a-past@'), 'past deadlines are dropped before generation');
+  assert.ok(
+    unfold(built.ics).some((l) => l === 'X-WR-CALNAME:Dulabx Grant Deadlines — ' + gen.ALL_FEED.label),
+    'the all feed advertises its calendar name'
+  );
+});
+
 test('buildClosingSoon keeps only dated grants within the next 30 days, soonest first', () => {
   const api = gen.loadCalendar();
   const today = new Date().toISOString().slice(0, 10);
@@ -197,6 +239,8 @@ test('the daily regeneration workflow exists and regenerates from the live feed'
   });
   assert.ok(wf.includes('feeds/closing-soon.ics'),
     'the workflow commits the regenerated closing-soon.ics feed');
+  assert.ok(wf.includes('feeds/all.ics'),
+    'the workflow commits the regenerated all.ics feed');
   assert.match(wf, /node --test grant-calendar\/tests\/feeds\.test\.js/,
     'bucket-parity tests gate the merge');
 });
@@ -221,8 +265,8 @@ test('main --require-live refuses to publish when the live fetch fails', async (
     } finally {
       fs.writeFileSync = origWrite;
     }
-    assert.strictEqual(writes.length, gen.FEEDS.length + 1,
-      'the ship-time fallback still writes all the feeds including closing-soon');
+    assert.strictEqual(writes.length, gen.FEEDS.length + 2,
+      'the ship-time fallback still writes all the feeds including all and closing-soon');
   } finally {
     global.fetch = realFetch;
   }

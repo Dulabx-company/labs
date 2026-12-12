@@ -1,6 +1,7 @@
 'use strict';
 // Generates the published per-region ICS feeds in ../feeds/ (gulf.ics,
-// eu.ics, nordics.ics) — static, subscribable snapshots of the live
+// eu.ics, nordics.ics, all.ics, closing-soon.ics) — static, subscribable
+// snapshots of the live
 // GrantScout dataset, regenerated daily by .github/workflows/regen-ics-feeds.yml
 // and by hand at ship time:
 //
@@ -28,6 +29,10 @@ const FEEDS = [
   { bucket: 'EU', slug: 'eu', label: 'EU' },
   { bucket: 'Nordics', slug: 'nordics', label: 'Nordics' },
 ];
+// All-regions feed: the same data the page shows for "All regions"
+// (grantsForRegion(data, '') returns every row), so subscribers who do
+// not care about region get one feed with every dated deadline.
+const ALL_FEED = { bucket: '', slug: 'all', label: 'All regions' };
 const CLOSING_SOON = { slug: 'closing-soon', label: 'Closing soon (next 30 days)', days: 30 };
 
 function stubElement() {
@@ -111,6 +116,16 @@ function buildFeeds(api, data) {
   });
 }
 
+// Its slug 'all' matches calendar.js regionSlug('') so the published
+// feed and the page's own download share one naming scheme.
+function buildAllFeed(api, data) {
+  const grants = api.sorted(api.grantsForRegion(data, ALL_FEED.bucket));
+  const dated = grants.filter((g) => api.isISODate(g.deadline));
+  let ics = withCalendarName(api.toICS(grants), ALL_FEED.label);
+  if (!ics.endsWith('\r\n')) ics += '\r\n';
+  return { bucket: ALL_FEED.bucket, slug: ALL_FEED.slug, label: ALL_FEED.label, count: dated.length, ics };
+}
+
 async function loadLive(api) {
   if (typeof fetch !== 'function') throw new Error('fetch is not available in this Node runtime');
   const res = await fetch(api.FEED_URL);
@@ -173,6 +188,9 @@ async function main(argv) {
     fs.writeFileSync(path.join(outDir, f.slug + '.ics'), f.ics);
     console.log(f.slug + '.ics: ' + f.count + ' events (source: ' + source + ')');
   });
+  const all = buildAllFeed(api, data);
+  fs.writeFileSync(path.join(outDir, all.slug + '.ics'), all.ics);
+  console.log(all.slug + '.ics: ' + all.count + ' events (source: ' + source + ')');
   const closing = buildClosingSoon(api, data);
   fs.writeFileSync(path.join(outDir, closing.slug + '.ics'), closing.ics);
   console.log(closing.slug + '.ics: ' + closing.count + ' events (source: ' + source + ')');
@@ -185,4 +203,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { FEEDS, loadCalendar, buildFeeds, loadLive, loadBundled, withCalendarName, dedupeById, main, CLOSING_SOON, buildClosingSoon };
+module.exports = { FEEDS, ALL_FEED, buildAllFeed, loadCalendar, buildFeeds, loadLive, loadBundled, withCalendarName, dedupeById, main, CLOSING_SOON, buildClosingSoon };
