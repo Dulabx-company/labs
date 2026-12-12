@@ -192,13 +192,13 @@ test('live feed replaces the bundled copy; past dropped, rolling kept, ICS dated
   // Count text reflects the live rows.
   els.region.value = '';
   els.region.fire('change');
-  assert.match(els.count.textContent, /^6 open deadlines across all regions$/);
+  assert.match(els.count.textContent, /^6 open deadlines across all regions \(5 dated, 1 rolling \(list only\)\)$/);
 
   // GCC ICS carries exactly the one dated GCC grant; the rolling Saudi grant
   // has no date and must not become an event. (Both sit in the Gulf bucket
   // now that per-state rows are grouped.)
   const { blob, countText } = downloadForRegion(booted, 'Gulf');
-  assert.match(countText, /in Gulf$/);
+  assert.match(countText, /in Gulf \(1 dated, 1 rolling \(list only\)\)$/);
   const lines = unfold(blob._parts);
   assert.strictEqual(lines.filter((l) => l === 'BEGIN:VEVENT').length, 1);
   assert.ok(lines.some((l) => l === 'DTSTART;VALUE=DATE:20990201'));
@@ -301,7 +301,7 @@ test('a GCC region is offered in the select and the ICS for it is well-formed', 
 
   const { blob, countText } = downloadForRegion(booted, 'Gulf');
   assert.ok(blob, 'downloading the Gulf region should build a Blob');
-  assert.match(countText, /in Gulf$/);
+  assert.match(countText, /in Gulf \(\d+ dated(?:, \d+ rolling \(list only\))?\)$/);
 
   const ics = blob._parts;
   assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'), 'ICS must open with BEGIN:VCALENDAR');
@@ -489,7 +489,7 @@ test('a valid ?region= deep link pre-selects its bucket and download', async () 
   const { els, api } = booted;
   assert.strictEqual(els.region.value, 'Nordics');
   assert.strictEqual(api.pendingRegion(), 'Nordics');
-  assert.match(els.count.textContent, /in Nordics$/);
+  assert.match(els.count.textContent, /in Nordics \(2 dated\)$/);
   const { blob } = downloadForRegion(booted, 'Nordics');
   const lines = unfold(blob._parts);
   assert.strictEqual(lines.filter((l) => l === 'BEGIN:VEVENT').length, 2,
@@ -503,7 +503,7 @@ test('a ?region=<country> deep link resolves to its canonical bucket', async () 
   await dk.api.ready;
   assert.strictEqual(dk.api.pendingRegion(), 'Nordics');
   assert.strictEqual(dk.els.region.value, 'Nordics');
-  assert.match(dk.els.count.textContent, /in Nordics$/);
+  assert.match(dk.els.count.textContent, /in Nordics \(2 dated\)$/);
   const dkIcs = downloadForRegion(dk, 'Nordics');
   const dkLines = unfold(dkIcs.blob._parts);
   assert.strictEqual(dkLines.filter((l) => l === 'BEGIN:VEVENT').length, 2,
@@ -514,7 +514,7 @@ test('a ?region=<country> deep link resolves to its canonical bucket', async () 
   await sa.api.ready;
   assert.strictEqual(sa.api.pendingRegion(), 'Gulf');
   assert.strictEqual(sa.els.region.value, 'Gulf');
-  assert.match(sa.els.count.textContent, /in Gulf$/);
+  assert.match(sa.els.count.textContent, /in Gulf \(1 dated, 1 rolling \(list only\)\)$/);
   const saIcs = downloadForRegion(sa, 'Gulf');
   const saLines = unfold(saIcs.blob._parts);
   assert.strictEqual(saLines.filter((l) => l === 'BEGIN:VEVENT').length, 1,
@@ -548,7 +548,7 @@ test('an unknown ?region= is fail-closed: no rows, no ICS, until the reader pick
   els.region.value = 'EU';
   els.region.fire('change');
   assert.strictEqual(api.pendingRegion(), null);
-  assert.match(els.count.textContent, /in EU$/);
+  assert.match(els.count.textContent, /in EU \(2 dated\)$/);
   const { blob } = downloadForRegion(booted, 'EU');
   assert.ok(blob, 'downloads work again after a valid pick');
 });
@@ -560,6 +560,26 @@ test('a region that only exists in the live feed is not rejected against the bun
   await booted.api.ready;
   const { els, api } = booted;
   assert.strictEqual(els.region.value, 'Nordics');
-  assert.match(els.count.textContent, /in Nordics$/);
+  assert.match(els.count.textContent, /in Nordics \(2 dated\)$/);
   assert.strictEqual(api.invalidRegionFor(api.getData(), 'Nordics'), null);
+});
+
+test('region buckets give every bucket a distinct download filename (no slug collisions)', async () => {
+  // Per-region downloads are separate files; if two buckets ever slugged to
+  // the same name a user could download the wrong region under the right
+  // name. Guard the slug space end-to-end (Gulf/Nordics/closing-soon are
+  // special-cased, every other region is slugified).
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { api } = booted;
+  const buckets = api.regionBuckets(api.getData());
+  const filenames = buckets.map((b) => 'grant-deadlines-' + api.regionSlug(b.value) + '.ics');
+  assert.strictEqual(new Set(filenames).size, filenames.length,
+    'every bucket needs its own ICS filename: ' + filenames.join(', '));
+  // The hand-named buckets keep their stable slugs.
+  assert.strictEqual(api.regionSlug('Gulf'), 'gulf');
+  assert.strictEqual(api.regionSlug('EU'), 'eu');
+  assert.strictEqual(api.regionSlug('Nordics'), 'nordics');
+  assert.strictEqual(api.regionSlug('closing-soon'), 'closing-soon');
+  assert.strictEqual(api.regionSlug(''), 'all');
 });
