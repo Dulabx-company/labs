@@ -152,7 +152,7 @@ function boot(fetchImpl, opts) {
   const els = {};
   ['rows', 'closing-rows', 'closing-count', 'closing-empty', 'closing', 'count', 'empty', 'hint', 'picked-count', 'picked-list',
    'export-csv', 'export-ics', 'copy-share', 'clear-picked', 'export-status',
-   'filter-status', 'clear-filter']
+   'filter-status', 'clear-filter', 'copy-summary', 'ticked-count']
     .forEach((id) => {
       els[id] = makeElement(id.split('-').pop());
     });
@@ -986,4 +986,98 @@ test('filter controls behave like the page: select change and sector input event
   const boxes = renderTree(els).filter((el) => el.tagName === 'input');
   assert.strictEqual(boxes.filter((b) => b.checked).length, 1);
   assert.strictEqual(api.pickedIds().join(','), 'due-far');
+});
+
+test('summaryLine produces pipe-separated fields with safe URL', () => {
+  const { api } = boot(null);
+  const g = { id: 'x', title: 'Title, with comma', funder: 'Funder "quoted"', region: 'EU', deadline: '2026-12-15', url: 'https://ec.europa.eu/grant' };
+  assert.strictEqual(api.summaryLine(g), 'Title, with comma | Funder "quoted" | EU | 2026-12-15 | https://ec.europa.eu/grant');
+  // javascript: URL is dropped (safeHref returns null)
+  const gBad = { ...g, url: 'javascript:alert(1)' };
+  assert.strictEqual(api.summaryLine(gBad), 'Title, with comma | Funder "quoted" | EU | 2026-12-15 | ');
+  // userinfo URL is dropped
+  const gCreds = { ...g, url: 'https://user:pass@evil.example/x' };
+  assert.strictEqual(api.summaryLine(gCreds), 'Title, with comma | Funder "quoted" | EU | 2026-12-15 | ');
+  // missing/empty fields produce empty strings in place
+  assert.strictEqual(api.summaryLine({}), ' |  |  |  | ');
+});
+
+test('shortlistSummary joins multiple rows with newline', () => {
+  const { api } = boot(null);
+  const rows = [
+    { id: 'a', title: 'A', funder: 'F1', region: 'EU', deadline: '2026-12-10', url: 'https://a' },
+    { id: 'b', title: 'B', funder: 'F2', region: 'GCC', deadline: '2026-12-20', url: 'https://b' },
+  ];
+  const sum = api.shortlistSummary(rows);
+  assert.strictEqual(sum.split('\n').length, 2);
+  assert.ok(sum.includes('A | F1 | EU | 2026-12-10 | https://a'));
+  assert.ok(sum.includes('B | F2 | GCC | 2026-12-20 | https://b'));
+  assert.strictEqual(api.shortlistSummary([]), '');
+  assert.strictEqual(api.shortlistSummary(null), '');
+});
+
+test('tickedCountText returns "N ticked" for all N', () => {
+  const { api } = boot(null);
+  assert.strictEqual(api.tickedCountText(0), '0 ticked');
+  assert.strictEqual(api.tickedCountText(1), '1 ticked');
+  assert.strictEqual(api.tickedCountText(12), '12 ticked');
+});
+
+test('copyShortlistSummary copies ALL ticked grants (filter-proof) with clipboard API', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api, copied } = booted;
+  await api.ready;
+  // Tick two grants, one hidden by a region filter
+  api.setPicked('due-today', true); // EU
+  api.setPicked('due-week', true);  // GCC
+  api.setFilter({ region: 'EU' });  // hides due-week
+  assert.strictEqual(els['ticked-count'].textContent, '2 ticked');
+  const res = await api.copyShortlistSummary();
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(copied.length, 1);
+  const text = copied[0];
+  // Both ticks present in summary (filter-proof)
+  assert.ok(text.includes('Due today, with a comma | EU'));
+  assert.ok(text.includes('Due in a week | GCC'));
+  assert.match(els['export-status'].textContent, /Copied 2 grants to your clipboard/);
+});
+
+test('copyShortlistSummary refuses when empty', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api, copied } = booted;
+  await api.ready;
+  const res = await api.copyShortlistSummary();
+  assert.strictEqual(res.ok, false);
+  assert.strictEqual(copied.length, 0);
+  assert.match(els['export-status'].textContent, /at least one grant to copy a summary/);
+});
+
+test('copyShortlistSummary fallback: execCommand path', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {}, clipboard: false, execCopyOk: true });
+  const { api, window: win } = booted;
+  await api.ready;
+  api.setPicked('due-today', true);
+  const res = await api.copyShortlistSummary();
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(win.promptCalls.length, 0);
+});
+
+test('copyShortlistSummary fallback: prompt path', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {}, clipboard: 'reject', execCopyOk: false });
+  const { api, window: win } = booted;
+  await api.ready;
+  api.setPicked('due-today', true);
+  const res = await api.copyShortlistSummary();
+  assert.strictEqual(res.ok, false);
+  assert.strictEqual(win.promptCalls.length, 1);
+  assert.ok(win.promptCalls[0].def.includes('Due today, with a comma'));
+});
+
+test('copySummary button wiring triggers copy', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api, copied } = booted;
+  await api.ready;
+  api.setPicked('due-today', true);
+  els['copy-summary'].dispatchEvent({ type: 'click' });
+  assert.strictEqual(copied.length, 1);
 });
