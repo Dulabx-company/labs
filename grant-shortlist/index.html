@@ -8,6 +8,10 @@
 <link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
+.filters{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:.75rem}
+.filters label{font-size:.9rem;color:var(--muted)}
+.filters select,.filters input{font:inherit;font-size:.95rem;padding:.35rem .5rem;border:1px solid #1a2133;border-radius:.35rem;background:transparent;color:inherit}
+#filter-status{color:var(--muted);font-size:.9rem;margin:.25rem 0 .75rem}
 table{border-collapse:collapse;width:100%;font-size:.95rem}
 th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid #1a2133;vertical-align:top}
 th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
@@ -37,6 +41,16 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <span id="count"></span>
       <span id="hint"></span>
     </div>
+    <div class="filters">
+      <label for="filter-region">Region
+        <select id="filter-region"></select>
+      </label>
+      <label for="filter-sector">Sector
+        <input id="filter-sector" type="search" placeholder="e.g. health, ai, climate" autocomplete="off">
+      </label>
+      <button id="clear-filter" type="button" class="btn" hidden>Clear filter</button>
+    </div>
+    <p id="filter-status" role="status" aria-live="polite"></p>
     <p>Every open grant with a deadline from today onward, soonest first.
     Your ticks are saved in this browser only — nothing leaves this page,
     there is no account and no server.</p>
