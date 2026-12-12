@@ -24,6 +24,7 @@ jobs:
           node-version: 20
       - run: npx --yes html-validate@8 "**/*.html"
       - run: python3 scripts/check.py
+      - run: node --test grant-calendar/tests/calendar.test.js grant-calendar/tests/feeds.test.js grant-alerts/tests/alerts.test.js grant-shortlist/tests/shortlist.test.js grant-proposal-outline/tests.match.js grant-outline/tests.match.js eu-partner-finder/tests.match.js eu-partner-shortlist/tests.match.js gcc-eligibility/tests/gcc-eligibility.test.js eligibility-checker/tests/eligibility.test.js grant-calendar-ics/tests/calendar-ics.test.js
       - run: for f in $(git ls-files '*.js'); do node --check "$f"; done
       - uses: lycheeverse/lychee-action@v2
         with:
