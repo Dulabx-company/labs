@@ -10,8 +10,9 @@ for reproducible runs.
 
 Scope mirrors grant-shortlist/shortlist.js digestItems(): ISO deadline on
 or after the base date, entries with id/title/funder/region, first
-occurrence per id, sorted by (deadline, title).  Only the six fields the
-shortlist renders are kept, in the same order.
+occurrence per id, sorted by (deadline, title).  Only the seven fields the
+shortlist renders are kept, in the same order (sectors defaults to an
+empty list when the feed record carries none).
 """
 import json
 import re
@@ -62,6 +63,18 @@ def build(feed_path, base):
         if gid in seen:
             continue
         seen.add(gid)
+        sectors = g.get("sectors")
+        if not isinstance(sectors, list):
+            sectors = [sectors] if isinstance(sectors, str) else []
+        cleaned = []
+        seen_sectors = set()
+        for s in sectors:
+            if not isinstance(s, str):
+                continue
+            t = s.strip()
+            if t and t not in seen_sectors:
+                seen_sectors.add(t)
+                cleaned.append(t)
         kept.append(
             {
                 "id": gid,
@@ -70,6 +83,7 @@ def build(feed_path, base):
                 "region": str(g["region"]),
                 "deadline": deadline,
                 "url": "" if g.get("url") is None else str(g["url"]),
+                "sectors": cleaned,
             }
         )
     kept.sort(key=lambda g: (g["deadline"], g["title"]))

@@ -19,7 +19,12 @@
 //   - the "Closing in 30 days" section lists the rolling 30-day window
 //     (today..today+30 inclusive) soonest first with days-left labels, and
 //     ticking there feeds the same shortlist/export;
-//   - the bundled snapshot stays current (sorted, deduped, in-window).
+//   - the bundled snapshot stays current (sorted, deduped, in-window);
+//   - a region select (counts derived from the dataset in use, rebuilt
+//     when the live feed lands) and a sector text filter narrow BOTH
+//     tables via the pure filterGrants predicate, while ticks persist:
+//     exports and the share link include hidden ticked grants and the
+//     status lines say how many ticks the filter hides.
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -50,6 +55,14 @@ function makeElement(tag) {
     select() { this.selected = true; },
     append(...kids) {
       this.children.push(...kids);
+      // A select mirrors a real one: appending an option makes it the
+      // value when nothing is selected yet, and reading .value yields
+      // the selected option's value.
+      if (tag === 'select') {
+        for (const k of kids) {
+          if (k && k.tagName === 'option' && this._value === undefined) this._value = k.value;
+        }
+      }
     },
     appendChild(k) {
       this.children.push(k);
@@ -76,9 +89,15 @@ function makeElement(tag) {
     get() { return this._text || ''; },
     set(v) {
       this._text = v;
-      if (v === '') this.children.length = 0;
+      if (v === '') { this.children.length = 0; delete this._value; }
     },
   });
+  if (tag === 'select') {
+    Object.defineProperty(el, 'value', {
+      get() { return this._value === undefined ? '' : this._value; },
+      set(v) { this._value = v; },
+    });
+  }
   return el;
 }
 
@@ -132,10 +151,16 @@ function boot(fetchImpl, opts) {
 
   const els = {};
   ['rows', 'closing-rows', 'closing-count', 'closing-empty', 'closing', 'count', 'empty', 'hint', 'picked-count', 'picked-list',
-   'export-csv', 'export-ics', 'copy-share', 'clear-picked', 'export-status']
+   'export-csv', 'export-ics', 'copy-share', 'clear-picked', 'export-status',
+   'filter-status', 'clear-filter']
     .forEach((id) => {
       els[id] = makeElement(id.split('-').pop());
     });
+  // The real page has a <select> and a sector <input> for the filter bar;
+  // the stub creates the same shapes so the wiring code runs against them.
+  els['filter-region'] = makeElement('select');
+  els['filter-sector'] = makeElement('input');
+  els['filter-sector'].type = 'search';
 
   const downloads = [];
   const document = {
@@ -235,15 +260,15 @@ function rowTitleOf(tr) {
 }
 
 const LIVE = [
-  { id: 'due-today', title: 'Due today, with a comma', funder: 'EU "quoted" Funder', region: 'EU', deadline: shift(0), url: 'https://ec.europa.eu/today' },
-  { id: 'due-week', title: 'Due in a week', funder: 'GCC Funder', region: 'GCC', deadline: shift(7), url: 'https://example.org/week' },
-  { id: 'due-far', title: 'Due far ahead', funder: 'Nordic Funder', region: 'Denmark', deadline: shift(120), url: 'https://example.org/far' },
-  { id: 'due-edge-30', title: 'Due on day thirty', funder: 'Edge Funder', region: 'EU', deadline: shift(30), url: 'https://example.org/edge30' },
-  { id: 'due-edge-31', title: 'Due on day thirty-one', funder: 'Edge Funder', region: 'EU', deadline: shift(31), url: 'https://example.org/edge31' },
-  { id: 'past-1', title: 'Closed yesterday', funder: 'Old Funder', region: 'EU', deadline: shift(-1), url: 'https://ec.europa.eu/old' },
+  { id: 'due-today', title: 'Due today, with a comma', funder: 'EU "quoted" Funder', region: 'EU', deadline: shift(0), url: 'https://ec.europa.eu/today', sectors: ['health', 'research'] },
+  { id: 'due-week', title: 'Due in a week', funder: 'GCC Funder', region: 'GCC', deadline: shift(7), url: 'https://example.org/week', sectors: ['energy'] },
+  { id: 'due-far', title: 'Due far ahead', funder: 'Nordic Funder', region: 'Denmark', deadline: shift(120), url: 'https://example.org/far', sectors: ['Climate', 'innovation'] },
+  { id: 'due-edge-30', title: 'Due on day thirty', funder: 'Edge Funder', region: 'EU', deadline: shift(30), url: 'https://example.org/edge30', sectors: ['health'] },
+  { id: 'due-edge-31', title: 'Due on day thirty-one', funder: 'Edge Funder', region: 'EU', deadline: shift(31), url: 'https://example.org/edge31', sectors: ['ai'] },
+  { id: 'past-1', title: 'Closed yesterday', funder: 'Old Funder', region: 'EU', deadline: shift(-1), url: 'https://ec.europa.eu/old', sectors: ['health'] },
   { id: 'rolling-1', title: 'Rolling grant', funder: 'EU Funder', region: 'EU', deadline: 'rolling', url: 'https://ec.europa.eu/rolling' },
-  { id: 'evil-1', title: 'Evil grant', funder: 'Evil Funder', region: 'EU', deadline: shift(3), url: 'javascript:alert(1)' },
-  { id: 'userinfo-1', title: 'Credentialed grant', funder: 'EU Funder', region: 'EU', deadline: shift(5), url: 'https://user:pass@evil.example/x' },
+  { id: 'evil-1', title: 'Evil grant', funder: 'Evil Funder', region: 'EU', deadline: shift(3), url: 'javascript:alert(1)', sectors: ['security'] },
+  { id: 'userinfo-1', title: 'Credentialed grant', funder: 'EU Funder', region: 'EU', deadline: shift(5), url: 'https://user:pass@evil.example/x', sectors: [' AI ', 'ai', 7, ''] },
 ];
 
 test('live feed replaces the bundled snapshot; past and rolling dropped, soonest first', async () => {
@@ -741,4 +766,224 @@ test('Closing section hides with an empty feed and shows its empty note when not
   await none.api.ready;
   assert.strictEqual(none.api.getData().length, 0, 'empty live feed + empty bundle means no grants');
   assert.strictEqual(none.els.closing.hidden, true, 'no grants at all hides the section');
+});
+
+test('filter predicate: region exact, sector case-insensitive substring, both must match', () => {
+  const { api } = boot(null);
+  const items = [
+    { id: 'a', region: 'EU', sectors: ['health', 'research'] },
+    { id: 'b', region: 'GCC', sectors: ['Energy'] },
+    { id: 'c', region: 'EU', sectors: ['AI', 'Climate'] },
+    { id: 'd', region: 'EU' },
+    { id: 'e', region: 'eu', sectors: ['health'] },
+  ];
+  const ids = (list) => list.map((g) => g.id).join(',');
+  assert.strictEqual(ids(api.filterGrants(items, {})), 'a,b,c,d,e', 'empty filter matches everything');
+  assert.strictEqual(ids(api.filterGrants(items, null)), 'a,b,c,d,e');
+  assert.strictEqual(ids(api.filterGrants(items, { region: 'EU' })), 'a,c,d', 'region matches exactly (case-sensitive: "eu" is a different region)');
+  assert.strictEqual(ids(api.filterGrants(items, { region: ' EU ' })), 'a,c,d', 'region value is trimmed');
+  assert.strictEqual(ids(api.filterGrants(items, { sector: 'HEALTH' })), 'a,e', 'sector match is case-insensitive');
+  assert.strictEqual(ids(api.filterGrants(items, { sector: 'eal' })), 'a,e', 'sector match is a substring');
+  assert.strictEqual(ids(api.filterGrants(items, { sector: 'climate' })), 'c');
+  assert.strictEqual(ids(api.filterGrants(items, { region: 'EU', sector: 'health' })), 'a', 'region and sector combine (AND)');
+  assert.strictEqual(ids(api.filterGrants(items, { region: 'Nowhere' })), '');
+  assert.strictEqual(api.grantMatchesFilter(items[0], { sector: 'research' }), true);
+  assert.strictEqual(api.grantMatchesFilter(items[0], { sector: 'zzz' }), false);
+  assert.strictEqual(api.grantMatchesFilter(null, {}), false);
+  assert.strictEqual(api.isFilterActive({}), false);
+  assert.strictEqual(api.isFilterActive({ region: '', sector: '  ' }), false);
+  assert.strictEqual(api.isFilterActive({ region: 'EU' }), true);
+  assert.strictEqual(api.isFilterActive({ sector: 'ai' }), true);
+  assert.strictEqual(api.isFilterActive(null), false);
+  assert.strictEqual(JSON.stringify(api.normalizeFilter({ region: ' EU ', sector: ' Health ' })), '{"region":"EU","sector":"health"}');
+  assert.strictEqual(JSON.stringify(api.normalizeFilter(null)), '{"region":"","sector":""}');
+  assert.strictEqual(JSON.stringify(api.filterGrants(null, {})), '[]');
+});
+
+test('filterGrants + cleanSectors handle the feed sectors array shape safely', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { api } = booted;
+  const grant = (id) => api.getData().find((g) => g.id === id);
+  // digestItems keeps cleaned sectors: trimmed, deduped, strings only.
+  assert.strictEqual(JSON.stringify(grant('due-today').sectors), '["health","research"]');
+  assert.strictEqual(JSON.stringify(grant('userinfo-1').sectors), '["AI","ai"]', 'messy sector entries are cleaned, not trusted');
+  assert.strictEqual(JSON.stringify(grant('rolling-1')), undefined, 'past/rolling grants never reach DATA');
+  assert.strictEqual(JSON.stringify(api.cleanSectors(null)), '[]');
+  assert.strictEqual(JSON.stringify(api.cleanSectors('health')), '["health"]');
+  assert.strictEqual(JSON.stringify(api.cleanSectors([7, null, ' x ', 'x', ''])), '["x"]');
+  assert.strictEqual(api.filterGrants(api.getData(), { sector: 'HEALTH' }).map((g) => g.id).join(','), 'due-today,due-edge-30');
+  assert.strictEqual(api.filterGrants(api.getData(), { sector: 'climate' }).map((g) => g.id).join(','), 'due-far',
+    'a grant sector stored as "Climate" matches a lowercase query');
+  assert.strictEqual(api.filterGrants(api.getData(), { sector: 'ai' }).map((g) => g.id).join(','),
+    'userinfo-1,due-edge-31', 'sector substring matches cleaned "AI" too');
+});
+
+test('regionCounts derives regions and counts from the dataset, biggest first', () => {
+  const { api } = boot(null);
+  const counts = api.regionCounts([
+    { region: 'EU' }, { region: 'EU' }, { region: 'GCC' }, { region: 'Denmark' }, { region: 'EU' },
+    { region: 'GCC' }, { region: '' }, { region: null }, {}, null,
+  ]);
+  assert.strictEqual(counts.map((c) => c.region + ':' + c.count).join(','), 'EU:3,GCC:2,Denmark:1',
+    'count desc, then name asc; blank/missing regions skipped');
+  assert.strictEqual(JSON.stringify(api.regionCounts(null)), '[]');
+  assert.strictEqual(api.FILTER_ALL, '');
+});
+
+test('hiddenPickedCount and pickedStatusText count ticked grants hidden by the filter', () => {
+  const { api } = boot(null);
+  const items = [
+    { id: 'a', region: 'EU', sectors: ['health'] },
+    { id: 'b', region: 'GCC', sectors: ['energy'] },
+    { id: 'c', region: 'EU', sectors: ['ai'] },
+  ];
+  const pickedMap = { a: true, b: true, 'ghost-id': true };
+  assert.strictEqual(api.hiddenPickedCount(pickedMap, items, {}), 0);
+  assert.strictEqual(api.hiddenPickedCount(pickedMap, items, { region: 'EU' }), 1, 'the GCC tick is hidden; the ghost id is inert, not hidden');
+  assert.strictEqual(api.hiddenPickedCount(pickedMap, items, { sector: 'health' }), 1);
+  assert.strictEqual(api.hiddenPickedCount(pickedMap, items, { region: 'EU', sector: 'ai' }), 2);
+  assert.strictEqual(api.hiddenPickedCount({}, items, { region: 'EU' }), 0);
+  assert.strictEqual(api.pickedStatusText(2, 0, {}), '2 picked grants', 'no filter: plain wording, unchanged');
+  assert.strictEqual(api.pickedStatusText(1, 0, {}), '1 picked grant');
+  assert.match(api.pickedStatusText(2, 1, { region: 'EU' }), /^2 picked grants \(1 hidden by the filter/);
+  assert.match(api.pickedStatusText(1, 0, { sector: 'ai' }), /all visible under the current filter/);
+  assert.strictEqual(api.pickedStatusText(2, 0, {}), '2 picked grants');
+});
+
+test('region select lists All regions plus live counts, rebuilt when the feed lands', async () => {
+  // Bundled snapshot first (before the live promise settles): the menu is
+  // built from the bundled dataset, never hardcoded.
+  const sync = boot(null);
+  const syncOpts = sync.els['filter-region'].children.map((o) => ({ value: o.value, text: o.textContent }));
+  assert.strictEqual(syncOpts[0].value, '', 'first option is All regions');
+  assert.match(syncOpts[0].text, /^All regions \(\d+\)$/);
+  const bundledCounts = sync.api.regionCounts(sync.api.getData());
+  assert.strictEqual(syncOpts.length, bundledCounts.length + 1);
+  assert.strictEqual(syncOpts[1].value, bundledCounts[0].region);
+  assert.strictEqual(syncOpts[1].text, bundledCounts[0].region + ' (' + bundledCounts[0].count + ')');
+
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const opts = booted.els['filter-region'].children.map((o) => o.value + '|' + o.textContent);
+  assert.deepStrictEqual(opts, [
+    '|All regions (7)',
+    'EU|EU (5)',
+    'Denmark|Denmark (1)',
+    'GCC|GCC (1)',
+  ], 'live feed regions with counts, biggest first, All regions on top: ' + opts.join(' ; '));
+  assert.strictEqual(booted.els['filter-region'].value, '', 'All regions stays selected after the rebuild');
+});
+
+test('filter narrows both tables; ticks, exports and share link keep hidden grants', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api, storage, downloads } = booted;
+  await api.ready;
+  const mainTitles = () => els.rows.children.map(rowTitleOf);
+  const closingTitles = () => els['closing-rows'].children.map(rowTitleOf);
+
+  api.setPicked('due-today', true); // EU / health, closing today
+  api.setPicked('due-week', true);  // GCC / energy
+  api.setPicked('due-far', true);   // Denmark / Climate (not in closing window)
+
+  // Region filter applied to BOTH tables.
+  api.setFilter({ region: 'EU' });
+  assert.strictEqual(mainTitles().join('|'), 'Due today, with a comma|Evil grant|Credentialed grant|Due on day thirty|Due on day thirty-one');
+  assert.strictEqual(closingTitles().join('|'), 'Due today, with a comma|Evil grant|Credentialed grant|Due on day thirty',
+    'Closing-in-30-days narrows under the same filter');
+  assert.match(els['picked-count'].textContent, /^3 picked grants \(2 hidden by the filter/, els['picked-count'].textContent);
+  assert.match(els['filter-status'].textContent, /2 picked grants are hidden by this filter/);
+  assert.match(els['filter-status'].textContent, /exports include them all/);
+  assert.strictEqual(els['clear-filter'].hidden, false);
+  assert.match(els.count.textContent, /^Showing 5 of 7 open grants/);
+  // Status line says how many ticked grants are hidden (contract wording).
+  assert.ok(els['picked-count'].textContent.includes('2 hidden by the filter') ||
+            els['filter-status'].textContent.includes('2 picked grants are hidden'),
+    'status line names the hidden ticked grants');
+  // Ticks persist in storage and in the model while filtered out.
+  assert.deepStrictEqual(JSON.parse(storage._dump()[api.SHORTLIST_KEY]).slice().sort(), ['due-far', 'due-today', 'due-week']);
+  assert.strictEqual(api.pickedIds().join(','), 'due-today,due-week,due-far');
+  // Exports include ALL ticked grants regardless of filter.
+  const csv = api.shortlistCsv(api.pickedGrants());
+  assert.ok(csv.includes('Due in a week') && csv.includes('Due far ahead'), 'CSV export includes hidden ticked grants');
+  assert.strictEqual(csv.split('\r\n').filter(Boolean).length, 4, 'header + 3 picked rows');
+  const ics = api.shortlistIcs(api.pickedGrants());
+  assert.ok(ics.includes('UID:due-week@') && ics.includes('UID:due-far@'), 'ICS export includes hidden ticked grants');
+  assert.strictEqual(api.shareUrlFor(api.pickedIds()),
+    'https://dulabx-company.github.io/labs/grant-shortlist/#shortlist=due-today,due-week,due-far',
+    'share link includes hidden ticked grants');
+  const res = api.exportPicked('csv');
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(res.count, 3, 'downloaded CSV carries all 3 ticks, not just the visible one');
+  assert.strictEqual(downloads.length, 1);
+  const dlText = await downloads[0].blob.text();
+  assert.ok(dlText.includes('Due far ahead'));
+
+  // Sector filter is case-insensitive; combine with region.
+  api.setFilter({ sector: 'HEALTH' });
+  assert.strictEqual(mainTitles().join('|'), 'Due today, with a comma|Due on day thirty');
+  assert.strictEqual(closingTitles().join('|'), 'Due today, with a comma|Due on day thirty');
+  api.setFilter({ sector: 'climate' });
+  assert.strictEqual(mainTitles().join('|'), 'Due far ahead', 'stored "Climate" sector matches lowercase query');
+  assert.strictEqual(closingTitles().join('|'), '', 'far-ahead grant is outside the closing window anyway');
+  assert.strictEqual(els['closing-empty'].hidden, false);
+  assert.match(els['closing-empty'].textContent, /matches the current filter/);
+  api.setFilter({ region: 'EU', sector: 'health' });
+  assert.strictEqual(mainTitles().join('|'), 'Due today, with a comma|Due on day thirty');
+
+  // A filter matching nothing still keeps ticks and says so.
+  api.setFilter({ sector: 'no-such-sector-zzz' });
+  assert.strictEqual(mainTitles().length, 0);
+  assert.strictEqual(els.empty.hidden, false);
+  assert.match(els.empty.textContent, /Clear the filter/);
+  assert.match(els['filter-status'].textContent, /3 picked grants are hidden/);
+  assert.strictEqual(api.pickedGrants().length, 3);
+
+  // Clearing restores both tables and the plain status wording.
+  api.clearFilter();
+  assert.strictEqual(mainTitles().length, 7);
+  assert.strictEqual(closingTitles().length, 5);
+  assert.strictEqual(els['picked-count'].textContent, '3 picked grants');
+  assert.strictEqual(els['filter-status'].textContent, '');
+  assert.strictEqual(els['clear-filter'].hidden, true);
+  assert.strictEqual(JSON.stringify(api.getFilter()), '{"region":"","sector":""}');
+});
+
+test('filter controls behave like the page: select change and sector input events', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api } = booted;
+  await api.ready;
+  const mainTitles = () => els.rows.children.map(rowTitleOf);
+
+  // Region select: change event narrows both tables.
+  els['filter-region'].value = 'GCC';
+  els['filter-region'].fire('change');
+  assert.strictEqual(mainTitles().join('|'), 'Due in a week');
+  assert.strictEqual(els['closing-rows'].children.map(rowTitleOf).join('|'), 'Due in a week');
+  assert.strictEqual(JSON.stringify(api.getFilter()), '{"region":"GCC","sector":""}');
+
+  // Sector input: typing narrows live (input event), case-insensitively.
+  els['filter-region'].value = '';
+  els['filter-region'].fire('change');
+  els['filter-sector'].value = 'AI';
+  els['filter-sector'].fire('input');
+  assert.strictEqual(mainTitles().join('|'), 'Credentialed grant|Due on day thirty-one',
+    'typing "AI" matches the stored ai sectors case-insensitively');
+
+  // Clear button (same path as clearFilter) restores everything.
+  els['clear-filter'].fire('click');
+  assert.strictEqual(mainTitles().length, 7);
+  assert.strictEqual(els['filter-region'].value, '');
+  assert.strictEqual(els['filter-sector'].value, '');
+
+  // Ticking while filtered, then clearing, keeps the tick visible checked.
+  api.setFilter({ region: 'Denmark' });
+  api.setPicked('due-far', true);
+  assert.strictEqual(els.rows.children.length, 1);
+  const box = renderTree(els).filter((el) => el.tagName === 'input')[0];
+  assert.strictEqual(box.checked, true);
+  api.clearFilter();
+  const boxes = renderTree(els).filter((el) => el.tagName === 'input');
+  assert.strictEqual(boxes.filter((b) => b.checked).length, 1);
+  assert.strictEqual(api.pickedIds().join(','), 'due-far');
 });
