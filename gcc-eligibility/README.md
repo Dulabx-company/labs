@@ -5,13 +5,17 @@ situation and see a readiness score, per programme.
 
 - **Programmes:** KFAS Fundamental Research Grant and Industrial Bank of
   Kuwait finance (Kuwait), Khalifa Fund and Future 100 (UAE), Oman Future
-  Fund and the Riyada Third Financing Program (Oman), BDB Sanad and Export
-  Bahrain Startup Exporter (Bahrain), QDB Direct Financing, QDB Credit
-  Guarantee, Qatar Foundation Innovation Coupon and QRDI SBIG (Qatar),
-  and the Kafalah Loan Guarantee Program (Saudi Arabia) — all already
-  live in the GrantScout dataset.
+  Fund and the Riyada Third Financing Program (Oman), BDB Sanad, Export
+  Bahrain Startup Exporter, BDB Riyadat and Export Bahrain Export
+  Financing (Bahrain), QDB Direct Financing, QDB Credit Guarantee,
+  Qatar Foundation Innovation Coupon, QRDI SBIG and QDB Go Digital
+  (Qatar), and the Kafalah Loan Guarantee Program, Monsha'at Tomoh and
+  Saudi EXIM Pre-Export Financing (Saudi Arabia) — all already live in
+  the GrantScout dataset.
 - **Criteria:** each checklist item is paraphrased from the official funder
-  page linked on the card (pages verified HTTP 200 on 2026-12-09).
+  page linked on the card (pages verified HTTP 200 on 2026-12-09; the
+  Riyadat, Export Bahrain export-financing, QDB Go Digital, Monsha'at
+  Tomoh and Saudi EXIM pre-export pages verified HTTP 200 on 2026-12-12).
   Hard conditions stated on those pages (e.g. the Riyada applicant must be
   an Omani national aged 18–55; international KFAS researchers apply through
   a Kuwaiti institution) are marked as gates — an unticked gate blocks the

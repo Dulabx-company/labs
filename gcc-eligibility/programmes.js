@@ -4,11 +4,15 @@
 // Every programme below already lives in the GrantScout dataset
 // (data/gulf/<id>.json). The checklist items are paraphrases of criteria
 // stated on the official page linked in `url` — fetched and verified
-// HTTP 200 on 2026-12-09. Where a page states a hard gate (e.g. applicant
-// nationality, applying through a local institution), the item is marked
-// gate:true so one "no" blocks the programme outright; everything else
-// counts toward the readiness score. Nothing here is legal or application
-// advice: confirm against the official page before applying.
+// HTTP 200 on 2026-12-09 (Bahrain/Qatar/Saudi entries first added then);
+// the Riyadat, Export Bahrain export-financing, QDB Go Digital,
+// Monsha'at Tomoh and Saudi EXIM pre-export entries below were fetched
+// and verified HTTP 200 on 2026-12-12. Where a page states a hard gate
+// (e.g. applicant nationality, applying through a local institution),
+// the item is marked gate:true so one "no" blocks the programme
+// outright; everything else counts toward the readiness score. Nothing
+// here is legal or application advice: confirm against the official
+// page before applying.
 //
 // Programmes whose official pages could not be verified (Hub71, Dubai
 // RDI, MBRIF returned 403/000 to a plain fetch; MCIT's CODE/Nine66 and
@@ -119,6 +123,33 @@ window.GCC_PROGRAMMES = [
     ],
   },
   {
+    id: 'bdb-riyadat-women-business-finance',
+    title: 'Women Business Finance Scheme Riyadat',
+    funder: 'Bahrain Development Bank',
+    region: 'Bahrain',
+    deadline: 'rolling',
+    url: 'https://www.bdb-bh.com/financial-services/women-business-finance-scheme-riyadat/',
+    checklist: [
+      { text: 'The business is Bahraini woman-owned (at least 51% Bahraini women owned, with an active CR)', gate: true },
+      { text: 'The financing develops the business (machinery, raw materials, marketing/branding, expansion, audit/accounting services; not construction)', gate: false },
+      { text: 'The business is in a focus sector: financial services, ICT, telecom, gaming, manufacturing, renewables, logistics, creative industries, tourism, education or healthcare', gate: false },
+      { text: 'You can set out how the business creates skilled jobs for Bahrainis, adds capital to the economy, or earns from exports', gate: false },
+    ],
+  },
+  {
+    id: 'export-bahrain-export-financing',
+    title: 'Export Bahrain Export Financing',
+    funder: 'Export Bahrain',
+    region: 'Bahrain',
+    deadline: 'rolling',
+    url: 'https://export.bh/our-solutions/export-financing/',
+    checklist: [
+      { text: 'The business is a viable exporter with an approved export deal or contract to finance', gate: false },
+      { text: 'The financing bridges an export financing gap (short-term financing or financial instruments via partner banks)', gate: false },
+      { text: 'The liquidity covers input costs of processing the export transaction', gate: false },
+    ],
+  },
+  {
     id: 'qdb-direct-financing',
     title: 'QDB Direct Financing and Advisory',
     funder: 'Qatar Development Bank',
@@ -175,6 +206,20 @@ window.GCC_PROGRAMMES = [
     ],
   },
   {
+    id: 'qdb-go-digital-program',
+    title: 'QDB Go Digital Program and Digital Transformation Grant',
+    funder: 'Qatar Development Bank',
+    region: 'Qatar',
+    deadline: 'rolling',
+    url: 'https://www.qdb.qa/develop-your-business/advisory-services/go-digital-program',
+    checklist: [
+      { text: 'The company is Qatar-based', gate: true },
+      { text: 'You can provide a valid Commercial Registration (CR), owner/partner IDs, audited financial statements for the last fiscal year, and a company profile', gate: false },
+      { text: 'The company will complete the digital readiness assessment (SIRI for manufacturing, or the digital maturity assessment for services)', gate: false },
+      { text: 'The transformation covers eligible costs (software licences, hardware, integration, staff training, technical support)', gate: false },
+    ],
+  },
+  {
     id: 'kafalah-loan-guarantee',
     title: 'Kafalah Loan Guarantee Program',
     funder: 'Small and Medium Enterprises Bank (SME Bank)',
@@ -185,6 +230,34 @@ window.GCC_PROGRAMMES = [
       { text: 'The applicant is a micro, small or medium enterprise (guarantees are for SMEs via participating financing entities)', gate: true },
       { text: 'You are applying through a participating financing entity (the guarantee backs the lender, not a direct loan)', gate: false },
       { text: 'The financing fits a listed product sector (Regular, Non-Profit, Export, Entertainment, Cultural, Consulting, or other listed products)', gate: false },
+    ],
+  },
+  {
+    id: 'monshaat-tomoh-fast-growing-smes',
+    title: 'Tomoh - Fast-growing SMEs Services',
+    funder: "Small and Medium Enterprises General Authority (Monsha'at)",
+    region: 'Saudi Arabia',
+    deadline: 'rolling',
+    url: 'https://www.monshaat.gov.sa/en/node/12842',
+    checklist: [
+      { text: 'The enterprise is Saudi', gate: true },
+      { text: 'The enterprise owner has an active Absher account', gate: true },
+      { text: 'The enterprise is small or medium-sized under Monshaat definition', gate: true },
+      { text: 'The enterprise shows rapid growth (revenue or employee growth of 20% or more for three consecutive years; financial data provided, treated confidentially)', gate: false },
+    ],
+  },
+  {
+    id: 'saudi-exim-pre-export-financing',
+    title: 'Saudi EXIM Bank Pre-Export Financing',
+    funder: 'Saudi Export-Import Bank (Saudi EXIM Bank)',
+    region: 'Saudi Arabia',
+    deadline: 'rolling',
+    url: 'https://saudiexim.gov.sa/en/FinServices/Pages/Pre-Export-Financing.aspx',
+    checklist: [
+      { text: 'You have signed a purchase order with an international buyer', gate: false },
+      { text: 'The financing buys production inputs for manufacturing and executing the export order (disbursed directly to suppliers against purchase orders and supplier invoices)', gate: false },
+      { text: 'You assign the export proceeds to Saudi EXIM (the buyer pays Saudi EXIM, which remits the balance to you)', gate: false },
+      { text: 'The ask fits the limit: up to 90% of supplier invoice value, short-term facility', gate: false },
     ],
   },
 ];
