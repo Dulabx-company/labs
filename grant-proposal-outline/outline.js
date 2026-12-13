@@ -162,6 +162,10 @@ function applyFilters() {
     (!region || c.region === region) &&
     (!q || c.funder.toLowerCase().includes(q) || c.title.toLowerCase().includes(q));
   const current = CALLS.find((x) => x.id === (callSel.value || ''));
+  // Capture the wanted id BEFORE any rebuild: clearing the select via
+  // textContent resets its value to '' in a real browser, so reading
+  // callSel.value after the rebuild would always see '' and drop the pin.
+  const wantedId = current ? current.id : (callSel.value || '');
   const shown = CALLS.filter(keep);
   if (current && !shown.some((x) => x.id === current.id)) shown.push(current);
   const regions = Array.from(new Set(CALLS.map((c) => c.region))).sort((a, b) => a.localeCompare(b));
@@ -188,7 +192,7 @@ function applyFilters() {
     o.textContent = c.funder + ' — ' + c.title + ' (' + c.region + ', ' + c.deadline + ')';
     callSel.appendChild(o);
   }
-  if (!shown.some((x) => x.id === (callSel.value || ''))) callSel.value = '';
+  callSel.value = shown.some((x) => x.id === wantedId) ? wantedId : '';
 }
 
 function fillCalls(items) {

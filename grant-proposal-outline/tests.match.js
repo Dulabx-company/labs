@@ -330,6 +330,59 @@ test2('a selected call survives a filter that excludes it, and stays pickable', 
     'the filter path never turns a javascript: url into a link');
 });
 
+// A browser-faithful <select> stub: setting textContent='' removes the
+// options AND resets value to '' (selectedIndex -1), and setting .value
+// to a non-option yields ''. The plain el() stub above keeps value, which
+// masked the labs66 bug where applyFilters re-read callSel.value after
+// the clear and silently lost the selection.
+function selEl() {
+  const e = {
+    _text: '', hidden: false, children: [],
+    appendChild(c) { this.children.push(c); },
+    append(...cs) { cs.forEach((c) => this.children.push(c)); },
+    handlers: {},
+    addEventListener(type, fn) { (this.handlers[type] = this.handlers[type] || []).push(fn); },
+    dispatchEvent(ev) { (this.handlers[ev.type] || []).forEach((fn) => fn(ev)); },
+  };
+  let val = '';
+  Object.defineProperty(e, 'value', {
+    get() { return val; },
+    set(v) { val = e.children.some((c) => c.value === String(v)) ? String(v) : ''; },
+  });
+  Object.defineProperty(e, 'textContent', {
+    get() { return e._text; },
+    set(v) { e._text = String(v); e.children.length = 0; if (v === '') val = ''; },
+  });
+  return e;
+}
+
+function bootSelectFaithful(fetchImpl, bundled) {
+  const els2 = {};
+  const doc2 = {
+    getElementById: (id) => els2[id] || (els2[id] = id === 'call' || id === 'region' ? selEl() : el()),
+    createElement: () => el(),
+  };
+  const win = { PROP_OUTLINE_CALLS: bundled, console };
+  const sandbox = { window: win, document: doc2, navigator: {}, console, Date, URL, URLSearchParams };
+  if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
+  else if (fetchImpl === 'reject') sandbox.fetch = () => Promise.reject(new Error('offline'));
+  vm.runInContext(code, vm.createContext(sandbox));
+  return { win, els: els2 };
+}
+
+test2('browser-faithful select: pinned selection survives a filter rebuild', async () => {
+  const { win, els: elsB } = bootSelectFaithful(liveResponse(LIVE), calls);
+  await win.ProposalOutline.ready;
+  elsB.call.value = 'live-eu-1';
+  elsB.call.dispatchEvent({ type: 'change' });
+  assert.ok(String(elsB.caltext.value).includes('Live EU grant'));
+  elsB.region.value = 'Qatar';
+  elsB.region.dispatchEvent({ type: 'change' });
+  assert.ok(elsB.call.children.some((o) => o.value === 'live-eu-1'), 'selected call pinned in options');
+  assert.equal(elsB.call.value, 'live-eu-1', 'selection restored after the textContent clear');
+  assert.equal(elsB.region.value, 'Qatar', 'region filter selection itself preserved');
+});
+
 test2('callText carries the official fields of a real live call', () => {
   const api = ctx.window.ProposalOutline;
   const got = api.normalizeItems(LIVE);
