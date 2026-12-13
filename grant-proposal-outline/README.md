@@ -14,6 +14,10 @@ call / criteria / rubric — and the tool produces three things:
 
 A "Copy outline as Markdown" button exports the whole result to the clipboard, and a
 "Print / save as PDF" button gives you a clean print layout of the result.
+The picker filters (region, funder/call name) are shareable too: they live in the
+address bar as `?region=` and `?q=` alongside the picked call's `?call=`, a match
+count line shows how many calls the current filters leave, and opening a shared
+link restores exactly that filtered view.
 
 **Who it is for:** founders, researchers and grant writers who have picked a funder's
 call and need a first draft of the structure — before they open the official call page

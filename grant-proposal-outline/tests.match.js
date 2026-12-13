@@ -392,3 +392,71 @@ test2('callText carries the official fields of a real live call', () => {
     assert.ok(text.includes(frag), 'call text carries ' + JSON.stringify(frag));
   }
 });
+
+// --- shareable filter links (?region= / ?q=) and the match-count line -------
+test2('?region= and ?q= links restore the picker filters on load', async () => {
+  const byRegion = bootWithFetch(liveResponse(LIVE), calls, '?region=Qatar');
+  await byRegion.win.ProposalOutline.ready;
+  assert.equal(byRegion.els.region.value, 'Qatar', 'region filter restored from the link');
+  assert.deepEqual(byRegion.els.call.children.map((o) => o.value).filter(Boolean),
+    ['live-evil-1'], 'picker narrowed to the linked region');
+  assert.ok(String(byRegion.els.callcount.textContent).includes('1 of 3'),
+    'match count reflects the restored filter');
+
+  const byName = bootWithFetch(liveResponse(LIVE), calls, '?q=european');
+  await byName.win.ProposalOutline.ready;
+  assert.equal(byName.els.funderq.value, 'european', 'funder text restored from the link');
+  assert.deepEqual(byName.els.call.children.map((o) => o.value).filter(Boolean),
+    ['live-eu-1'], 'picker narrowed to the linked funder text');
+});
+
+test2('changing the region or funder filters writes ?region=/?q=, clearing removes them', async () => {
+  const { win, els: elsFS } = bootWithHistory('reject', calls, '?call=good-1&utm=share');
+  await win.ProposalOutline.ready;
+  elsFS.region.value = 'UAE';
+  elsFS.region.dispatchEvent({ type: 'change' });
+  let url = new URL(win.location.href);
+  assert.equal(url.searchParams.get('region'), 'UAE', 'region filter is shareable from the address bar');
+  assert.equal(url.searchParams.get('call'), 'good-1', 'picked-call param preserved');
+  assert.equal(url.searchParams.get('utm'), 'share', 'unrelated params preserved');
+  elsFS.funderq.value = 'good funder';
+  elsFS.funderq.dispatchEvent({ type: 'input' });
+  url = new URL(win.location.href);
+  assert.equal(url.searchParams.get('q'), 'good funder', 'funder text filter is shareable too');
+  assert.ok(String(elsFS.callcount.textContent).includes('1 of 2'), 'match count updates with the filters');
+  elsFS.region.value = '';
+  elsFS.region.dispatchEvent({ type: 'change' });
+  elsFS.funderq.value = '';
+  elsFS.funderq.dispatchEvent({ type: 'input' });
+  url = new URL(win.location.href);
+  assert.equal(url.searchParams.get('region'), null, 'clearing the region removes ?region=');
+  assert.equal(url.searchParams.get('q'), null, 'clearing the funder text removes ?q=');
+  assert.equal(url.searchParams.get('call'), 'good-1', '?call= survives filter clearing');
+  assert.ok(String(elsFS.callcount.textContent).includes('2 calls available'),
+    'match count returns to the full list');
+});
+
+test2('a stale ?region= that no offered call has is dropped and removed from the URL', async () => {
+  const { win, els: elsST } = bootWithHistory(liveResponse(LIVE), calls, '?region=Nowhere&utm=x');
+  await win.ProposalOutline.ready;
+  assert.equal(elsST.region.value, '', 'unknown region falls back to all regions');
+  assert.equal(new URL(win.location.href).searchParams.get('region'), null,
+    'stale ?region= cleaned out of the address bar');
+  assert.equal(new URL(win.location.href).searchParams.get('utm'), 'x', 'unrelated params still preserved');
+});
+
+test2('browser-faithful select: ?region= restore survives the option rebuild', async () => {
+  const els2 = {};
+  const doc2 = {
+    getElementById: (id) => els2[id] || (els2[id] = id === 'call' || id === 'region' ? selEl() : el()),
+    createElement: () => el(),
+  };
+  const win = { PROP_OUTLINE_CALLS: calls, console };
+  win.location = { href: 'https://dulabx-company.github.io/labs/grant-proposal-outline/?region=Qatar', search: '?region=Qatar' };
+  const sandbox = { window: win, document: doc2, navigator: {}, console, Date, URL, URLSearchParams, fetch: liveResponse(LIVE) };
+  vm.runInContext(code, vm.createContext(sandbox));
+  await win.ProposalOutline.ready;
+  assert.equal(els2.region.value, 'Qatar', 'linked region selected even though the select started empty');
+  assert.deepEqual(els2.call.children.map((o) => o.value).filter(Boolean),
+    ['live-evil-1'], 'picker narrowed to the linked region');
+});

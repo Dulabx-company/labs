@@ -150,13 +150,54 @@ const callSel = $('call');
 const regionSel = $('region');
 const funderInput = $('funderq');
 
+// Shareable filter links: ?region=<region>&q=<funder-or-name text>, synced
+// with ?call= both ways (see syncCallParam). Restoring needs care: a real
+// <select> rejects a value that is not one of its options yet, so a region
+// read from the URL is held in pendingRegion and applied by the first
+// applyFilters pass, once the region options exist. The funder text input
+// has no such constraint and is set directly. A stale region that no
+// offered call has is dropped by applyFilters and removed from the URL.
+function readInitialFilters() {
+  try {
+    const search = (typeof window !== 'undefined' && window.location &&
+      typeof window.location.search === 'string') ? window.location.search : '';
+    const p = new URLSearchParams(search);
+    return { region: p.get('region') || '', q: p.get('q') || '' };
+  } catch (_) {
+    return { region: '', q: '' };
+  }
+}
+const initialFilters = readInitialFilters();
+let pendingRegion = initialFilters.region;
+let liveSettled = false; // true once the live pass (or its failure) is final
+if (initialFilters.q && funderInput) funderInput.value = initialFilters.q;
+
+function syncFilterParams() {
+  if (typeof window === 'undefined' || !window.history || !window.history.replaceState ||
+      !window.location || typeof window.location.href !== 'string') return;
+  // While a URL region is still pending application (the bundled pass runs
+  // before the live feed replaces the call list), do not touch the address
+  // bar: the DOM region is '' only because the option does not exist yet.
+  if (pendingRegion && !(regionSel && regionSel.value)) return;
+  try {
+    const url = new URL(window.location.href);
+    const region = (regionSel && regionSel.value) || '';
+    const q = funderInput ? String(funderInput.value || '').trim() : '';
+    if ((url.searchParams.get('region') || '') === region &&
+        (url.searchParams.get('q') || '') === q) return;
+    if (region) url.searchParams.set('region', region); else url.searchParams.delete('region');
+    if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+    window.history.replaceState(null, '', url.toString());
+  } catch (_) { /* leave the address bar unchanged; the filters still apply */ }
+}
+
 // Narrow the picker with the region and funder/call-name filters. The
 // currently selected call is pinned into the rebuilt options even when the
 // filters exclude it, so a deliberate pick (and the text it filled in) is
 // never silently dropped. Links and captions still go through safeLink and
 // textContent only — nothing here renders markup from grant data.
 function applyFilters() {
-  const region = (regionSel && regionSel.value) || '';
+  const region = ((regionSel && regionSel.value) || '') || pendingRegion || '';
   const q = funderInput ? String(funderInput.value || '').trim().toLowerCase() : '';
   const keep = (c) =>
     (!region || c.region === region) &&
@@ -167,6 +208,7 @@ function applyFilters() {
   // callSel.value after the rebuild would always see '' and drop the pin.
   const wantedId = current ? current.id : (callSel.value || '');
   const shown = CALLS.filter(keep);
+  const matchCount = shown.length;
   if (current && !shown.some((x) => x.id === current.id)) shown.push(current);
   const regions = Array.from(new Set(CALLS.map((c) => c.region))).sort((a, b) => a.localeCompare(b));
   regionSel.textContent = '';
@@ -193,6 +235,22 @@ function applyFilters() {
     callSel.appendChild(o);
   }
   callSel.value = shown.some((x) => x.id === wantedId) ? wantedId : '';
+  // Keep a pending URL region alive only while the current call list cannot
+  // satisfy it AND a live list may still replace this one (loadLive's final
+  // pass clears it for good). Bundled pass with a region the fallback copy
+  // lacks must not lose the link before the live feed arrives.
+  if (pendingRegion && !regions.includes(pendingRegion) && !liveSettled) {
+    // keep pendingRegion for the live pass; picker stays unfiltered this pass
+  } else {
+    pendingRegion = '';
+  }
+  const countEl = $('callcount');
+  if (countEl) {
+    countEl.textContent = (region || q)
+      ? matchCount + ' of ' + CALLS.length + ' calls match the current filters'
+      : CALLS.length + ' calls available — pick one or paste your own call text';
+  }
+  syncFilterParams();
 }
 
 function fillCalls(items) {
@@ -358,7 +416,7 @@ function currentSearch() {
   return '';
 }
 function loadLive() {
-  if (typeof fetch !== 'function') return Promise.resolve(CALLS);
+  if (typeof fetch !== 'function') { liveSettled = true; return Promise.resolve(CALLS); }
   return fetch(FEED_URL)
     .then((res) => {
       if (!res.ok) throw new Error('grant feed HTTP ' + res.status);
@@ -367,6 +425,7 @@ function loadLive() {
     .then((raw) => {
       const items = normalizeItems(raw);
       if (!items || items.length === 0) throw new Error('grant feed returned no usable calls');
+      liveSettled = true;
       const previousId = CALLS.find((x) => x.id === (callSel.value || '')) ? callSel.value : '';
       fillCalls(items);
       const status = $('status');
@@ -376,6 +435,8 @@ function loadLive() {
       return CALLS;
     })
     .catch((err) => {
+      liveSettled = true;
+      applyFilters();
       if (window.console && console.warn) {
         console.warn('Live GrantScout feed unavailable, keeping bundled calls:', err && err.message);
       }
