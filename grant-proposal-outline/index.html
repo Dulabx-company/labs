@@ -11,8 +11,9 @@
   .controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0;align-items:flex-end}
   .controls label{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);gap:.25rem}
   .field-label{color:var(--muted);font-size:.9rem;margin:.2rem 0}
-  select,button{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
+  select,button,input{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
   button{cursor:pointer}
+  input[type="search"]{width:14rem}
   button:hover{border-color:var(--accent)}
   @media print{
     body{max-width:none;padding:0;background:#fff}
@@ -57,6 +58,14 @@
         <select id="call">
           <option value="">Paste my own call text</option>
         </select>
+      </label>
+      <label>Region
+        <select id="region">
+          <option value="">All regions</option>
+        </select>
+      </label>
+      <label>Funder or call name
+        <input id="funderq" type="search" placeholder="Filter by funder or name" autocomplete="off">
       </label>
       <button id="generate" type="button">Generate outline</button>
       <button id="copy" type="button" hidden>Copy outline as Markdown</button>
