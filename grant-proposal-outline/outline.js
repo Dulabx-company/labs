@@ -147,20 +147,53 @@ function safeLink(v) {
 // replaces them below when it loads.
 let CALLS = normalizeItems(window.PROP_OUTLINE_CALLS) || [];
 const callSel = $('call');
+const regionSel = $('region');
+const funderInput = $('funderq');
 
-function fillCalls(items) {
-  CALLS = items;
+// Narrow the picker with the region and funder/call-name filters. The
+// currently selected call is pinned into the rebuilt options even when the
+// filters exclude it, so a deliberate pick (and the text it filled in) is
+// never silently dropped. Links and captions still go through safeLink and
+// textContent only — nothing here renders markup from grant data.
+function applyFilters() {
+  const region = (regionSel && regionSel.value) || '';
+  const q = funderInput ? String(funderInput.value || '').trim().toLowerCase() : '';
+  const keep = (c) =>
+    (!region || c.region === region) &&
+    (!q || c.funder.toLowerCase().includes(q) || c.title.toLowerCase().includes(q));
+  const current = CALLS.find((x) => x.id === (callSel.value || ''));
+  const shown = CALLS.filter(keep);
+  if (current && !shown.some((x) => x.id === current.id)) shown.push(current);
+  const regions = Array.from(new Set(CALLS.map((c) => c.region))).sort((a, b) => a.localeCompare(b));
+  regionSel.textContent = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = '';
+  allOpt.textContent = 'All regions';
+  regionSel.appendChild(allOpt);
+  for (const r of regions) {
+    const o = document.createElement('option');
+    o.value = r;
+    o.textContent = r;
+    regionSel.appendChild(o);
+  }
+  regionSel.value = regions.includes(region) ? region : '';
   callSel.textContent = '';
   const blank = document.createElement('option');
   blank.value = '';
   blank.textContent = 'Paste my own call text';
   callSel.appendChild(blank);
-  for (const c of CALLS) {
+  for (const c of shown) {
     const o = document.createElement('option');
     o.value = c.id;
     o.textContent = c.funder + ' — ' + c.title + ' (' + c.region + ', ' + c.deadline + ')';
     callSel.appendChild(o);
   }
+  if (!shown.some((x) => x.id === (callSel.value || ''))) callSel.value = '';
+}
+
+function fillCalls(items) {
+  CALLS = items;
+  applyFilters();
 }
 fillCalls(CALLS);
 
@@ -205,6 +238,8 @@ function selectCall(id) {
 }
 
 callSel.addEventListener('change', () => selectCall(callSel.value));
+regionSel.addEventListener('change', applyFilters);
+funderInput.addEventListener('input', applyFilters);
 
 function has(text, keys) {
   return keys.find((k) => text.includes(k));

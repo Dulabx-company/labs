@@ -286,3 +286,56 @@ test2('picking a live-feed call after the feed replaces the picker writes ?call=
   elsLP.call.dispatchEvent({ type: 'change' });
   assert.equal(new URL(win.location.href).searchParams.get('call'), 'live-gcc-1');
 });
+
+// --- region/funder filters -------------------------------------------------
+// The stubs are plain objects: setting .value never auto-validates against
+// the option children, and 'change'/'input' dispatch exactly like the real
+// controls. applyFilters rebuilds both selects from text via textContent.
+test2('region and funder filters narrow the picker and rebuild the region list', async () => {
+  const { win, els: elsRF } = bootWithFetch(liveResponse(LIVE), calls);
+  await win.ProposalOutline.ready;
+  const regions = elsRF.region.children.map((o) => o.value);
+  assert.deepEqual(regions.filter(Boolean), ['EU', 'GCC', 'Qatar'], 'region options come from the offered calls');
+  elsRF.region.value = 'Qatar';
+  elsRF.region.dispatchEvent({ type: 'change' });
+  const callsAfter = elsRF.call.children.map((o) => o.value).filter(Boolean);
+  assert.deepEqual(callsAfter, ['live-evil-1'], 'only Qatar calls are offered');
+  elsRF.region.value = '';
+  elsRF.region.dispatchEvent({ type: 'change' });
+  elsRF.funderq.value = 'EUROPEAN';
+  elsRF.funderq.dispatchEvent({ type: 'input' });
+  assert.deepEqual(elsRF.call.children.map((o) => o.value).filter(Boolean), ['live-eu-1'], 'funder filter is case-insensitive');
+  elsRF.funderq.value = 'innovation grant';
+  elsRF.funderq.dispatchEvent({ type: 'input' });
+  assert.deepEqual(elsRF.call.children.map((o) => o.value).filter(Boolean), ['live-gcc-1'], 'title filter matches too');
+  elsRF.funderq.value = '';
+  elsRF.funderq.dispatchEvent({ type: 'input' });
+  assert.equal(elsRF.call.children.map((o) => o.value).filter(Boolean).length, 3, 'clearing the filters restores every call');
+});
+
+test2('a selected call survives a filter that excludes it, and stays pickable', async () => {
+  const { win, els: elsPK } = bootWithFetch(liveResponse(LIVE), calls);
+  await win.ProposalOutline.ready;
+  elsPK.call.value = 'live-eu-1';
+  elsPK.call.dispatchEvent({ type: 'change' });
+  assert.ok(String(elsPK.caltext.value).includes('Live EU grant'));
+  elsPK.region.value = 'Qatar';
+  elsPK.region.dispatchEvent({ type: 'change' });
+  assert.ok(elsPK.call.children.some((o) => o.value === 'live-eu-1'), 'selected call is pinned in the picker');
+  assert.equal(elsPK.call.value, 'live-eu-1', 'the selection itself survives the filter rebuild');
+  elsPK.call.value = 'live-evil-1';
+  elsPK.call.dispatchEvent({ type: 'change' });
+  assert.ok(String(elsPK.caltext.value).includes('Evil grant'), 'the new pick fills the text again');
+  assert.equal(elsPK.caption.children.find((c) => c.textContent === 'Official call page'), undefined,
+    'the filter path never turns a javascript: url into a link');
+});
+
+test2('callText carries the official fields of a real live call', () => {
+  const api = ctx.window.ProposalOutline;
+  const got = api.normalizeItems(LIVE);
+  const eu = got.find((c) => c.id === 'live-eu-1');
+  const text = api.callText(eu);
+  for (const frag of ['Live EU grant', 'European Commission', 'EU', 'Deadline: 2099-01-15', 'research', 'EU research call']) {
+    assert.ok(text.includes(frag), 'call text carries ' + JSON.stringify(frag));
+  }
+});

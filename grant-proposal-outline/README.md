@@ -26,7 +26,7 @@ bundled copy when the feed is unreachable (each entry keeps the official
 funder link). The outline, word counts and evidence/criteria lists are transparent
 keyword/template logic — a starting point, never invented funder numbers.
 
-**Status:** alpha.
+**Status:** beta (call picker with region/funder filtering from the live GrantScout feed).
 
 **Project structure:**
 - `index.html` — the generator UI
