@@ -488,6 +488,32 @@ test('ICS export is a valid all-day calendar: events, UID, DTSTART/DTEND, escapi
     .split('\r\n').every((l) => l.length <= 75), true);
 });
 
+test('foldIcsLine keeps multibyte lines within 75 octets and never splits a character', () => {
+  const { api } = boot(liveResponse(LIVE), { storage: {} });
+  // 2-octet é, 3-octet em dash / CJK, 4-octet emoji: the old folding counted
+  // every non-ASCII char as 2 octets, so 3-octet chars overflowed the line
+  // and a surrogate pair could be split across the fold.
+  const title = 'Réunir — cohésion territoriale € 🚀 中文标题与能源转型伙伴关系计划';
+  const folded = api.foldIcsLine('SUMMARY:' + title.repeat(6));
+  folded.split('\r\n').forEach((l) => {
+    assert.ok(Buffer.byteLength(l, 'utf8') <= 75, 'folded line over 75 octets: ' + l);
+  });
+  // Unfolding reconstructs the logical line byte for byte...
+  assert.strictEqual(folded.replace(/\r\n /g, ''), 'SUMMARY:' + title.repeat(6));
+  // ...and every physical line is valid UTF-8 (no split surrogate halves).
+  folded.split('\r\n').forEach((l) => {
+    assert.strictEqual(Buffer.from(l, 'utf8').toString('utf8'), l);
+  });
+  // The full ICS export stays within the limit for a multibyte title too.
+  const ics = api.shortlistIcs([{
+    id: 'mb-1', title, funder: 'Funder', region: 'EU',
+    deadline: '2099-01-01', url: 'https://example.org/mb',
+  }], '20261211T120000Z');
+  ics.split('\r\n').forEach((l) => {
+    assert.ok(Buffer.byteLength(l, 'utf8') <= 75, 'ICS line over 75 octets: ' + l);
+  });
+});
+
 test('export with nothing picked refuses and downloads nothing; export downloads a named file', async () => {
   const booted = boot(liveResponse(LIVE), { storage: {} });
   const { els, api, downloads } = booted;
