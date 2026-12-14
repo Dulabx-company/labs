@@ -120,25 +120,31 @@ var form = document.getElementById('eligibility-form');
 var shareDiv = document.getElementById('share');
 var answers = {}; // programme id -> {itemIndex: true}
 
-// Shareable results: answers are encoded in the URL query as one
+// Shareable results: answers are encoded in the URL hash as one
 // 'answers=<programme id>:<ticked indexes, csv>' pair per programme,
-// so a submitted result reproduces when the link is opened and can be
-// shared. On load, any encoded answers are applied before the first
-// render; on submit, the current answers replace the query in place
-// (history.replaceState, no navigation). Malformed pairs, unknown
-// programme ids and out-of-range indexes are ignored, so a link can
-// never point at an item that does not exist.
+// so a ticked result reproduces when the link is opened and can be
+// shared. On load, any encoded answers (hash first, legacy query
+// second) are applied before the first render; every tick rewrites
+// the hash in place (history.replaceState, no navigation). Malformed
+// pairs, unknown programme ids and out-of-range indexes are ignored,
+// so a link can never point at an item that does not exist.
 function currentSearch() {
   if (typeof location === 'undefined' || !location) return '';
   return String(location.search || '');
 }
 
-// Parse a query string ('?answers=...&answers=...') into
+function currentHash() {
+  if (typeof location === 'undefined' || !location) return '';
+  return String(location.hash || '');
+}
+
+// Parse a query/hash string ('?answers=...&answers=...' or
+// '#answers=...') into
 // {programme id: {itemIndex: true}}, validated against the bundled data.
 function parseShareQuery(search) {
   var out = {};
   var s = String(search == null ? '' : search).trim();
-  if (s.charAt(0) === '?') s = s.slice(1);
+  if (s.charAt(0) === '?' || s.charAt(0) === '#') s = s.slice(1);
   if (!s) return out;
   s.split('&').forEach(function (pair) {
     var eq = pair.indexOf('=');
@@ -180,7 +186,8 @@ function buildShareQuery(src) {
   return pairs.join('&');
 }
 
-// Replace the query in place and tell the reader the link is shareable.
+// Replace the URL in place: answers go into the hash (never the
+// query, which a server or proxy could log), the share note updates.
 // Returns the new URL path (no-op when history.replaceState is missing).
 function writeAnswersToUrl() {
   var query = buildShareQuery(answers);
@@ -193,12 +200,12 @@ function writeAnswersToUrl() {
       base = String(location.href).split(/[?#]/)[0];
     }
   }
-  var url = base + (query ? '?' + query : '');
+  var url = base + (query ? '#' + query : '');
   history.replaceState(null, '', url);
   if (shareDiv) {
     shareDiv.textContent = query
       ? 'Your answers are in the address bar — copy it to share this result.'
-      : 'No items ticked yet — tick the criteria that apply, then resubmit to share a result.';
+      : 'No items ticked yet — tick the criteria that apply to share a result.';
   }
   return url;
 }
@@ -268,6 +275,8 @@ function cardElement(g) {
       if (box.checked) answers[g.id][i] = true;
       else delete answers[g.id][i];
       refreshScore(g.id);
+      writeAnswersToUrl(); // keep the shareable hash live on every tick
+      renderPrintSummary();
     });
     label.appendChild(box);
     label.appendChild(document.createTextNode(' ' + item.text +
@@ -291,6 +300,72 @@ function cardElement(g) {
 }
 
 var scoreById = {};
+var printArea = document.getElementById('printArea');
+var printBtn = document.getElementById('print-summary');
+
+// Build the printable readiness summary from the current answers
+// (textContent-only): one line per programme with any tick — title,
+// funder, score and verdict — plus the per-programme gate items that
+// still block. Programmes with nothing ticked are left out.
+function renderPrintSummary() {
+  if (!printArea) return;
+  printArea.textContent = '';
+  var rows = [];
+  DATA.forEach(function (g) {
+    var a = answers[g.id];
+    if (!a || typeof a !== 'object') return;
+    var any = false;
+    g.checklist.forEach(function (_, i) { if (a[i] === true) any = true; });
+    if (!any) return;
+    var score = scoreProgramme(g, a);
+    rows.push({ p: g, score: score });
+  });
+  if (rows.length === 0) {
+    printArea.textContent = 'No criteria ticked yet — tick what applies to you and this printable readiness summary updates.';
+    if (printBtn) printBtn.disabled = true;
+    return;
+  }
+  var h = document.createElement('h2');
+  h.textContent = 'GCC readiness summary';
+  printArea.appendChild(h);
+  var intro = document.createElement('p');
+  intro.textContent = 'Generated from your ticked criteria. Guidance only — confirm every criterion on the official funder page before applying.';
+  printArea.appendChild(intro);
+  rows.forEach(function (row) {
+    var p = row.p;
+    var h3 = document.createElement('h3');
+    var href = safeHref(p.url);
+    if (href) {
+      var a = document.createElement('a');
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = p.title + ' — ' + p.funder;
+      h3.appendChild(a);
+    } else {
+      h3.textContent = p.title + ' — ' + p.funder;
+    }
+    printArea.appendChild(h3);
+    var meta = document.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = 'Region: ' + p.region + ' | Deadline: ' + p.deadline;
+    printArea.appendChild(meta);
+    var sv = document.createElement('p');
+    sv.className = 'score';
+    sv.textContent = verdictText(row.score);
+    printArea.appendChild(sv);
+    if (row.score.blocked.length > 0) {
+      var ul = document.createElement('ul');
+      row.score.blocked.forEach(function (t) {
+        var li = document.createElement('li');
+        li.textContent = 'Still needed (required by the funder): ' + t;
+        ul.appendChild(li);
+      });
+      printArea.appendChild(ul);
+    }
+  });
+  if (printBtn) printBtn.disabled = false;
+}
 
 function refreshScore(id) {
   var p = null;
@@ -339,10 +414,13 @@ if (form && form.addEventListener) {
   });
 }
 
-// Reproduce a shared result: answers encoded in the URL query are
-// applied before the first render (unknown ids and indexes already
-// filtered out by parseShareQuery).
-var shared = parseShareQuery(currentSearch());
+// Reproduce a shared result: answers encoded in the URL hash (or a
+// legacy query link) are applied before the first render (unknown ids
+// and indexes already filtered out by parseShareQuery). The hash wins
+// when both are present; the query is the fallback for older links.
+var shared = parseShareQuery(currentHash());
+var sharedKeys = Object.keys(shared);
+if (sharedKeys.length === 0) shared = parseShareQuery(currentSearch());
 Object.keys(shared).forEach(function (pid) {
   if (!answers[pid]) answers[pid] = {};
   Object.keys(shared[pid]).forEach(function (i) {
@@ -351,6 +429,10 @@ Object.keys(shared).forEach(function (pid) {
 });
 
 render();
+renderPrintSummary();
+if (printBtn && printBtn.addEventListener && typeof window.print === 'function') {
+  printBtn.addEventListener('click', function () { window.print(); });
+}
 
 // Exposed for the regression tests (tests/gcc-eligibility.test.js).
 window.GccEligibility = {
@@ -367,4 +449,6 @@ window.GccEligibility = {
   parseShareQuery: parseShareQuery,
   buildShareQuery: buildShareQuery,
   writeAnswersToUrl: writeAnswersToUrl,
+  currentHash: currentHash,
+  renderPrintSummary: renderPrintSummary,
 };
