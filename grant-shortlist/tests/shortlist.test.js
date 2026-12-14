@@ -15,7 +15,9 @@
 //   - exporting with nothing picked refuses and produces no download;
 //   - share links round-trip ticked ids in the URL hash, validate against
 //     the live grants on load (unknown ids ignored), never leak into
-//     exports, and Copy share link copies the URL;
+//     exports, Copy share link copies the URL, ticks keep the address-bar
+//     hash in sync live, and a hashchange while open re-applies a shared
+//     link (plain anchors ignored);
 //   - the "Closing in 30 days" section lists the rolling 30-day window
 //     (today..today+30 inclusive) soonest first with days-left labels, and
 //     ticking there feeds the same shortlist/export;
@@ -137,9 +139,18 @@ function boot(fetchImpl, opts) {
     hash: typeof opts.hash === 'string' ? opts.hash : '',
   };
   const replaceCalls = [];
+  const windowListeners = {};
+  window.addEventListener = (ev, fn) => { (windowListeners[ev] = windowListeners[ev] || []).push(fn); };
+  window.fireEvent = (ev) => { (windowListeners[ev] || []).slice().forEach((fn) => fn({ type: ev })); };
   window.history = {
     state: null,
-    replaceState(state, title, url) { replaceCalls.push({ state, title, url }); },
+    replaceState(state, title, url) {
+      replaceCalls.push({ state, title, url });
+      // Mirror a real address bar: replaceState with a new hash updates
+      // location.hash (without firing hashchange).
+      const hashAt = String(url).indexOf('#');
+      window.location.hash = hashAt === -1 ? '' : String(url).slice(hashAt);
+    },
   };
   window.promptCalls = [];
   window.prompt = (msg, def) => { window.promptCalls.push({ msg, def }); return def; };
@@ -673,6 +684,71 @@ test('Copy share link falls back to textarea execCommand, then prompt; clear dro
   assert.ok(viaPrompt.replaceCalls.some((c) => c.url === '/labs/grant-shortlist/'),
     'clearing removes the share hash from the address bar');
   assert.strictEqual(viaPrompt.els['copy-share'].disabled, true);
+});
+
+test('ticks keep the address-bar share hash in sync live, no Copy click needed', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api, replaceCalls } = booted;
+  await api.ready;
+  replaceCalls.length = 0;
+
+  api.setPicked('due-week', true);
+  assert.ok(replaceCalls.some((c) => c.url === '/labs/grant-shortlist/#shortlist=due-week'),
+    'ticking writes the share hash immediately: ' + JSON.stringify(replaceCalls));
+  assert.strictEqual(booted.window.location.hash, '#shortlist=due-week');
+
+  api.setPicked('due-today', true);
+  assert.strictEqual(booted.window.location.hash, '#shortlist=due-today,due-week',
+    'the live hash carries every tick, in dataset order');
+  assert.strictEqual(api.shareUrlFor(api.pickedIds()),
+    'https://dulabx-company.github.io/labs/grant-shortlist/#shortlist=due-today,due-week',
+    'copying the address bar URL shares the same ticks Copy share link sends');
+
+  api.setPicked('due-week', false);
+  assert.strictEqual(booted.window.location.hash, '#shortlist=due-today');
+
+  api.setPicked('due-today', false);
+  assert.strictEqual(booted.window.location.hash, '', 'unticking the last grant drops the param');
+  assert.strictEqual(api.pickedGrants().length, 0);
+  assert.strictEqual(els['copy-share'].disabled, true);
+
+  // The live-synced URL opens the same shortlist in a fresh page.
+  api.setPicked('due-far', true);
+  const reopened = boot(liveResponse(LIVE), { storage: {}, hash: booted.window.location.hash });
+  await reopened.api.ready;
+  assert.strictEqual(reopened.api.pickedIds().join(','), 'due-far');
+});
+
+test('a hashchange while the page is open re-applies a pasted share link; anchors ignored', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: { 'grant-shortlist-ids': JSON.stringify(['due-far']) } });
+  const { api, window, storage } = booted;
+  await api.ready;
+  assert.strictEqual(api.pickedIds().join(','), 'due-far', 'starts from the browser-local shortlist');
+
+  // A plain in-page anchor must not clear or change the ticks.
+  assert.strictEqual(api.applySharedHashChange('#picked'), null);
+  window.location.hash = '#picked';
+  window.fireEvent('hashchange');
+  assert.strictEqual(api.pickedIds().join(','), 'due-far', 'an anchor hashchange leaves ticks alone');
+
+  // A pasted share link applies its known ids (unknowns dropped), persists.
+  window.location.hash = '#shortlist=due-week,ghost-id,due-today';
+  window.fireEvent('hashchange');
+  assert.strictEqual(api.pickedIds().join(','), 'due-today,due-week');
+  assert.deepStrictEqual(JSON.parse(storage._dump()[api.SHORTLIST_KEY]).slice().sort(), ['due-today', 'due-week']);
+
+  // The programmatic entry point agrees with the event listener.
+  assert.strictEqual(JSON.stringify(api.applySharedHashChange('#shortlist=due-far')), '["due-far"]');
+  assert.strictEqual(api.pickedIds().join(','), 'due-far');
+
+  // Present-but-empty clears to empty (same law as on load), never to storage.
+  assert.strictEqual(JSON.stringify(api.applySharedHashChange('#shortlist=')), '[]');
+  assert.strictEqual(api.pickedGrants().length, 0);
+
+  // No param at all is a no-op, not a clear.
+  api.setPicked('due-week', true);
+  assert.strictEqual(api.applySharedHashChange(''), null);
+  assert.strictEqual(api.pickedIds().join(','), 'due-week');
 });
 
 function shifted(from, days) {
