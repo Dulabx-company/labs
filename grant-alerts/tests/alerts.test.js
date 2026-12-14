@@ -103,7 +103,28 @@ function boot(fetchImpl, opts) {
   const window = {};
   if (opts.search !== undefined) window.location = { search: opts.search, pathname: '/labs/grant-alerts/' };
   else window.location = { search: '', pathname: '/labs/grant-alerts/' };
-  window.history = { replaced: [], replaceState(s, t, u) { this.replaced.push(u); window.location.search = u.includes('?') ? u.slice(u.indexOf('?')) : ''; } };
+  if (opts.hash !== undefined) window.location.hash = opts.hash;
+  else window.location.hash = '';
+  window.location.href = 'https://dulabx-company.github.io/labs/grant-alerts/' +
+    (window.location.search || '') + (window.location.hash || '');
+  window.listeners = {};
+  window.addEventListener = function (ev, fn) {
+    (window.listeners[ev] = window.listeners[ev] || []).push(fn);
+  };
+  window.fireEvent = function (ev) {
+    (window.listeners[ev] || []).slice().forEach((fn) => fn({ type: ev }));
+  };
+  window.printed = 0;
+  window.print = function () { window.printed += 1; };
+  window.history = { replaced: [], replaceState(s, t, u) {
+    this.replaced.push(u);
+    const parts = String(u).split('#');
+    window.location.hash = parts.length > 1 ? '#' + parts.slice(1).join('#') : '';
+    const beforeHash = parts[0];
+    window.location.search = beforeHash.includes('?') ? beforeHash.slice(beforeHash.indexOf('?')) : '';
+    window.location.href = 'https://dulabx-company.github.io/labs/grant-alerts/' +
+      window.location.search + window.location.hash;
+  } };
   const dataCtx = vm.createContext({ window, console });
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'grants.js'), 'utf8'), dataCtx, { filename: 'grants.js' });
 
@@ -111,7 +132,8 @@ function boot(fetchImpl, opts) {
   ['rows', 'count', 'empty', 'hint', 'scope', 'region', 'calendar-link',
    'ics-download', 'ics-hint',
    'ics-builder-region', 'ics-builder-window', 'ics-builder-download', 'ics-builder-hint',
-   'subscribe-form', 'subscribe-email', 'subscribe-status', 'subscribe-remove']
+   'subscribe-form', 'subscribe-email', 'subscribe-status', 'subscribe-remove',
+   'copy-link', 'share-note', 'print-summary', 'print-area']
     .forEach((id) => {
       els[id] = makeElement(id.split('-').pop());
     });
@@ -151,7 +173,10 @@ function boot(fetchImpl, opts) {
     body: documentBody,
   };
 
-  const sandbox = { window, document, console, Date, URLSearchParams };
+  const sandbox = { window, document, console, Date, URLSearchParams, Promise };
+  if (opts.clipboard === true) {
+    sandbox.navigator = { clipboard: { written: [], writeText(t) { this.written.push(t); return Promise.resolve(); } } };
+  }
   sandbox.Blob = class { constructor(parts, opts) { this._parts = parts; this.options = opts; } };
   sandbox.URL = {
     createObjectURL(blob) { lastBlob = blob; return 'blob:grant-alerts'; },
@@ -830,4 +855,178 @@ test('index.html carries the per-region ICS builder controls', () => {
   assert.match(html, /id="ics-builder-hint"/);
   assert.match(html, /min="7" max="365"/);
   assert.match(html, /Build your own calendar file/);
+});
+
+test('hash state carries the region live; hash wins over legacy ?region=', async () => {
+  const booted = boot(liveResponse(LIVE), { search: '?region=EU', hash: '#region=Gulf' });
+  await booted.api.ready;
+  const { els, api, window } = booted;
+
+  // Hash wins per field over the legacy query param at load.
+  assert.strictEqual(api.getRegion(), 'Gulf');
+  assert.match(els.count.textContent, /in Gulf$/);
+
+  // Changing the selector syncs BOTH shapes live (hash + legacy query).
+  els.region.value = 'EU';
+  els.region.dispatchEvent({ type: 'change' });
+  assert.ok(window.history.replaced.some((u) => u.includes('#region=EU')), 'hash should carry the region live');
+  assert.ok(window.history.replaced.some((u) => u.includes('?region=EU')), 'legacy query should keep syncing');
+  assert.match(window.location.hash, /region=EU/);
+
+  // Clearing drops both shapes.
+  els.region.value = '';
+  els.region.dispatchEvent({ type: 'change' });
+  assert.ok(!window.location.search.includes('region='), 'clearing drops the query param');
+  assert.strictEqual(window.location.hash, '', 'clearing drops the hash');
+  assert.match(els.count.textContent, /^10 grants/);
+
+  // Pure helpers: encode/decode round-trip, unknowns/malformed stay safe.
+  assert.strictEqual(api.encodeHashState({ region: 'Gulf' }), '#region=Gulf');
+  assert.strictEqual(api.encodeHashState({ region: '' }), '');
+  assert.strictEqual(JSON.stringify(api.hashState('#region=Nordics')), JSON.stringify({ region: 'Nordics' }));
+  assert.strictEqual(api.hashState('#subscribe'), null, 'plain anchors leave state untouched');
+  assert.strictEqual(api.hashState(''), null);
+  assert.strictEqual(api.cleanHashRegion('  Gulf\x01  '), 'Gulf');
+  assert.strictEqual(api.cleanHashRegion('x'.repeat(81)), '', 'overlong values are dropped, never travelling');
+});
+
+test('a pasted hash (hashchange) re-applies the region; a plain anchor does not', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, api, window } = booted;
+
+  window.location.hash = '#region=Gulf';
+  window.fireEvent('hashchange');
+  assert.strictEqual(api.getRegion(), 'Gulf');
+  assert.match(els.count.textContent, /in Gulf$/);
+
+  // Back/forward or a pasted link to All regions clears the filter.
+  window.location.hash = '#region=';
+  window.fireEvent('hashchange');
+  assert.match(els.count.textContent, /^10 grants/);
+
+  // A host-page anchor (no region key) leaves the current state untouched.
+  api.setRegion('EU');
+  window.location.hash = '#subscribe';
+  window.fireEvent('hashchange');
+  assert.strictEqual(api.getRegion(), 'EU');
+
+  // The exported applier reports whether it applied anything.
+  assert.strictEqual(api.applyHashState('#region=Nordics'), true);
+  assert.strictEqual(api.getRegion(), 'Nordics');
+  assert.strictEqual(api.applyHashState('#subscribe'), false);
+  assert.strictEqual(api.getRegion(), 'Nordics');
+});
+
+test('an unknown region in the hash fails closed, and the fail-closed state is shareable', async () => {
+  const booted = boot(liveResponse(LIVE), { hash: '#region=Atlantis' });
+  await booted.api.ready;
+  const { els, api, window } = booted;
+
+  assert.strictEqual(api.getRegion(), null);
+  assert.match(els.count.textContent, /Unknown region "Atlantis"/);
+  assert.strictEqual(els['calendar-link'].hidden, true, 'no calendar link for an unknown region');
+
+  // The share link carries the pending region, so the state round-trips.
+  assert.match(api.shareUrlFor(), /#region=Atlantis$/);
+  assert.strictEqual(api.currentHashState().region, 'Atlantis');
+
+  // Picking a valid region recovers; both URL shapes drop 'Atlantis'.
+  els.region.value = 'EU';
+  els.region.dispatchEvent({ type: 'change' });
+  assert.ok(window.history.replaced.some((u) => u.includes('#region=EU')));
+  assert.ok(!window.history.replaced.some((u) => u.includes('Atlantis') && u.includes('#region=EU')));
+  assert.strictEqual(api.getRegion(), 'EU');
+});
+
+test('copy share link writes the live hash URL to the clipboard; prompt fallback stays honest', async () => {
+  const booted = boot(liveResponse(LIVE), { clipboard: true });
+  await booted.api.ready;
+  const { els, api } = booted;
+
+  api.setRegion('Gulf');
+  const res = await api.copyShareLink();
+  assert.strictEqual(res.ok, true);
+  assert.match(res.url, /#region=Gulf$/);
+  assert.match(els['share-note'].textContent, /Share link copied/);
+
+  // The wired button triggers the same copy.
+  els['copy-link'].click();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.match(els['share-note'].textContent, /Share link copied/);
+
+  // Without a clipboard, the reader still gets a way to share (prompt path
+  // or the honest status message) — never a silent failure.
+  const bare = boot(liveResponse(LIVE));
+  await bare.api.ready;
+  bare.api.setRegion('EU');
+  const res2 = await bare.api.copyShareLink();
+  assert.strictEqual(res2.ok, false);
+  assert.match(res2.url, /#region=EU$/);
+  assert.match(bare.els['share-note'].textContent, /prompt|Share link copied/);
+});
+
+test('printable one-page summary mirrors the visible digest, https-only, fail-closed', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, api, window } = booted;
+
+  api.setRegion('Gulf');
+  const text = api.printSummaryText();
+  assert.match(text, /^Grant Alerts — closing in the next 30 days/);
+  assert.match(text, /in Gulf, soonest first\./);
+  assert.match(text, /GCC grant due soon/);
+  assert.match(text, /Official page: https:\/\/example\.org\/gcc/);
+  assert.doesNotMatch(text, /Due today grant/, 'another region\'s grants never print');
+
+  // The sheet renders the same rows from the same data, textContent only.
+  const res = api.printSummary();
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(window.printed, 1, 'printSummary opens the print view');
+  const areaNodes = [];
+  walk(els['print-area'], (el) => areaNodes.push(el));
+  const areaText = areaNodes.map((el) => el.textContent || '').join(' ');
+  assert.match(areaText, /Grant Alerts/);
+  assert.match(areaText, /GCC grant due soon/);
+  assert.doesNotMatch(areaText, /Due today grant/);
+  const areaLinks = areaNodes.filter((el) => el.tagName === 'a');
+  assert.ok(areaLinks.length >= 1 && areaLinks.every((a) => String(a.href).startsWith('https://')));
+  assert.ok(!areaLinks.some((a) => String(a.href).includes('javascript:')));
+
+  // The wired print button prints too.
+  els['print-summary'].click();
+  assert.strictEqual(window.printed, 2);
+
+  // Fail-closed: an unknown region prints the honest empty state only.
+  api.setRegion('Atlantis');
+  const badText = api.printSummaryText();
+  assert.match(badText, /Unknown region "Atlantis"/);
+  assert.doesNotMatch(badText, /GCC grant/);
+  api.renderPrintSummary();
+  const badNodes = [];
+  walk(els['print-area'], (el) => badNodes.push(el));
+  assert.match(badNodes.map((el) => el.textContent || '').join(' '), /Unknown region "Atlantis"/);
+  assert.ok(!badNodes.some((el) => el.tagName === 'a'), 'no links in the fail-closed printout');
+
+  // Bucket filtering in the printout: Nordics carries the Danish grant only.
+  const nordicBoot = boot(liveResponse(LIVE), { hash: '#region=Nordics' });
+  await nordicBoot.api.ready;
+  const nordicText = nordicBoot.api.printSummaryText();
+  assert.match(nordicText, /in Nordics, soonest first\./);
+  assert.match(nordicText, /Danish grant/);
+  assert.doesNotMatch(nordicText, /GCC grant/);
+  assert.doesNotMatch(nordicText, /Due today grant/);
+});
+
+test('index.html carries the share row and the printable sheet (parity with grant-proposal-outline)', () => {
+  const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="copy-link"/);
+  assert.match(html, /id="print-summary"/);
+  assert.match(html, /id="share-note"/);
+  assert.match(html, /id="print-area"/);
+  assert.match(html, /Copy share link/);
+  assert.match(html, /Print one-page summary/);
+  assert.match(html, /@media print/);
+  assert.match(html, /#print-area/);
 });
