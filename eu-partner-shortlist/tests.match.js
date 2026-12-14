@@ -1,12 +1,14 @@
 // Regression checks for EU Partner Shortlist.
 // Run: node tests.match.js  (must print PASS <n> checks)
 // Covers: filtering over the real CORDIS snapshot (via the Partner
-// Finder's partners.js), ticking a partner, the CSV export (headers,
+// ticking a partner, the CSV export (headers,
 // quoting, formula neutralisation, https-only links), the printable
 // one-page summary text, browser-local persistence, textContent-only
-// rendering of hostile feed data, and share links in the URL hash
+// rendering of hostile feed data, share links in the URL hash
 // (#shortlist=<id>,<id>: codec round-trip, load-time apply, Copy share
-// link, live hash sync, hashchange re-apply).
+// link, live hash sync, hashchange re-apply), and honest empty states
+// (zero matches with a Clear filters action, dataset load failure,
+// disabled exports with the reason shown).
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -156,10 +158,13 @@ function boot(opts) {
     }
   }
   const ctx = vm.createContext(sandbox);
-  // Real snapshot, exactly as the page loads it.
-  vm.runInContext(
-    fs.readFileSync(path.join(here, '..', 'eu-partner-finder', 'partners.js'), 'utf8'),
-    ctx, { filename: 'partners.js' });
+  // Real snapshot, exactly as the page loads it (skipped only for the
+  // dataset-failure boot, which must simulate partners.js not loading).
+  if (!opts.noDataset) {
+    vm.runInContext(
+      fs.readFileSync(path.join(here, '..', 'eu-partner-finder', 'partners.js'), 'utf8'),
+      ctx, { filename: 'partners.js' });
+  }
   vm.runInContext(
     fs.readFileSync(path.join(here, 'shortlist.js'), 'utf8'),
     ctx, { filename: 'shortlist.js' });
@@ -532,6 +537,72 @@ async function runShare() {
   check('empty shared hashchange clears the ticks', JSON.stringify(b.api.applySharedHashChange('#shortlist=')) === '[]');
   check('empty hashchange is ignored', b.api.applySharedHashChange('') === null);
 }
+}
+
+// 15. Honest empty states: zero matches, dataset load failure, exports
+//     disabled with the reason shown while nothing is ticked.
+{
+  const b = boot({ storage: {} });
+  const { api, els, partners } = b;
+  check('filtersActive detects a blank set', api.filtersActive({}) === false &&
+    api.filtersActive({ country: '', activityType: '', sme: '', topic: '  ' }) === false);
+  check('filtersActive detects any control', api.filtersActive({ country: 'Germany' }) === true &&
+    api.filtersActive({ topic: 'marine' }) === true && api.filtersActive({ sme: 'true' }) === true);
+  check('datasetLoaded on the real snapshot', api.datasetLoaded() === true);
+  check('explicitEmptyText is null when data loaded', api.explicitEmptyText() === null);
+
+  els.topic.value = 'zzzz-no-such-topic';
+  els.topic.dispatchEvent({ type: 'input' });
+  const zeroText = textOf(els.list);
+  check('zero matches say so in plain words', zeroText.indexOf('No partners match your filters') !== -1);
+  check('zero matches keep the honest count', els.stats.textContent.indexOf('0 partners found') !== -1);
+  let clearer = null;
+  walk(els.list, (n) => { if (n.textContent === 'Clear filters') clearer = n; });
+  check('zero matches offer a Clear filters action', clearer !== null);
+  if (clearer) clearer.dispatchEvent({ type: 'click' });
+  check('Clear filters restores the full list',
+    els.topic.value === '' && els.list.children.length === partners.length);
+
+  check('exports disabled while nothing is ticked',
+    els.exportCsv.disabled === true && els.printSummary.disabled === true &&
+    els.copyShare.disabled === true && els.clearShortlist.disabled === true);
+  check('empty shortlist still says nothing is ticked',
+    textOf(els.shortlistList).indexOf('Nothing ticked yet') !== -1);
+  check('empty print area says nothing to print',
+    textOf(els.printArea).indexOf('Nothing to print') !== -1);
+  const expNow = api.exportSelectedCsv();
+  check('disabled-state export still refuses honestly in code',
+    expNow.ok === false && els.exportStatus.textContent.indexOf('Tick at least one partner') !== -1);
+
+  api.toggleSelection(partners[0].id);
+  check('exports enable once a partner is ticked',
+    els.exportCsv.disabled === false && els.printSummary.disabled === false &&
+    els.copyShare.disabled === false && els.clearShortlist.disabled === false);
+  api.clearSelection();
+  check('exports disable again after clearing', els.exportCsv.disabled === true &&
+    els.printSummary.disabled === true && els.copyShare.disabled === true);
+
+  const gone = boot({ storage: {}, noDataset: true });
+  check('missing dataset is detected, not a real zero',
+    gone.api.datasetLoaded() === false &&
+    gone.api.explicitEmptyText() === gone.api.DATASET_LOAD_FAIL_TEXT);
+  check('snapshot note explains the load failure',
+    gone.els.snapshotNote.textContent.indexOf('could not load') !== -1);
+  check('results area shows the load-failure alert',
+    textOf(gone.els.list).indexOf('could not load') !== -1);
+  check('stats area repeats the load failure, not 0 found',
+    gone.els.stats.textContent.indexOf('could not load') !== -1 &&
+    gone.els.stats.textContent.indexOf('0 partners found') === -1);
+  check('load failure disables every export',
+    gone.els.exportCsv.disabled === true && gone.els.printSummary.disabled === true &&
+    gone.els.copyShare.disabled === true);
+  check('load failure print area is honest',
+    textOf(gone.els.printArea).indexOf('could not load') !== -1);
+  check('load failure shortlist stays honestly empty',
+    textOf(gone.els.shortlistList).indexOf('Nothing ticked yet') !== -1);
+  const expGone = gone.api.exportSelectedCsv();
+  check('load failure export refuses without a header-only file',
+    expGone.ok === false && expGone.csv === undefined);
 }
 
 runShare().then(() => {
