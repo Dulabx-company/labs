@@ -17,7 +17,9 @@ function el() {
     value: '', _text: '', hidden: false, target: '', rel: '', href: '',
     children: [],
     appendChild(c) { this.children.push(c); },
+    removeChild(c) { const i = this.children.indexOf(c); if (i !== -1) this.children.splice(i, 1); },
     append(...cs) { cs.forEach((c) => this.children.push(c)); },
+    click() { this.clicked = true; },
     handlers: {},
     addEventListener(type, fn) { (this.handlers[type] = this.handlers[type] || []).push(fn); },
     dispatchEvent(ev) { (this.handlers[ev.type] || []).forEach((fn) => fn(ev)); },
@@ -459,4 +461,135 @@ test2('browser-faithful select: ?region= restore survives the option rebuild', a
   assert.equal(els2.region.value, 'Qatar', 'linked region selected even though the select started empty');
   assert.deepEqual(els2.call.children.map((o) => o.value).filter(Boolean),
     ['live-evil-1'], 'picker narrowed to the linked region');
+});
+
+// --- Markdown / PDF export buttons ------------------------------------------
+// #md downloads the generated outline as a .md file (Blob + object URL + a
+// programmatic <a download> click, the only serverless way to write a file);
+// #print saves it as a PDF through the browser print dialog. The download
+// falls back to a prompt where the primitives are missing, and its filename
+// slugs the selected call's id so untrusted feed values never reach a path.
+function bootWithExport(bundled, withPrimitives) {
+  const els2 = {};
+  // Pre-create the elements the real markup starts in a given state: the
+  // export buttons ship hidden (the stub cannot model the HTML hidden
+  // attribute on its own) and caltext starts empty.
+  els2.caltext = el();
+  for (const id of ['md', 'print', 'copy']) { els2[id] = el(); els2[id].hidden = true; }
+  const anchors = [];
+  const doc2 = {
+    getElementById: (id) => els2[id] || (els2[id] = el()),
+    createElement: (tag) => {
+      const e = el();
+      e.tagName = String(tag);
+      if (e.tagName === 'a') anchors.push(e);
+      return e;
+    },
+  };
+  doc2.body = el();
+  const win = { PROP_OUTLINE_CALLS: bundled, console };
+  const timers = [];
+  const exp = {};
+  const sandbox = {
+    window: win, document: doc2, navigator: {}, console, Date, URLSearchParams,
+    setTimeout: (fn) => { timers.push(fn); return timers.length; },
+  };
+  if (withPrimitives) {
+    sandbox.Blob = class { constructor(parts, opts) { this.parts = parts; this.type = (opts || {}).type; } };
+    sandbox.URL = {
+      createObjectURL: (b) => { exp.blobs = exp.blobs || []; exp.blobs.push(b); return 'blob:export-test'; },
+      revokeObjectURL: (u) => { (exp.revoked = exp.revoked || []).push(u); },
+    };
+  } else {
+    sandbox.URL = URL; // the real URL: no createObjectURL, so the code must fall back
+  }
+  vm.runInContext(code, vm.createContext(sandbox));
+  return { win, els: els2, body: doc2.body, anchors, timers, exp };
+}
+
+test2('export buttons are hidden until generate reveals them', async () => {
+  const { win, els } = bootWithExport(calls, false);
+  await win.ProposalOutline.ready;
+  assert.equal(els.md.hidden, true, 'download button starts hidden');
+  assert.equal(els.print.hidden, true, 'print button starts hidden');
+  assert.equal(els.copy.hidden, true, 'copy button starts hidden');
+  els.caltext.value = 'A call about budget and impact';
+  els.generate.dispatchEvent({ type: 'click' });
+  assert.equal(els.md.hidden, false, 'download button revealed by generate');
+  assert.equal(els.print.hidden, false, 'print button revealed by generate');
+});
+
+test2('download saves a .md file named after the selected call, with its header', async () => {
+  const { win, els, body, anchors, timers, exp } = bootWithExport(calls, true);
+  await win.ProposalOutline.ready;
+  els.call.value = 'good-1';
+  els.call.dispatchEvent({ type: 'change' });
+  els.md.textContent = 'Download outline as Markdown';
+  els.md.dispatchEvent({ type: 'click' });
+  // The call caption builds its own <a> too; the download anchor is the
+  // one the code stamps with the download attribute.
+  const a = anchors.find((e) => e.download);
+  assert.ok(a, 'the download anchor exists');
+  assert.equal(a.clicked, true, 'the anchor was clicked programmatically');
+  assert.equal(a.download, 'proposal-outline-good-1.md', 'safe slugged filename from the call id');
+  assert.equal(a.href, 'blob:export-test', 'href is the object URL');
+  assert.equal(body.children.length, 0, 'the anchor was removed again after the click');
+  const md = exp.blobs[0].parts[0];
+  assert.ok(md.startsWith('# Grant proposal outline'), 'markdown starts with the heading');
+  assert.ok(md.includes('Working from the public call: Good Grant \u2014 Good Funder, deadline 2027-02-01.'),
+    'the header names the selected call');
+  assert.ok(md.includes('Official call page: https://example.org/call'), 'header carries the official link');
+  assert.ok(md.includes('## Executive summary'), 'outline sections present');
+  assert.equal(els.md.textContent, 'Saved \u2713', 'button flashes confirmation');
+  timers[0]();
+  assert.deepEqual(exp.revoked, ['blob:export-test'], 'the object URL is revoked');
+  timers[1]();
+  assert.equal(els.md.textContent, 'Download outline as Markdown', 'label restored');
+});
+
+test2('download with no call selected uses the generic name and omits the call header', async () => {
+  const { win, els, anchors, exp } = bootWithExport(calls, true);
+  await win.ProposalOutline.ready;
+  els.caltext.value = 'budget impact partnership';
+  els.md.dispatchEvent({ type: 'click' });
+  const a = anchors.find((e) => e.download);
+  assert.equal(a.download, 'grant-proposal-outline.md', 'generic filename without a call');
+  const md = exp.blobs[0].parts[0];
+  assert.ok(!md.includes('Working from the public call'), 'no call header when none is selected');
+  assert.ok(md.includes('- [ ] Completed official application form'), 'always-required evidence still listed');
+});
+
+test2('hostile feed ids never reach the download path', async () => {
+  const evilCalls = [{
+    id: 'Evil/../x y', title: 'Evil grant', funder: 'Evil Funder', region: 'UAE',
+    sectors: [], deadline: '2027-05-01', url: 'https://example.org/evil', summary: '',
+  }];
+  const { win, els, anchors, exp } = bootWithExport(evilCalls, true);
+  await win.ProposalOutline.ready;
+  els.call.value = 'Evil/../x y';
+  els.call.dispatchEvent({ type: 'change' });
+  els.md.dispatchEvent({ type: 'click' });
+  const a = anchors.find((e) => e.download);
+  assert.equal(a.download, 'proposal-outline-evil-x-y.md', 'id is slugged, path material stripped');
+  assert.ok(exp.blobs[0].parts[0].includes('Evil grant'), 'the title stays plain text');
+});
+
+test2('download falls back to a prompt where the download primitives are missing', async () => {
+  const { win, els } = bootWithExport(calls, false);
+  const prompts = [];
+  win.prompt = (msg, text) => { prompts.push([msg, text]); return ''; };
+  await win.ProposalOutline.ready;
+  els.md.dispatchEvent({ type: 'click' });
+  assert.equal(prompts.length, 1, 'prompt fallback used');
+  assert.ok(prompts[0][0].includes('grant-proposal-outline.md'), 'prompt names the file');
+  assert.ok(prompts[0][1].includes('# Grant proposal outline'), 'prompt shows the markdown text');
+});
+
+test2('print button saves the result as PDF through the print dialog', async () => {
+  const { win, els } = bootWithExport(calls, false);
+  const printed = [];
+  win.print = () => { printed.push(1); };
+  await win.ProposalOutline.ready;
+  els.print.dispatchEvent({ type: 'click' });
+  assert.equal(printed.length, 1, 'window.print() called');
 });

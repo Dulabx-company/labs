@@ -372,13 +372,27 @@ function generate() {
   $('critnote').hidden = critCount > 0;
   $('results').hidden = false;
   $('copy').hidden = false;
+  $('md').hidden = false;
   $('print').hidden = false;
 }
 
 $('print').addEventListener('click', () => window.print());
 
+// Markdown export. The selected public call (if any) becomes a header block
+// so a file handed to a co-author or reviewer shows which call it works
+// from. The title and funder stay plain text (the feed is untrusted) and
+// only a link that passes safeLink is written — the same rule as the
+// on-screen caption.
 function outlineMarkdown() {
   const lines = ['# Grant proposal outline', ''];
+  const call = CALLS.find((x) => x.id === (callSel.value || ''));
+  if (call) {
+    lines.push('Working from the public call: ' + call.title + ' \u2014 ' + call.funder +
+      ', deadline ' + call.deadline + '.');
+    const href = safeLink(call.url);
+    if (href) lines.push('Official call page: ' + href);
+    lines.push('');
+  }
   for (const [name, wc, guide] of OUTLINE) {
     lines.push('## ' + name + ' (' + wc + ' words)', guide, '');
   }
@@ -403,6 +417,45 @@ $('copy').addEventListener('click', () => {
     .then(() => { $('copy').textContent = 'Copied \u2713'; setTimeout(() => { $('copy').textContent = 'Copy outline as Markdown'; }, 1500); })
     .catch(() => { window.prompt('Copy the outline below:', outlineMarkdown()); });
 });
+
+// Download the generated outline as a .md file. Blob + object URL + a
+// programmatic <a download> click is the only serverless way to write a
+// real file. The filename slugs the selected call's id (feed ids are
+// untrusted, never path material); no selected call gets the generic name.
+// Where a browser lacks the primitives it falls back to a prompt showing
+// the text, the same escape hatch the copy button uses.
+function mdFilename(call) {
+  if (call) {
+    const slug = String(call.id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    if (slug) return 'proposal-outline-' + slug + '.md';
+  }
+  return 'grant-proposal-outline.md';
+}
+
+function downloadMarkdown() {
+  const md = outlineMarkdown();
+  const call = CALLS.find((x) => x.id === (callSel.value || ''));
+  const fname = mdFilename(call);
+  try {
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => { URL.revokeObjectURL(url); }, 2000);
+    const btn = $('md');
+    const label = String(btn.textContent);
+    btn.textContent = 'Saved \u2713';
+    setTimeout(() => { btn.textContent = label; }, 1500);
+  } catch (_) {
+    if (window.prompt) window.prompt('Save the outline as ' + fname + ':', md);
+  }
+}
+
+$('md').addEventListener('click', downloadMarkdown);
 
 // Fetch the live GrantScout feed. Any failure (network, HTTP, unusable
 // shape, or no calls left after filtering) keeps the bundled copy.
@@ -467,4 +520,7 @@ window.ProposalOutline = {
   applyCallDeepLink,
   getCalls: () => CALLS,
   ready: livePromise,
+  outlineMarkdown,
+  mdFilename,
+  downloadMarkdown,
 };
