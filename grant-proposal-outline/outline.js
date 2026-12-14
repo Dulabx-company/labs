@@ -77,11 +77,226 @@ function syncCallParam(id) {
   if (typeof window === 'undefined' || !window.history || !window.history.replaceState) return;
   try {
     const url = new URL(window.location.href);
-    if ((url.searchParams.get('call') || '') === (id || '')) return;
+    const hashCall = hashParams().call || '';
+    if ((url.searchParams.get('call') || '') === (id || '') && hashCall === (id || '') &&
+        !(id || '') && !hashParams().text) return;
     if (id) url.searchParams.set('call', id); else url.searchParams.delete('call');
     window.history.replaceState(null, '', url.toString());
   } catch (_) { /* leave the address bar unchanged; the picker still applies */ }
 }
+
+// --- URL hash state ---------------------------------------------------------
+// The current pick, filters and pasted text live in the URL hash as
+// #call=<id>&region=<r>&q=<f>&text=<call text>, so one link carries the
+// whole outline setup (the same hash shape as the sibling EU Partner
+// Finder / shortlists). The hash is never sent to a server. The legacy
+// ?call=/?region=/?q= query params still read (hash wins per field) and
+// keep syncing live, so every published link keeps working.
+//
+// Pasted text rides along only in the hash and only under a clear cap:
+// trimmed, control chars stripped, 4000 chars. Malformed encodings are
+// ignored safely — a crafted hash can only ever set a bounded textarea,
+// never markup or an unrelated call. A hashchange re-applies the shared
+// state (pasted link, back/forward): #call names a call the picker
+// offers and runs through selectCall, so a hostile id can never inject
+// its own text; #text only applies when the hash carries no #call (a
+// picked call's own filled text is never overridden by a stale hash body).
+const HASH_TEXT_MAX = 4000;
+
+function currentHash() {
+  try {
+    if (typeof window !== 'undefined' && window.location && typeof window.location.hash === 'string') {
+      return window.location.hash;
+    }
+  } catch (_) { /* fall through */ }
+  return '';
+}
+
+// Hash params (without the leading '#'), or null when the hash carries
+// none of this tool's keys — callers then leave state untouched.
+function hashState(hash) {
+  const s = typeof hash === 'string' ? hash.replace(/^#/, '') :
+    currentHash().replace(/^#/, '');
+  if (!s) return null;
+  if (typeof URLSearchParams === 'undefined') return null;
+  let p;
+  try {
+    p = new URLSearchParams(s);
+  } catch (_) {
+    return null;
+  }
+  if (!p.has('call') && !p.has('region') && !p.has('q') && !p.has('text')) return null;
+  return {
+    call: p.get('call') || '',
+    region: p.get('region') || '',
+    q: p.get('q') || '',
+    text: p.get('text') || '',
+  };
+}
+
+function hashParams() {
+  return hashState() || { call: '', region: '', q: '', text: '' };
+}
+
+function cleanHashText(v) {
+  return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, HASH_TEXT_MAX);
+}
+
+// Only ids the hash can honestly carry: the picker's grant ids. Any
+// other token drops rather than travelling in a shared hash.
+function cleanHashCall(id) {
+  const s = String(id == null ? '' : id).trim();
+  return /^[A-Za-z0-9._-]+$/.test(s) ? s : '';
+}
+
+function encodeHashState(state) {
+  const st = state || {};
+  let q;
+  try {
+    q = new URLSearchParams();
+  } catch (_) {
+    return '';
+  }
+  const call = cleanHashCall(st.call);
+  if (call) q.set('call', call);
+  if (st.region) q.set('region', String(st.region));
+  if (st.q) q.set('q', String(st.q));
+  const text = cleanHashText(st.text);
+  if (text) q.set('text', text);
+  const body = q.toString();
+  return body ? '#' + body : '';
+}
+
+// The live link: picker value, region, funder text and (trimmed, capped)
+// pasted text. The textarea's current content rides along, so a pasted
+// custom call shares too; a picked call's filled text is the same body
+// the outline is generated from.
+function currentHashState() {
+  const callEl = typeof document !== 'undefined' && document.getElementById ? $('call') : null;
+  const regionEl = typeof document !== 'undefined' && document.getElementById ? $('region') : null;
+  const qEl = typeof document !== 'undefined' && document.getElementById ? $('funderq') : null;
+  const calEl = typeof document !== 'undefined' && document.getElementById ? $('caltext') : null;
+  return {
+    call: callEl ? String(callEl.value || '') : '',
+    region: regionEl ? String(regionEl.value || '') : '',
+    q: qEl ? String(qEl.value || '').trim() : '',
+    text: calEl ? String(calEl.value || '') : '',
+  };
+}
+
+function setHashState(state) {
+  const hash = encodeHashState(state);
+  try {
+    if (typeof window !== 'undefined' && window.history && window.history.replaceState &&
+        typeof window.location !== 'undefined') {
+      const loc = window.location;
+      const path = typeof loc.pathname === 'string' && loc.pathname
+        ? loc.pathname
+        : (() => {
+            try {
+              return new URL(loc.href).pathname;
+            } catch (_) {
+              return '/labs/grant-proposal-outline/';
+            }
+          })();
+      const url = path + (loc.search || '') + hash;
+      window.history.replaceState(window.history.state || null, '', url);
+      return true;
+    }
+  } catch (_) { /* fall through */ }
+  try {
+    if (typeof window !== 'undefined' && window.location) window.location.hash = hash;
+  } catch (_) { /* fall through */ }
+  return false;
+}
+
+// Keep the hash carrying the current setup live, so copying the address
+// bar at any moment shares exactly what is on screen. While a URL region
+// is still pending application, syncFilterParams() owns the address bar
+// (see there) and the DOM region is '' only because its option does not
+// exist yet — the hash keeps the pending region in that case.
+function syncHashState() {
+  const st = currentHashState();
+  if (typeof pendingRegion !== 'undefined' && pendingRegion && !st.region) st.region = pendingRegion;
+  if (typeof pendingHashCall !== 'undefined' && pendingHashCall && !st.call) st.call = pendingHashCall;
+  return setHashState(st);
+}
+
+function shareUrlFor(state) {
+  const hash = encodeHashState(state || currentHashState());
+  let here = '';
+  try {
+    if (typeof window !== 'undefined' && window.location && typeof window.location.href === 'string' && window.location.href) {
+      here = window.location.href.split('#', 1)[0];
+    }
+  } catch (_) { /* fall through */ }
+  return (here || 'https://dulabx-company.github.io/labs/grant-proposal-outline/') + hash;
+}
+
+// Copy the share link: clipboard API first, a hidden textarea +
+// execCommand('copy') fallback, then a prompt showing the link — the
+// reader is never left without a way to share. Returns a promise
+// resolving to {ok, url}.
+function copyShareLink() {
+  const status = $('shareNote');
+  const url = shareUrlFor();
+  syncHashState();
+  function done(method) {
+    if (status) status.textContent = 'Share link copied (' + method + ').';
+    return { ok: true, url: url };
+  }
+  function fallback() {
+    let ok = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      if (document.body && document.body.appendChild) document.body.appendChild(ta);
+      if (ta.select) ta.select();
+      try { ok = !!(document.execCommand && document.execCommand('copy')); } catch (_) { ok = false; }
+      if (ta.remove) ta.remove();
+      else if (document.body && document.body.removeChild) document.body.removeChild(ta);
+    } catch (_) { ok = false; }
+    if (ok) return done('clipboard');
+    if (typeof window !== 'undefined' && typeof window.prompt === 'function') {
+      window.prompt('Copy your share link:', url);
+    }
+    if (status) status.textContent = 'Copy the share link from the prompt.';
+    return { ok: false, url: url };
+  }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(url).then(function () { return done('clipboard'); }, fallback);
+    }
+  } catch (_) { /* fall through to the textarea fallback */ }
+  return Promise.resolve(fallback());
+}
+
+// Apply shared hash state. Returns false when the hash carries none of
+// this tool's keys (plain anchor / no hash) so the page keeps its current
+// state. A #call runs through selectCall (validated against the picker);
+// #text applies only with no #call. Filters ride through pendingRegion
+// and applyFilters, so a region the current list cannot yet offer stays
+// alive until the live list settles.
+function applyHashState(hash) {
+  const st = hashState(hash);
+  if (!st) return false;
+  if (st.q && funderInput) funderInput.value = st.q;
+  if (st.region) pendingRegion = st.region;
+  const id = cleanHashCall(st.call);
+  if (id) pendingHashCall = id;
+  const picked = id ? selectCall(id) : null;
+  if (!picked && st.text) {
+    const el = caltextEl || $('caltext');
+    if (el) el.value = cleanHashText(st.text);
+  }
+  applyFilters();
+  syncHashState();
+  return true;
+}
+
 
 function applyCallDeepLink(search) {
   let id = '';
@@ -144,11 +359,20 @@ function safeLink(v) {
 }
 
 // populate the call picker from the bundled calls first; the live feed
-// replaces them below when it loads.
+// replaces them below when it loads. The initial pass is deferred to the
+// init block at the bottom of the file: it must run AFTER the load-time
+// hash application, because applyFilters re-broadcasts the setup into the
+// URL — run before the hash lands, it would sync an empty DOM state and
+// clobber the shared hash before anyone reads it. (The sections above
+// only read DOM handles captured at the top; nothing here may touch the
+// address bar.)
 let CALLS = normalizeItems(window.PROP_OUTLINE_CALLS) || [];
+// Capture the DOM element handles before any read/write (applyFilters and
+// the load-time hash application run at module level below, in this order).
 const callSel = $('call');
 const regionSel = $('region');
 const funderInput = $('funderq');
+const caltextEl = $('caltext');
 
 // Shareable filter links: ?region=<region>&q=<funder-or-name text>, synced
 // with ?call= both ways (see syncCallParam). Restoring needs care: a real
@@ -158,17 +382,31 @@ const funderInput = $('funderq');
 // has no such constraint and is set directly. A stale region that no
 // offered call has is dropped by applyFilters and removed from the URL.
 function readInitialFilters() {
+  // Hash wins per field over the legacy query params, so a link written
+  // by either shape restores the same picker (see the hash-state block).
+  const fromHash = hashState();
   try {
     const search = (typeof window !== 'undefined' && window.location &&
       typeof window.location.search === 'string') ? window.location.search : '';
     const p = new URLSearchParams(search);
-    return { region: p.get('region') || '', q: p.get('q') || '' };
+    return {
+      region: (fromHash && fromHash.region) || p.get('region') || '',
+      q: (fromHash && fromHash.q) || p.get('q') || '',
+    };
   } catch (_) {
-    return { region: '', q: '' };
+    return {
+      region: fromHash ? fromHash.region : '',
+      q: fromHash ? fromHash.q : '',
+    };
   }
 }
 const initialFilters = readInitialFilters();
 let pendingRegion = initialFilters.region;
+// A #call= id the bundled list cannot satisfy yet (it names a call only
+// the live feed offers) stays pending the same way, so the hash keeps
+// carrying it — and loadLive applies it once the live list lands —
+// instead of the first bundled pass silently dropping the shared pick.
+let pendingHashCall = cleanHashCall((hashState() || {}).call);
 let liveSettled = false; // true once the live pass (or its failure) is final
 if (initialFilters.q && funderInput) funderInput.value = initialFilters.q;
 
@@ -202,6 +440,10 @@ function applyFilters() {
   const keep = (c) =>
     (!region || c.region === region) &&
     (!q || c.funder.toLowerCase().includes(q) || c.title.toLowerCase().includes(q));
+  const regionList = Array.from(new Set(CALLS.map((c) => c.region)));
+  // A hash-carried region may name a call list not loaded yet; never let
+  // a rebuild with the wrong list silently drop the pending region.
+  const hasRegionPending = pendingRegion && !regionList.includes(pendingRegion) && !liveSettled;
   const current = CALLS.find((x) => x.id === (callSel.value || ''));
   // Capture the wanted id BEFORE any rebuild: clearing the select via
   // textContent resets its value to '' in a real browser, so reading
@@ -239,10 +481,15 @@ function applyFilters() {
   // satisfy it AND a live list may still replace this one (loadLive's final
   // pass clears it for good). Bundled pass with a region the fallback copy
   // lacks must not lose the link before the live feed arrives.
-  if (pendingRegion && !regions.includes(pendingRegion) && !liveSettled) {
+  if (hasRegionPending) {
     // keep pendingRegion for the live pass; picker stays unfiltered this pass
   } else {
     pendingRegion = '';
+  }
+  // A pending hash pick the settled list cannot offer is dropped for good,
+  // so a stale #call= never rides in the address bar forever.
+  if (liveSettled && pendingHashCall && !CALLS.some((x) => x.id === pendingHashCall)) {
+    pendingHashCall = '';
   }
   const countEl = $('callcount');
   if (countEl) {
@@ -251,13 +498,13 @@ function applyFilters() {
       : CALLS.length + ' calls available — pick one or paste your own call text';
   }
   syncFilterParams();
+  syncHashState();
 }
 
 function fillCalls(items) {
   CALLS = items;
   applyFilters();
 }
-fillCalls(CALLS);
 
 function callText(c) {
   return [c.title, c.funder, c.region, 'Deadline: ' + c.deadline, (c.sectors || []).join(', '), c.summary || ''].join('\n');
@@ -271,7 +518,7 @@ function selectCall(id) {
     if (callSel) callSel.value = '';
     // Only clear the URL when the user explicitly picks the blank option;
     // a stale/invalid id must not wipe a param it (or load) just applied.
-    if (!id) syncCallParam('');
+    if (!id) { pendingHashCall = ''; syncCallParam(''); }
     return null;
   }
   if (callSel) callSel.value = c.id;
@@ -296,16 +543,180 @@ function selectCall(id) {
     cap.appendChild(note);
   }
   cap.hidden = false;
+  syncHashState();
   return c;
 }
 
 callSel.addEventListener('change', () => selectCall(callSel.value));
 regionSel.addEventListener('change', applyFilters);
 funderInput.addEventListener('input', applyFilters);
+$('caltext').addEventListener('input', syncHashState);
+$('copy-link').addEventListener('click', () => { copyShareLink(); });
+$('print-summary').addEventListener('click', printSummary);
 
 function has(text, keys) {
   return keys.find((k) => text.includes(k));
 }
+
+// Plain-text snapshot of the current outline work, used by the printable
+// one-page summary: the picked call (if any) and its official link, the
+// outline sections, the evidence checklist and the criteria mapping —
+// exactly the blocks on screen, reduced to text so the sheet reads
+// cleanly on paper. Everything renders via textContent; the official
+// link appears only when it passes safeLink.
+function printSummaryText() {
+  const lines = ['Grant proposal outline', ''];
+  const call = CALLS.find((x) => x.id === (callSel.value || ''));
+  if (call) {
+    lines.push('Working from the public call: ' + call.title + ' \u2014 ' + call.funder +
+      ', deadline ' + call.deadline + '.');
+    const href = safeLink(call.url);
+    if (href) lines.push('Official call page: ' + href);
+    lines.push('');
+  }
+  lines.push('Outline (' + OUTLINE.length + ' sections)', '');
+  OUTLINE.forEach(([name, wc], i) => {
+    lines.push((i + 1) + '. ' + name + ' (' + wc + ' words)');
+  });
+  lines.push('', 'Required evidence & attachments', '');
+  for (const a of ALWAYS_EVIDENCE) lines.push('- [ ] ' + a + ' (always)');
+  const text = ($('caltext').value || '').toLowerCase();
+  for (const [keys, item] of EVIDENCE) {
+    const hit = has(text, keys);
+    if (hit) lines.push('- [ ] ' + item + ' (matched by \u201C' + hit + '\u201D)');
+  }
+  lines.push('', 'Evaluation criteria mapping', '');
+  let any = false;
+  for (const [keys, [name, where]] of CRITERIA) {
+    const hit = has(text, keys);
+    if (!hit) continue;
+    any = true;
+    lines.push('- ' + name + ' \u2192 ' + where + ' (matched by \u201C' + hit + '\u201D)');
+  }
+  if (!any) {
+    lines.push('No explicit scoring criteria detected in the call text — open the official call and map its published criteria here.');
+  }
+  return lines.join('\n');
+}
+
+function renderPrintSummary() {
+  const area = $('printArea');
+  if (!area) return;
+  area.textContent = '';
+  const generated = !($('results').hidden);
+  const h = document.createElement('h2');
+  h.textContent = 'Grant proposal outline';
+  area.appendChild(h);
+  const picked = CALLS.find((x) => x.id === (callSel.value || ''));
+  const meta = document.createElement('p');
+  meta.className = 'stats';
+  meta.textContent = picked
+    ? 'Working from the public call: ' + picked.title + ' \u2014 ' + picked.funder +
+      ', deadline ' + picked.deadline + '.'
+    : 'Pasted call text (no public call picked).';
+  area.appendChild(meta);
+  if (!generated) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Nothing generated yet — pick a public call or paste your own call text, ' +
+      'then press Generate outline. This one-page summary fills in here once an outline exists.';
+    area.appendChild(empty);
+    const btn = $('print-summary');
+    if (btn) btn.disabled = true;
+    return;
+  }
+  const btn = $('print-summary');
+  if (btn) btn.disabled = false;
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const headRow = document.createElement('tr');
+  ['Section', 'Suggested words', 'What it should answer'].forEach((label) => {
+    const th = document.createElement('th');
+    th.textContent = label;
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  OUTLINE.forEach(([name, wc, guide]) => {
+    const tr = document.createElement('tr');
+    [name, wc, guide].forEach((txt) => {
+      const td = document.createElement('td');
+      td.textContent = String(txt);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  area.appendChild(table);
+
+  const evHead = document.createElement('h3');
+  evHead.textContent = 'Required evidence & attachments';
+  area.appendChild(evHead);
+  const evList = document.createElement('ul');
+  for (const a of ALWAYS_EVIDENCE) {
+    const li = document.createElement('li');
+    li.textContent = a + ' (always)';
+    evList.appendChild(li);
+  }
+  const text = ($('caltext').value || '').toLowerCase();
+  for (const [keys, item] of EVIDENCE) {
+    const hit = has(text, keys);
+    if (!hit) continue;
+    const li = document.createElement('li');
+    li.textContent = item + ' (matched by \u201C' + hit + '\u201D)';
+    evList.appendChild(li);
+  }
+  area.appendChild(evList);
+
+  const critHead = document.createElement('h3');
+  critHead.textContent = 'Evaluation criteria mapping';
+  area.appendChild(critHead);
+  const critList = document.createElement('ul');
+  let anyCrit = false;
+  for (const [keys, [name, where]] of CRITERIA) {
+    const hit = has(text, keys);
+    if (!hit) continue;
+    anyCrit = true;
+    const li = document.createElement('li');
+    li.textContent = name + ' \u2192 ' + where + ' (matched by \u201C' + hit + '\u201D)';
+    critList.appendChild(li);
+  }
+  if (!anyCrit) {
+    const li = document.createElement('li');
+    li.textContent = 'No explicit scoring criteria detected in the call text — open the official call and map its published criteria here.';
+    critList.appendChild(li);
+  }
+  area.appendChild(critList);
+
+  const href = picked ? safeLink(picked.url) : '';
+  if (href) {
+    const src = document.createElement('p');
+    src.className = 'stats';
+    src.textContent = 'Official call page: ' + href;
+    area.appendChild(src);
+  }
+  const foot = document.createElement('p');
+  foot.className = 'stats';
+  foot.textContent = 'Generated at dulabx-company.github.io/labs/grant-proposal-outline/. ' +
+    'Confirm every requirement on the official funder page before you apply.';
+  area.appendChild(foot);
+}
+
+// Regenerate the sheet from the current screen, then print. With nothing
+// generated yet this refuses honestly with the reason on screen — never
+// a silent blank printout.
+function printSummary() {
+  renderPrintSummary();
+  const status = $('shareNote');
+  if ($('results').hidden) {
+    if (status) status.textContent = 'Generate an outline first — nothing to print yet.';
+    return { ok: false };
+  }
+  if (status) status.textContent = 'Opening the print view for your one-page outline summary.';
+  if (typeof window !== 'undefined' && window.print) window.print();
+  return { ok: true };
+}
+
 
 function generate() {
   const text = ($('caltext').value || '').toLowerCase();
@@ -374,6 +785,8 @@ function generate() {
   $('copy').hidden = false;
   $('md').hidden = false;
   $('print').hidden = false;
+  renderPrintSummary();
+  syncHashState();
 }
 
 $('print').addEventListener('click', () => window.print());
@@ -483,7 +896,7 @@ function loadLive() {
       fillCalls(items);
       const status = $('status');
       if (status) status.textContent = 'Showing live GrantScout calls (' + CALLS.length + ').';
-      const deepLinkId = pendingDeepLink || previousId;
+      const deepLinkId = pendingDeepLink || pendingHashCall || previousId;
       if (deepLinkId && CALLS.some((x) => x.id === deepLinkId)) selectCall(deepLinkId);
       return CALLS;
     })
@@ -495,7 +908,8 @@ function loadLive() {
       }
       const status = $('status');
       if (status) status.textContent = 'Live GrantScout feed unavailable — showing the bundled copy (' + CALLS.length + ' calls).';
-      if (pendingDeepLink && CALLS.some((x) => x.id === pendingDeepLink)) selectCall(pendingDeepLink);
+      const fallbackPick = pendingDeepLink || pendingHashCall;
+      if (fallbackPick && CALLS.some((x) => x.id === fallbackPick)) selectCall(fallbackPick);
       return CALLS;
     });
 }
@@ -506,8 +920,25 @@ pendingDeepLink = (() => {
     return '';
   }
 })();
+// A pasted/changed hash while this page is already open re-applies the
+// shared setup, so following a shared link into an open page lands on
+// the same outline — the sibling shortlists' shape. A hash without this
+// tool's keys leaves the current work untouched.
+try {
+  if (typeof window !== 'undefined' && window && window.addEventListener) {
+    window.addEventListener('hashchange', () => {
+      if (applyHashState(currentHash())) {
+        if (pendingDeepLink && CALLS.some((x) => x.id === pendingDeepLink)) selectCall(pendingDeepLink);
+      }
+    });
+  }
+} catch (_) { /* no event target: load-time handling below still applies */ }
+const initiallyShared = hashState();
 const applied = pendingDeepLink ? applyCallDeepLink(currentSearch()) : null;
 if (applied && !pendingDeepLink) pendingDeepLink = '';
+if (initiallyShared && !applied) applyHashState(currentHash());
+else fillCalls(CALLS);
+renderPrintSummary();
 const livePromise = loadLive();
 
 // Exposed for the regression tests (tests.match.js).
@@ -523,4 +954,15 @@ window.ProposalOutline = {
   outlineMarkdown,
   mdFilename,
   downloadMarkdown,
+  hashState,
+  encodeHashState,
+  cleanHashText,
+  cleanHashCall,
+  currentHashState,
+  shareUrlFor,
+  applyHashState,
+  copyShareLink,
+  printSummary,
+  printSummaryText,
+  renderPrintSummary,
 };
