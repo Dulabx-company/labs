@@ -96,17 +96,21 @@ if (inline) {
       dispatchEvent(ev) { (this.handlers[ev.type] || []).forEach(fn => fn(ev)); } };
   }
   const els = {};
-  const ids = ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results', 'copyStatus', 'search', 'reset', 'copy', 'detail', 'snapshotNote', 'countryLanding', 'countryLinks'];
+  const ids = ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results', 'copyStatus', 'search', 'reset', 'copy', 'detail', 'snapshotNote', 'countryLanding', 'countryLinks', 'copy-link', 'print-summary', 'shareNote', 'printArea'];
   ids.forEach(id => { els[id] = makeEl(); });
+  const windowHandlers = {};
+  const sandboxWindow = { EU_PARTNERS: partners,
+    addEventListener(type, fn) { (windowHandlers[type] = windowHandlers[type] || []).push(fn); },
+    fireEvent(type) { (windowHandlers[type] || []).slice().forEach((fn) => fn({ type })); } };
   const document = { getElementById: id => els[id] || (els[id] = makeEl()),
     createElement: () => makeEl(),
     createTextNode: (txt) => { const n = makeEl(); n.textContent = String(txt); return n; },
     execCommand: () => false,
     body: { appendChild() {}, removeChild() {} } };
   // URLSearchParams is a Web global, not a JS built-in, so the vm context needs it injected.
-  const sandbox = { window: { EU_PARTNERS: partners }, document, navigator: {}, console,
+  const sandbox = { window: sandboxWindow, document, navigator: {}, console,
     URLSearchParams,
-    location: { pathname: '/', search: '', href: '/' },
+    location: { pathname: '/', search: '', hash: '', origin: 'https://dulabx-company.github.io', href: '/' },
     history: { calls: [], replaceState(_s, _t, url) { this.calls.push(url); } } };
   const vmCtx = vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(__dirname + '/partners.js', 'utf8'), vmCtx);
@@ -119,7 +123,7 @@ if (inline) {
   // cardElement and safeUrl are declared in the inline script's scope; re-run
   // it in a sandbox that exposes them by wrapping the source in an export.
   const exported = vm.runInContext(
-    '(function(){' + inline[1] + '; return {cardElement: cardElement, safeUrl: safeUrl, render: render, copyNames: copyNames, readUrlFilters: readUrlFilters, syncUrl: syncUrl, projectIdOf: projectIdOf, projectPartners: projectPartners, partnersByOrg: partnersByOrg, renderDetail: renderDetail, requestedDetail: requestedDetail, snapshotNoteText: snapshotNoteText, countryLink: countryLink, resolveCountry: resolveCountry, partnersByCountry: partnersByCountry, renderCountryLanding: renderCountryLanding, renderCountryLinks: renderCountryLinks};})()',
+    '(function(){' + inline[1] + '; return {cardElement: cardElement, safeUrl: safeUrl, render: render, copyNames: copyNames, copyLink: copyLink, shareUrl: shareUrl, renderPrintSummary: renderPrintSummary, readUrlFilters: readUrlFilters, syncUrl: syncUrl, projectIdOf: projectIdOf, projectPartners: projectPartners, partnersByOrg: partnersByOrg, renderDetail: renderDetail, requestedDetail: requestedDetail, snapshotNoteText: snapshotNoteText, countryLink: countryLink, resolveCountry: resolveCountry, partnersByCountry: partnersByCountry, renderCountryLanding: renderCountryLanding, renderCountryLinks: renderCountryLinks};})()',
     vmCtx);
   check('cardElement is exposed by the page script', typeof exported.cardElement === 'function');
 
@@ -198,7 +202,8 @@ if (inline) {
     check('copy handler reports nothing to copy on an empty result', copied === null &&
       els.copyStatus.textContent === 'Nothing to copy.');
 
-    // 6. Shared search: filters are written to the URL and restored on reload.
+    // 6. Shared search: filters live in the URL hash and are restored on
+    //    reload; legacy query params stay readable as a fallback.
     const expectedQs = new URLSearchParams({
       country: 'Germany', type: 'Research Organisations', sme: 'true', topic: 'marine'
     }).toString();
@@ -206,40 +211,58 @@ if (inline) {
     els.activityType.value = 'Research Organisations';
     els.smeFilter.value = 'true';
     els.topic.value = 'marine';
+    sandbox.location.search = ''; sandbox.location.hash = '';
     exported.render();
-    check('render() writes the active filters to the URL',
-      sandbox.history.calls[sandbox.history.calls.length - 1] === '/?' + expectedQs);
+    check('render() writes the active filters to the URL hash',
+      sandbox.history.calls[sandbox.history.calls.length - 1] === '/#' + expectedQs);
+    check('render() never writes filters to the query string',
+      sandbox.history.calls[sandbox.history.calls.length - 1].indexOf('?') === -1);
 
     els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
-    sandbox.location.search = '?' + expectedQs;
+    sandbox.location.search = ''; sandbox.location.hash = '#' + expectedQs;
     exported.readUrlFilters();
-    check('readUrlFilters restores a shared search from the URL',
+    check('readUrlFilters restores a shared search from the hash',
       els.country.value === 'Germany' && els.activityType.value === 'Research Organisations' &&
       els.smeFilter.value === 'true' && els.topic.value === 'marine');
 
-    els.country.value = '';
+    els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+    sandbox.location.search = '?' + expectedQs; sandbox.location.hash = '';
+    exported.readUrlFilters();
+    check('readUrlFilters still restores a legacy shared search from the query',
+      els.country.value === 'Germany' && els.activityType.value === 'Research Organisations' &&
+      els.smeFilter.value === 'true' && els.topic.value === 'marine');
+
+    // hash wins per field over the query; a field absent from the hash falls back
+    els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+    sandbox.location.search = '?country=France&sme=true'; sandbox.location.hash = '#country=Germany';
+    exported.readUrlFilters();
+    check('hash country beats query country, absent fields fall back',
+      els.country.value === 'Germany' && els.smeFilter.value === 'true');
+
+    els.country.value = ''; sandbox.location.hash = '';
     sandbox.location.search = '?country=Atlantis';
     exported.readUrlFilters();
     check('readUrlFilters ignores a country that is not in the data', els.country.value === '');
 
     // 6b. Topic restore is clamped: control chars stripped, capped at 120 chars.
     els.topic.value = '';
-    sandbox.location.search = '?topic=' + encodeURIComponent('\u0001\u0007' + 'x'.repeat(500));
+    sandbox.location.search = ''; sandbox.location.hash = '#topic=' + encodeURIComponent('\u0001\u0007' + 'x'.repeat(500));
     exported.readUrlFilters();
     check('topic restore strips control chars and caps at 120 chars',
       els.topic.value.length === 120 && !/[\u0000-\u001f\u007f]/.test(els.topic.value) && els.topic.value === 'x'.repeat(120));
     els.topic.value = '';
-    sandbox.location.search = '?topic=' + encodeURIComponent('marine biology');
+    sandbox.location.hash = '#topic=' + encodeURIComponent('marine biology');
     exported.readUrlFilters();
     check('short clean topic restores unchanged', els.topic.value === 'marine biology');
     els.topic.value = '';
-    sandbox.location.search = '?country=France';
+    sandbox.location.hash = ''; sandbox.location.search = '?country=France';
     exported.readUrlFilters();
     check('empty topic leaves the input empty', els.topic.value === '');
 
     els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+    sandbox.location.search = ''; sandbox.location.hash = '';
     exported.render();
-    check('clearing the filters clears the URL query',
+    check('clearing the filters clears the URL hash',
       sandbox.history.calls[sandbox.history.calls.length - 1] === '/');
 
     // 7. ISO country codes: ?country=DE (any case) resolves to the German
@@ -270,13 +293,13 @@ if (inline) {
     els.country.value = 'France';
     els.topic.value = '';
     (els.country.handlers.change || []).forEach(fn => fn());
-    check('changing the country select writes the URL without Search',
-      sandbox.history.calls[sandbox.history.calls.length - 1] === '/?' + new URLSearchParams({ country: 'France' }).toString());
+    check('changing the country select writes the hash without Search',
+      sandbox.history.calls[sandbox.history.calls.length - 1] === '/#' + new URLSearchParams({ country: 'France' }).toString());
     els.activityType.value = 'Research Organisations';
     els.country.value = 'Germany';
     (els.activityType.handlers.change || []).forEach(fn => fn());
-    check('changing the type select writes the URL without Search',
-      sandbox.history.calls[sandbox.history.calls.length - 1] === '/?' +
+    check('changing the type select writes the hash without Search',
+      sandbox.history.calls[sandbox.history.calls.length - 1] === '/#' +
       new URLSearchParams({ country: 'Germany', type: 'Research Organisations' }).toString());
     // 9. ID relationships: known project/org ids resolve, unknown ids are
     //    empty ("404 empty"); a detail landing shows partners / projects.
@@ -373,17 +396,27 @@ if (inline) {
     const cl3 = exported.renderCountryLanding();
     check('lowercase ISO country landing ?country=fr lands on France',
       cl3.country === 'France' && cl3.count === partners.filter(p => p.country === 'France').length);
-    // shareable URL round-trip: render() writes the country, readUrlFilters + landing restore it
+    // shareable URL round-trip: render() writes the country to the hash,
+    // readUrlFilters + landing restore it
     els.country.value = 'Germany'; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+    sandbox.location.search = ''; sandbox.location.hash = '';
     exported.render();
     const written = sandbox.history.calls[sandbox.history.calls.length - 1];
-    check('render() writes ?country=Germany for a country filter', written.indexOf('country=Germany') !== -1);
-    sandbox.location.search = written.slice(written.indexOf('?'));
+    check('render() writes #country=Germany for a country filter', written === '/#country=Germany');
+    sandbox.location.search = '';
+    sandbox.location.hash = written.slice(written.indexOf('#'));
     els.country.value = '';
     exported.readUrlFilters();
     const cl4 = exported.renderCountryLanding();
-    check('URL round-trip: written country link restores the same landing',
+    check('URL round-trip: written hash link restores the same landing',
       els.country.value === 'Germany' && cl4.country === 'Germany' && cl4.count === cl1.count);
+    // a legacy query-written link still round-trips through the fallback
+    sandbox.location.hash = ''; sandbox.location.search = '?country=Germany';
+    els.country.value = '';
+    exported.readUrlFilters();
+    const cl4b = exported.renderCountryLanding();
+    check('legacy ?country= link still restores the same landing',
+      els.country.value === 'Germany' && cl4b.country === 'Germany' && cl4b.count === cl1.count);
     sandbox.location.search = '?country=Atlantis';
     const cl5 = exported.renderCountryLanding();
     check('unknown country landing is an explicit empty state, not a fabricated partner',
@@ -409,23 +442,99 @@ if (inline) {
     sandbox.location.search = '';
     els.countryLanding.children = []; els.countryLanding.textContent = '';
 
-    // 12. Docstring country-code count (Yuji review of labs #45): the count in
-    //     build_partners.py's selection note must match ISO_TO_NAME, so the two
-    //     never drift apart again. The 47 codes: EU-27 plus IS, NO, LI, CH,
-    //     UK, ME, MK, RS, TR, BA, XK, AL, AM, GE, MD, UA, TN, IL, FO, GL.
-    const bpSrc = fs.readFileSync(__dirname + '/build_partners.py', 'utf8');
-    const docM = bpSrc.match(/EU-27 \+ associated countries \((\d+) codes\)/);
-    check('build_partners.py docstring states the code count', !!docM);
-    const isoBlock = bpSrc.match(/ISO_TO_NAME = \{([\s\S]*?)\n\}/);
-    check('ISO_TO_NAME dict is present in build_partners.py', !!isoBlock);
-    if (isoBlock) {
-      const codes = [...isoBlock[1].matchAll(/'([A-Z]{2})':/g)].map(m => m[1]);
-      check('ISO_TO_NAME holds EU-27 + 20 associated = 47 codes', codes.length === 47);
-      check('ISO_TO_NAME keeps EU-27', ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','EL','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE'].every(c => codes.includes(c)));
-      check('ISO_TO_NAME keeps the 20 associated codes', ['IS','NO','LI','CH','UK','ME','MK','RS','TR','BA','XK','AL','AM','GE','MD','UA','TN','IL','FO','GL'].every(c => codes.includes(c)));
-      check('docstring count matches ISO_TO_NAME size', !!docM && Number(docM[1]) === codes.length);
-    }
-    finish();
+    // 13. Hash share link: copy button, hashchange re-apply, print summary.
+    // A malformed hash (bad encoding, unknown values, control chars) is
+    // ignored safely and never blocks the first render.
+    els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+    sandbox.location.search = '';
+    sandbox.location.hash = '#country=%E0%A4%A&type=Nope&sme=maybe&topic=%01%02hi';
+    exported.readUrlFilters();
+    exported.render();
+    check('malformed hash values are ignored safely',
+      els.country.value === '' && els.activityType.value === '' && els.smeFilter.value === '' &&
+      els.topic.value === 'hi');
+    check('malformed hash still renders the unfiltered snapshot',
+      textOf(els.list).indexOf(partners[0].name) !== -1);
+    check('malformed hash is cleaned out of the URL on render',
+      sandbox.history.calls[sandbox.history.calls.length - 1] === '/#topic=hi');
+
+    sandbox.location.hash = '#///not-a-query%%%';
+    exported.readUrlFilters();
+    exported.render();
+    check('garbage hash that is not a query string never throws or empties the list',
+      textOf(els.list).indexOf(partners[0].name) !== -1);
+
+    // copy-link: copies the current share URL (origin + path + hash filters)
+    els.country.value = 'Germany'; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+    sandbox.location.search = ''; sandbox.location.hash = '';
+    sandbox.navigator = { clipboard: { writeText: t => { copied = t; return Promise.resolve(); } } };
+    copied = null;
+    return Promise.resolve(exported.copyLink()).then(() => {
+      check('copy-link copies the hash share URL',
+        copied === 'https://dulabx-company.github.io/#country=Germany');
+      check('copy-link reports the copy', els.shareNote.textContent === 'Link copied.');
+
+      // a pasted hash re-applies on hashchange without a reload
+      els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+      sandbox.location.search = '';
+      sandbox.location.hash = '#country=France&sme=true';
+      sandboxWindow.fireEvent('hashchange');
+      const franceSme = partners.filter(p => p.country === 'France' && p.sme === true);
+      check('hashchange re-applies a pasted share link',
+        els.country.value === 'France' && els.smeFilter.value === 'true' &&
+        els.stats.textContent === franceSme.length + ' partner' + (franceSme.length !== 1 ? 's' : '') + ' found');
+
+      // print summary mirrors the on-screen search as plain text rows
+      els.country.value = 'Germany'; els.activityType.value = ''; els.smeFilter.value = 'true'; els.topic.value = '';
+      sandbox.location.hash = '';
+      els.printArea.children = []; els.printArea.textContent = '';
+      exported.render();
+      let printText = textOf(els.printArea);
+      check('print summary names the search and its filters',
+        printText.indexOf('EU Partner Finder — search summary') !== -1 &&
+        printText.indexOf('Country: Germany') !== -1 && printText.indexOf('SME: SMEs only') !== -1);
+      check('print summary rows carry name, country, programme and CORDIS id',
+        (() => {
+          const rows = partners.filter(p => p.country === 'Germany' && p.sme === true);
+          const first = rows[0];
+          const cordisId = (first.projectUrl.match(/\/project\/id\/(\d+)$/) || [])[1];
+          return rows.length > 0 && printText.indexOf(first.name) !== -1 &&
+            printText.indexOf('Germany') !== -1 && printText.indexOf(first.programme) !== -1 &&
+            printText.indexOf(cordisId) !== -1;
+        })());
+      check('print summary excludes non-matching partners',
+        printText.indexOf('NEW SOCKS') === -1);
+      check('print summary is enabled when it has rows', els['print-summary'].disabled === false);
+      els.topic.value = 'zzzz-no-such-topic';
+      exported.render();
+      printText = textOf(els.printArea);
+      check('print summary is honest when it matches nothing',
+        printText.indexOf('0 partners found.') !== -1 &&
+        printText.indexOf('No partners match these filters') !== -1);
+      check('print summary is disabled on an empty summary', els['print-summary'].disabled === true);
+      els.topic.value = '';
+      exported.render();
+      check('print summary re-enables after the filter clears', els['print-summary'].disabled === false);
+      sandbox.location.search = ''; sandbox.location.hash = '';
+
+      // 12. Docstring country-code count (Yuji review of labs #45): the count in
+      //     build_partners.py's selection note must match ISO_TO_NAME, so the two
+      //     never drift apart again. The 47 codes: EU-27 plus IS, NO, LI, CH,
+      //     UK, ME, MK, RS, TR, BA, XK, AL, AM, GE, MD, UA, TN, IL, FO, GL.
+      const bpSrc = fs.readFileSync(__dirname + '/build_partners.py', 'utf8');
+      const docM = bpSrc.match(/EU-27 \+ associated countries \((\d+) codes\)/);
+      check('build_partners.py docstring states the code count', !!docM);
+      const isoBlock = bpSrc.match(/ISO_TO_NAME = \{([\s\S]*?)\n\}/);
+      check('ISO_TO_NAME dict is present in build_partners.py', !!isoBlock);
+      if (isoBlock) {
+        const codes = [...isoBlock[1].matchAll(/'([A-Z]{2})':/g)].map(m => m[1]);
+        check('ISO_TO_NAME holds EU-27 + 20 associated = 47 codes', codes.length === 47);
+        check('ISO_TO_NAME keeps EU-27', ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','EL','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE'].every(c => codes.includes(c)));
+        check('ISO_TO_NAME keeps the 20 associated codes', ['IS','NO','LI','CH','UK','ME','MK','RS','TR','BA','XK','AL','AM','GE','MD','UA','TN','IL','FO','GL'].every(c => codes.includes(c)));
+        check('docstring count matches ISO_TO_NAME size', !!docM && Number(docM[1]) === codes.length);
+      }
+      finish();
+    });
   });
 } else {
   finish();
