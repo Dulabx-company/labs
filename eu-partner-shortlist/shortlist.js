@@ -9,6 +9,13 @@
 // (key SHORTLIST_KEY); nothing leaves the browser, there is no account,
 // no server and no tracking.
 //
+// A share link (#shortlist=<id>,<id>) carries the ticked ids in the URL
+// hash — the hash is never sent to a server. On load, a shared hash wins
+// over the browser-local ticks (unknown ids are silently ignored).
+// Ticks also keep the address-bar hash in sync live (replaceState, no
+// history entries), and a hashchange while the page is open (a pasted
+// link) re-applies the shared ids the same way.
+//
 // Rendering is textContent-only (never innerHTML with feed data). Only
 // absolute https:// URLs without embedded credentials become links.
 // CSV fields are quoted/escaped and a leading formula character
@@ -188,6 +195,124 @@ function clearSelectionStorage() {
   try { store.removeItem(SHORTLIST_KEY); } catch (e) { /* nothing to remove */ }
 }
 
+// --- Shareable link (#shortlist=<id>,<id>) — encoded in the URL hash ---
+
+var SHARE_PARAM = 'shortlist=';
+var SHARE_MAX_IDS = 200;
+var SHARE_ID_RE = /^[A-Za-z0-9._-]+$/;
+
+// Only ids the hash can honestly carry: non-empty strings made of the
+// characters organisation ids use (CORDIS ids are digits; no comma,
+// slash, space or control chars), deduped in first-seen order and capped
+// so a pasted mega-link cannot spin the page. Everything else drops.
+function cleanShareIds(ids) {
+  var seen = {};
+  var out = [];
+  (ids || []).forEach(function (id) {
+    var s = String(id == null ? '' : id).trim();
+    if (!SHARE_ID_RE.test(s)) return;
+    if (seen[s]) return;
+    seen[s] = true;
+    out.push(s);
+  });
+  return out.slice(0, SHARE_MAX_IDS);
+}
+
+function encodeShareHash(ids) {
+  var clean = cleanShareIds(ids);
+  return clean.length ? '#' + SHARE_PARAM + clean.map(encodeURIComponent).join(',') : '';
+}
+
+// Parse a location.hash value (with or without the leading '#'). Returns
+// null when the hash carries no shortlist param at all — the caller then
+// falls back to the browser-local shortlist. A present-but-empty or
+// malformed param decodes to an empty list. Each token is URI-decoded
+// (a bad escape drops that token only) and cleaned like encodeShareHash.
+function decodeShareHash(hash) {
+  var s = typeof hash === 'string' ? hash : '';
+  if (s.charAt(0) === '#') s = s.slice(1);
+  if (s.indexOf(SHARE_PARAM) !== 0) return null;
+  var rest = s.slice(SHARE_PARAM.length);
+  var amp = rest.indexOf('&');
+  if (amp !== -1) rest = rest.slice(0, amp);
+  if (!rest) return [];
+  var decoded = [];
+  rest.split(',').forEach(function (tok) {
+    try { decoded.push(decodeURIComponent(tok)); } catch (e) { /* drop token */ }
+  });
+  return cleanShareIds(decoded);
+}
+
+function currentHash() {
+  try {
+    if (typeof location !== 'undefined' && location && typeof location.hash === 'string') {
+      return location.hash;
+    }
+  } catch (e) { /* fall through */ }
+  return '';
+}
+
+// Keep only shared ids present in the snapshot; order follows the snapshot.
+function knownShareIds(ids) {
+  var wanted = {};
+  (ids || []).forEach(function (id) { wanted[String(id)] = true; });
+  var out = [];
+  allPartners().forEach(function (p) {
+    var id = String(p && p.id);
+    if (wanted[id] && out.indexOf(id) === -1) out.push(id);
+  });
+  return out;
+}
+
+function shareUrlFor(ids) {
+  var hash = encodeShareHash(ids);
+  var here = '';
+  try {
+    if (typeof location !== 'undefined' && location && typeof location.href === 'string' && location.href) {
+      here = location.href.split('#', 1)[0];
+    }
+  } catch (e) { /* fall through */ }
+  return (here || 'https://dulabx-company.github.io/labs/eu-partner-shortlist/') + hash;
+}
+
+function setShareHash(ids) {
+  var hash = encodeShareHash(ids);
+  try {
+    if (typeof history !== 'undefined' && history && history.replaceState) {
+      var url = (typeof location !== 'undefined' && location) ? location.pathname + location.search + hash : hash;
+      history.replaceState(history.state || null, '', url);
+      return true;
+    }
+  } catch (e) { /* fall through */ }
+  try {
+    if (typeof location !== 'undefined' && location) location.hash = hash;
+  } catch (e) { /* fall through */ }
+  return false;
+}
+
+function applyShareIds(ids) {
+  selectedIds = knownShareIds(cleanShareIds(ids));
+  saveSelection(selectedIds);
+  renderAll();
+  return selectedIds.slice();
+}
+
+// Keep the address-bar hash carrying the current ticks live, so copying
+// the page URL at any moment shares exactly what is ticked. Known ids
+// only; an empty shortlist drops the param. replaceState adds no history.
+function syncShareHashToTicks() {
+  return setShareHash(knownShareIds(selectedIds));
+}
+
+// Re-apply a shared hash that changed while the page is open (pasted
+// link, back/forward). A hash without the shortlist param (plain anchor,
+// or no hash) leaves the ticks untouched. Returns null if ignored.
+function applySharedHashChange(hash) {
+  var shared = decodeShareHash(typeof hash === 'string' ? hash : currentHash());
+  if (shared === null) return null;
+  return applyShareIds(shared);
+}
+
 // --- Page state and DOM (all guarded so the pure helpers test headlessly) ---
 
 var selectedIds = loadSelection();
@@ -231,6 +356,7 @@ function linkOrText(value, href) {
 function toggleSelection(id) {
   selectedIds = toggleId(selectedIds, id);
   var saved = saveSelection(selectedIds);
+  syncShareHashToTicks();
   renderAll();
   return { ids: selectedIds.slice(), saved: saved };
 }
@@ -238,6 +364,7 @@ function toggleSelection(id) {
 function clearSelection() {
   selectedIds = [];
   clearSelectionStorage();
+  setShareHash([]);
   renderAll();
   var status = el('exportStatus');
   if (status) status.textContent = 'Shortlist cleared.';
@@ -338,6 +465,8 @@ function renderShortlist() {
   if (countEl) {
     countEl.textContent = rows.length + ' selected';
   }
+  var shareBtn = el('copyShare');
+  if (shareBtn) shareBtn.disabled = rows.length === 0;
   var box = el('shortlistList');
   if (box) {
     box.textContent = '';
@@ -512,6 +641,53 @@ function printShortlist() {
   return { ok: true, rows: n };
 }
 
+// Copy the share link: clipboard API first, a hidden textarea +
+// execCommand('copy') fallback for older browsers / non-secure contexts,
+// and a prompt showing the link if copying still fails — the reader is
+// never left without a way to share. Returns a promise resolving to
+// {ok, url}; with nothing ticked it refuses like the exports do.
+function copyShareLink() {
+  var rows = selectedPartners(allPartners(), selectedIds);
+  var status = el('exportStatus');
+  if (!rows.length) {
+    if (status) status.textContent = 'Tick at least one partner to share.';
+    return Promise.resolve({ ok: false });
+  }
+  var url = shareUrlFor(selectedIds);
+  setShareHash(selectedIds);
+  function done(method) {
+    if (status) {
+      status.textContent = 'Share link copied (' + method + ') — ' + rows.length +
+        ' partner' + (rows.length === 1 ? '' : 's') + ' ticked.';
+    }
+    return { ok: true, url: url };
+  }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = url;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    if (document.body && document.body.appendChild) document.body.appendChild(ta);
+    if (ta.select) ta.select();
+    var ok = false;
+    try { ok = !!(document.execCommand && document.execCommand('copy')); } catch (e) { ok = false; }
+    if (ta.remove) ta.remove();
+    if (ok) return done('clipboard');
+    if (typeof window !== 'undefined' && typeof window.prompt === 'function') {
+      window.prompt('Copy your share link:', url);
+    }
+    if (status) status.textContent = 'Copy the share link from the prompt.';
+    return { ok: false, url: url };
+  }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(url).then(function () { return done('clipboard'); }, fallback);
+    }
+  } catch (e) { /* fall through to the textarea fallback */ }
+  return Promise.resolve(fallback());
+}
+
 function populateSelect(id, values) {
   var sel = el(id);
   if (!sel) return;
@@ -557,13 +733,32 @@ function init() {
 
   var exportBtn = el('exportCsv');
   if (exportBtn) exportBtn.addEventListener('click', exportSelectedCsv);
+  var shareBtn = el('copyShare');
+  if (shareBtn) shareBtn.addEventListener('click', function () { copyShareLink(); });
   var printBtn = el('printSummary');
   if (printBtn) printBtn.addEventListener('click', printShortlist);
   var clearBtn = el('clearShortlist');
   if (clearBtn) clearBtn.addEventListener('click', clearSelection);
 
-  renderAll();
+  // A share link wins over the browser-local ticks on load (unknown ids
+  // ignored); without one, the saved ticks stand and the hash syncs.
+  var shared = decodeShareHash(currentHash());
+  if (shared !== null) {
+    applyShareIds(shared);
+  } else {
+    syncShareHashToTicks();
+    renderAll();
+  }
 }
+
+// A share link pasted (or navigated to) while this page is already open
+// re-applies its ticks instead of needing a reload. Plain anchors and
+// hashes without the shortlist param are ignored by applySharedHashChange.
+try {
+  if (typeof window !== 'undefined' && window && window.addEventListener) {
+    window.addEventListener('hashchange', function () { applySharedHashChange(); });
+  }
+} catch (e) { /* no event target: load-time handling in init() still applies */ }
 
 init();
 
@@ -592,6 +787,16 @@ var api = {
   getSelectedIds: function () { return selectedIds.slice(); },
   exportSelectedCsv: exportSelectedCsv,
   printShortlist: printShortlist,
+  encodeShareHash: encodeShareHash,
+  decodeShareHash: decodeShareHash,
+  cleanShareIds: cleanShareIds,
+  knownShareIds: knownShareIds,
+  shareUrlFor: shareUrlFor,
+  setShareHash: setShareHash,
+  applyShareIds: applyShareIds,
+  applySharedHashChange: applySharedHashChange,
+  copyShareLink: copyShareLink,
+  pendingShare: function () { return decodeShareHash(currentHash()); },
   renderAll: renderAll,
   renderResults: renderResults,
   renderShortlist: renderShortlist,

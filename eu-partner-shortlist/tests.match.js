@@ -3,8 +3,10 @@
 // Covers: filtering over the real CORDIS snapshot (via the Partner
 // Finder's partners.js), ticking a partner, the CSV export (headers,
 // quoting, formula neutralisation, https-only links), the printable
-// one-page summary text, browser-local persistence, and textContent-only
-// rendering of hostile feed data.
+// one-page summary text, browser-local persistence, textContent-only
+// rendering of hostile feed data, and share links in the URL hash
+// (#shortlist=<id>,<id>: codec round-trip, load-time apply, Copy share
+// link, live hash sync, hashchange re-apply).
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -35,6 +37,9 @@ function makeEl(tag) {
     children: [],
     handlers: {},
     attrs: {},
+    disabled: false,
+    remove() { this.removed = true; },
+    select() { this.selected = true; },
     append(...kids) { this.children.push(...kids); },
     appendChild(c) { this.children.push(c); return c; },
     setAttribute(k, v) { this.attrs[k] = v; },
@@ -80,8 +85,8 @@ function boot(opts) {
   opts = opts || {};
   const els = {};
   ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results',
-   'snapshotNote', 'selectedCount', 'shortlistList', 'exportCsv', 'printSummary',
-   'clearShortlist', 'exportStatus', 'printArea', 'search', 'reset']
+   'snapshotNote', 'selectedCount', 'shortlistList', 'exportCsv', 'copyShare',
+   'printSummary', 'clearShortlist', 'exportStatus', 'printArea', 'search', 'reset']
     .forEach((id) => { els[id] = makeEl(id); });
   const body = makeEl('body');
   const document = {
@@ -89,10 +94,54 @@ function boot(opts) {
     createElement: (tag) => makeEl(tag),
     createTextNode: (t) => { const n = makeEl('#text'); n.textContent = String(t); return n; },
     body,
+    execCommandResult: true,
+    execCommand(cmd) { return this.execCommandResult; },
   };
-  const window = { printCalls: 0 };
-  window.print = () => { window.printCalls++; };
-  const sandbox = { window, document, console, URLSearchParams };
+  const replaceCalls = [];
+  const location = {
+    hash: typeof opts.hash === 'string' ? opts.hash : '',
+    href: 'https://dulabx-company.github.io/labs/eu-partner-shortlist/',
+    pathname: '/labs/eu-partner-shortlist/',
+    search: '',
+  };
+  const history = {
+    state: null,
+    replaceState(state, title, url) {
+      replaceCalls.push(String(url));
+      // Mirror a real address bar: replaceState with a new hash updates
+      // location.hash (without firing hashchange).
+      const hashAt = String(url).indexOf('#');
+      const newHash = hashAt === -1 ? '' : String(url).slice(hashAt);
+      if (newHash !== location.hash) location.hash = newHash;
+    },
+  };
+  const windowHandlers = {};
+  const window = {
+    printCalls: 0,
+    location,
+    history,
+    addEventListener(type, fn) { (windowHandlers[type] = windowHandlers[type] || []).push(fn); },
+    fireEvent(type) { (windowHandlers[type] || []).slice().forEach((fn) => fn({ type })); },
+    promptCalls: [],
+    prompt(label, value) { this.promptCalls.push([label, value]); return value; },
+    print: () => { window.printCalls++; },
+  };
+  const sandbox = { window, document, console, URLSearchParams, location, history };
+  if (opts.clipboard === 'ok') {
+    sandbox.navigator = {
+      clipboard: {
+        written: [],
+        writeText(text) { this.written.push(String(text)); return Promise.resolve(); },
+      },
+    };
+  } else if (opts.clipboard === 'reject') {
+    sandbox.navigator = {
+      clipboard: {
+        written: [],
+        writeText(text) { this.written.push(String(text)); return Promise.reject(new Error('denied')); },
+      },
+    };
+  }
   // Deliberately no Blob/URL.createObjectURL: downloadCsv must fail soft
   // and still hand back the CSV text for the status message / fallback.
   if (Object.prototype.hasOwnProperty.call(opts, 'storage')) {
@@ -114,7 +163,7 @@ function boot(opts) {
   vm.runInContext(
     fs.readFileSync(path.join(here, 'shortlist.js'), 'utf8'),
     ctx, { filename: 'shortlist.js' });
-  return { ctx, els, window, api: window.EUPartnerShortlist, storage: sandbox.localStorage, partners: window.EU_PARTNERS };
+  return { ctx, els, window, api: window.EUPartnerShortlist, storage: sandbox.localStorage, partners: window.EU_PARTNERS, location, history, replaceCalls, document, navigator: sandbox.navigator };
 }
 
 // 1. Snapshot sanity: the page reuses the Partner Finder data verbatim.
@@ -349,8 +398,147 @@ function boot(opts) {
   check('shortlist.js assigns no innerHTML', !/\.innerHTML\s*=/.test(js));
   check('page carries a print stylesheet for the summary', html.indexOf('@media print') !== -1);
   check('page links back to EU Partner Finder', html.indexOf('eu-partner-finder') !== -1);
+  check('page carries a Copy share link button', html.indexOf('id="copyShare"') !== -1 && html.indexOf('Copy share link') !== -1);
   check('page flags are labelled', html.indexOf('for="country"') === -1 || html.indexOf('id="country"') !== -1);
 }
 
-console.log(failed === 0 ? `PASS ${passed} checks` : `FAIL ${passed} passed, ${failed} failed`);
-process.exit(failed === 0 ? 0 : 1);
+async function runShare() {
+// 10. Share hash codec: encode/decode round-trips, cleans junk, caps.
+{
+  const b = boot();
+  const { api, partners } = b;
+  const id0 = String(partners[0].id), id1 = String(partners[1].id);
+  check('encodeShareHash of nothing is empty', api.encodeShareHash([]) === '');
+  check('encodeShareHash joins ids', api.encodeShareHash([id0, id1]) === '#shortlist=' + id0 + ',' + id1);
+  check('encodeShareHash dedupes and trims', api.encodeShareHash([id0, id0, ' ' + id1 + ' ', '']) === '#shortlist=' + id0 + ',' + id1);
+  check('encodeShareHash drops junk ids', api.encodeShareHash(['has space', 'a/b', 'a,b', 'a&b']) === '');
+  check('decodeShareHash round-trips', JSON.stringify(api.decodeShareHash('#shortlist=' + id0 + ',' + id1)) === JSON.stringify([id0, id1]));
+  check('decodeShareHash without # works', JSON.stringify(api.decodeShareHash('shortlist=' + id0)) === JSON.stringify([id0]));
+  check('decodeShareHash URI-decodes tokens', JSON.stringify(api.decodeShareHash('#shortlist=' + id0.replace(/[0-9]/g, (d) => '%3' + d))) === JSON.stringify([id0]));
+  check('decodeShareHash dedupes', JSON.stringify(api.decodeShareHash('#shortlist=' + id0 + ',' + id0)) === JSON.stringify([id0]));
+  check('decodeShareHash present-but-empty is []', JSON.stringify(api.decodeShareHash('#shortlist=')) === '[]');
+  check('decodeShareHash bare param is null', api.decodeShareHash('#shortlist') === null);
+  check('decodeShareHash other hash is null', api.decodeShareHash('#other=1') === null);
+  check('decodeShareHash empty is null', api.decodeShareHash('') === null);
+  check('decodeShareHash null is null', api.decodeShareHash(null) === null);
+  check('decodeShareHash bad escape drops only that token', JSON.stringify(api.decodeShareHash('#shortlist=%E0%A4%A,' + id0)) === JSON.stringify([id0]));
+  check('decodeShareHash caps at 200 ids', api.decodeShareHash('#shortlist=' + Array.from({ length: 500 }, (_, i) => 'x' + i).join(',')).length === 200);
+  check('cleanShareIds keeps clean ids only', JSON.stringify(api.cleanShareIds(['ok-1', '<script>', 'a b', 'ok_2', 'ok.3'])) === JSON.stringify(['ok-1', 'ok_2', 'ok.3']));
+  check('knownShareIds keeps snapshot order and drops ghosts',
+    JSON.stringify(api.knownShareIds([id1, 'ghost-1', id0])) === JSON.stringify([id0, id1]));
+  check('shareUrlFor appends the hash to the page URL',
+    api.shareUrlFor([id0]) === 'https://dulabx-company.github.io/labs/eu-partner-shortlist/#shortlist=' + id0);
+}
+
+// 11. A shared link applies its ticks on load; unknown ids ignored.
+{
+  const probe = boot();
+  const a = String(probe.partners[0].id), c = String(probe.partners[2].id);
+  const b = boot({ storage: { 'eu-partner-shortlist-ids': JSON.stringify([c]) }, hash: '#shortlist=' + a + ',ghost-1' });
+  check('shared link wins over saved ticks on load', JSON.stringify(b.api.getSelectedIds()) === JSON.stringify([a]));
+  check('shared link enables the Copy share button', b.els.copyShare.disabled === false);
+  check('shared link is persisted for the next visit', b.storage._dump()['eu-partner-shortlist-ids'] === JSON.stringify([a]));
+
+  const ghost = boot({ storage: {}, hash: '#shortlist=ghost-1,ghost-2' });
+  check('shared link to unknown ids starts empty', ghost.api.getSelectedIds().length === 0);
+  check('shared link to unknown ids keeps button disabled', ghost.els.copyShare.disabled === true);
+
+  const emptyHash = boot({ storage: { 'eu-partner-shortlist-ids': JSON.stringify([a]) }, hash: '#shortlist=' });
+  check('empty shared hash starts empty, not from storage', emptyHash.api.getSelectedIds().length === 0);
+
+  const noHash = boot({ storage: { 'eu-partner-shortlist-ids': JSON.stringify([a]) } });
+  check('no hash keeps browser-local ticks', JSON.stringify(noHash.api.getSelectedIds()) === JSON.stringify([a]));
+  check('no hash syncs saved ticks into the address bar', noHash.location.hash === '#shortlist=' + a);
+
+  const anchor = boot({ storage: { 'eu-partner-shortlist-ids': JSON.stringify([a]) }, hash: '#shortlist' });
+  check('plain anchor hash keeps browser-local ticks', JSON.stringify(anchor.api.getSelectedIds()) === JSON.stringify([a]));
+}
+
+// 12. Copy share link: clipboard API, execCommand fallback, prompt.
+{
+  const denied = boot({ storage: {}, clipboard: 'ok' });
+  const refused = await denied.api.copyShareLink();
+  check('copy with nothing ticked refuses honestly', refused.ok === false && refused.url === undefined &&
+    denied.els.exportStatus.textContent.indexOf('Tick at least one partner to share') !== -1);
+
+  const id0 = String(denied.partners[0].id), id2 = String(denied.partners[2].id);
+  denied.api.toggleSelection(denied.partners[0].id);
+  denied.api.toggleSelection(denied.partners[2].id);
+  const res = await denied.api.copyShareLink();
+  check('copy via clipboard reports ok', res.ok === true);
+  check('copy via clipboard wrote the share URL', denied.navigator.clipboard.written.join('|') ===
+    'https://dulabx-company.github.io/labs/eu-partner-shortlist/#shortlist=' + id0 + ',' + id2);
+  check('copy status names the tick count', denied.els.exportStatus.textContent.indexOf('Share link copied') !== -1 &&
+    denied.els.exportStatus.textContent.indexOf('2 partners') !== -1);
+  check('copy syncs the address-bar hash', denied.location.hash === '#shortlist=' + id0 + ',' + id2);
+  check('shareUrlFor matches the copied URL', denied.api.shareUrlFor(denied.api.getSelectedIds()) === res.url);
+  const reopened = boot({ storage: {}, hash: denied.location.hash });
+  check('reopened share link restores the same ticks', JSON.stringify(reopened.api.getSelectedIds()) === JSON.stringify(denied.api.getSelectedIds()));
+
+  const viaExec = boot({ storage: {}, clipboard: 'reject' });
+  viaExec.document.execCommandResult = true;
+  const vid = String(viaExec.partners[0].id);
+  viaExec.api.toggleSelection(viaExec.partners[0].id);
+  const res1 = await viaExec.api.copyShareLink();
+  check('copy falls back to execCommand after clipboard rejection', res1.ok === true &&
+    res1.url.indexOf('#shortlist=' + vid) !== -1);
+
+  const viaPrompt = boot({ storage: {} });
+  viaPrompt.document.execCommandResult = false;
+  const pid = String(viaPrompt.partners[0].id);
+  viaPrompt.api.toggleSelection(viaPrompt.partners[0].id);
+  const res2 = await viaPrompt.api.copyShareLink();
+  check('copy falls back to prompt when execCommand fails', res2.ok === false &&
+    viaPrompt.window.promptCalls.length === 1 && viaPrompt.window.promptCalls[0][1].indexOf('#shortlist=' + pid) !== -1);
+  viaPrompt.api.clearSelection();
+  check('clear drops the share hash from the address bar', viaPrompt.location.hash === '' &&
+    viaPrompt.els.copyShare.disabled === true);
+}
+
+// 13. Ticks keep the address-bar hash in sync live.
+{
+  const b = boot({ storage: {} });
+  const id0 = String(b.partners[0].id), id1 = String(b.partners[1].id);
+  check('fresh page starts with no hash param', b.location.hash === '');
+  b.api.toggleSelection(b.partners[0].id);
+  check('ticking writes the share hash immediately', b.location.hash === '#shortlist=' + id0);
+  b.api.toggleSelection(b.partners[1].id);
+  check('second tick extends the live hash in snapshot order', b.location.hash === '#shortlist=' + id0 + ',' + id1);
+  check('address-bar URL matches shareUrlFor of the ticks',
+    'https://dulabx-company.github.io/labs/eu-partner-shortlist/' + b.location.hash ===
+    b.api.shareUrlFor(b.api.getSelectedIds()));
+  b.api.toggleSelection(b.partners[0].id);
+  check('unticking updates the live hash', b.location.hash === '#shortlist=' + id1);
+  b.api.toggleSelection(b.partners[1].id);
+  check('unticking the last partner drops the param', b.location.hash === '' && b.els.copyShare.disabled === true);
+  check('live sync used replaceState (no extra history entries)', b.replaceCalls.length >= 4);
+}
+
+// 14. A hashchange while open re-applies a pasted share link; anchors ignored.
+{
+  const b = boot({ storage: {} });
+  const id0 = String(b.partners[0].id), id2 = String(b.partners[2].id);
+  b.api.toggleSelection(b.partners[2].id);
+  check('anchor hashchange is ignored', b.api.applySharedHashChange('#picked') === null);
+  b.location.hash = '#picked';
+  b.window.fireEvent('hashchange');
+  check('anchor navigation leaves ticks alone', JSON.stringify(b.api.getSelectedIds()) === JSON.stringify([id2]));
+  b.location.hash = '#shortlist=' + id0 + ',ghost-9,' + id2;
+  b.window.fireEvent('hashchange');
+  check('pasted share link applies on hashchange (ghosts dropped)',
+    JSON.stringify(b.api.getSelectedIds()) === JSON.stringify([id0, id2]));
+  check('hashchange apply persists the ticks', b.storage._dump()['eu-partner-shortlist-ids'] === JSON.stringify([id0, id2]));
+  check('applySharedHashChange returns the applied ids', JSON.stringify(b.api.applySharedHashChange('#shortlist=' + id2)) === JSON.stringify([id2]));
+  check('empty shared hashchange clears the ticks', JSON.stringify(b.api.applySharedHashChange('#shortlist=')) === '[]');
+  check('empty hashchange is ignored', b.api.applySharedHashChange('') === null);
+}
+}
+
+runShare().then(() => {
+  console.log(failed === 0 ? `PASS ${passed} checks` : `FAIL ${passed} passed, ${failed} failed`);
+  process.exit(failed === 0 ? 0 : 1);
+}).catch((err) => {
+  console.error('FAIL: share section threw', err && err.stack || err);
+  console.log(`FAIL ${passed} passed, ${failed + 1} failed`);
+  process.exit(1);
+});
