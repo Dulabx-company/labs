@@ -2,7 +2,7 @@
 
 Filter EU project partners from the real CORDIS public snapshot, tick the ones you want, and export your shortlist as CSV or a printable one-page summary.
 
-**What it does:** Pick partners by country, organisation type, SME status and topic keyword (the same CORDIS snapshot as [EU Partner Finder](../eu-partner-finder/)), tick the organisations you want to approach, then download the shortlist as a CSV file (name, country, organisation type, SME flag, programme, project title, CORDIS link, website) or print a one-page summary with counts by country and SME. Ticks are saved in your browser only, so you can close the page and come back to the same shortlist. Nothing is sent to a server.
+**What it does:** Pick partners by country, organisation type, SME status and topic keyword (the same CORDIS snapshot as [EU Partner Finder](../eu-partner-finder/)), tick the organisations you want to approach, then download the shortlist as a CSV file (name, country, organisation type, SME flag, programme, project title, CORDIS link, website) or print a one-page summary with counts by country and SME. **Tick all visible** ticks every partner the current filters show in one click (ticks hidden by the filters are kept), and **Untick visible** removes ticks from the visible partners only. Ticks are saved in your browser only, so you can close the page and come back to the same shortlist. Nothing is sent to a server.
 
 **Who it is for:** Consortium coordinators and proposal writers turning a Partner Finder search into a concrete outreach list, research managers preparing a partner shortlist for a call, and SMEs building a contact list for Horizon Europe or other EU programmes.
 

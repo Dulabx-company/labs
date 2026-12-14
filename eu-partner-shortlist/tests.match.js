@@ -88,7 +88,8 @@ function boot(opts) {
   const els = {};
   ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results',
    'snapshotNote', 'selectedCount', 'shortlistList', 'exportCsv', 'copyShare',
-   'printSummary', 'clearShortlist', 'exportStatus', 'printArea', 'search', 'reset']
+   'printSummary', 'clearShortlist', 'exportStatus', 'printArea', 'search', 'reset',
+   'tickAllVisible', 'untickVisible']
     .forEach((id) => { els[id] = makeEl(id); });
   const body = makeEl('body');
   const document = {
@@ -603,6 +604,69 @@ async function runShare() {
   const expGone = gone.api.exportSelectedCsv();
   check('load failure export refuses without a header-only file',
     expGone.ok === false && expGone.csv === undefined);
+}
+
+// 16. Tick all visible / untick visible: bulk actions over the filtered
+//     list only; hidden ticks survive; buttons disable honestly.
+{
+  const b = boot({ storage: {} });
+  const { api, els, partners } = b;
+  const de = partners.filter((p) => p.country === 'Germany');
+  const firstDe = de[0];
+  const firstNonDe = partners.find((p) => p.country !== 'Germany');
+  check('tick-all button enabled with a non-empty result set', els.tickAllVisible.disabled === false);
+  check('untick button disabled while nothing visible is ticked', els.untickVisible.disabled === true);
+
+  api.toggleSelection(firstNonDe.id);
+  els.country.value = 'Germany';
+  els.country.dispatchEvent({ type: 'change' });
+  check('untick still disabled when only hidden partners are ticked', els.untickVisible.disabled === true);
+
+  const r1 = api.tickAllVisible();
+  check('tick-all-visible ticks exactly the filtered partners', r1.added === de.length && r1.total === de.length + 1);
+  check('hidden tick survives tick-all-visible', api.getSelectedIds().indexOf(String(firstNonDe.id)) !== -1);
+  check('tick-all-visible keeps snapshot order in the export',
+    api.selectedPartners(partners, api.getSelectedIds()).map((p) => String(p.id)).join(',') ===
+    api.filterPartners(partners, {}).filter((p) => api.getSelectedIds().indexOf(String(p.id)) !== -1).map((p) => String(p.id)).join(','));
+  check('tick-all-visible status names the added count', els.exportStatus.textContent.indexOf('Ticked ' + de.length) !== -1);
+  check('untick button enables once visible partners are ticked', els.untickVisible.disabled === false);
+  check('tick-all-visible updates the live share hash', b.location.hash.indexOf('#shortlist=') === 0 &&
+    b.location.hash.indexOf(String(firstDe.id)) !== -1 && b.location.hash.indexOf(String(firstNonDe.id)) !== -1);
+
+  const r2 = api.tickAllVisible();
+  check('second tick-all-visible is a no-op with an honest status', r2.added === 0 &&
+    els.exportStatus.textContent.indexOf('already ticked') !== -1);
+
+  const r3 = api.untickVisible();
+  check('untick-visible removes only the visible ticks', r3.removed === de.length && r3.total === 1);
+  check('hidden tick survives untick-visible', JSON.stringify(api.getSelectedIds()) === JSON.stringify([String(firstNonDe.id)]));
+  check('untick-visible status names the removed count', els.exportStatus.textContent.indexOf('Unticked ' + de.length) !== -1);
+  check('untick button disables again after unticking visible', els.untickVisible.disabled === true);
+  check('untick hash carries only the surviving hidden tick', b.location.hash === '#shortlist=' + String(firstNonDe.id));
+
+  els.topic.value = 'zzzz-no-such-topic';
+  els.topic.dispatchEvent({ type: 'input' });
+  check('both bulk buttons disable on zero matches', els.tickAllVisible.disabled === true && els.untickVisible.disabled === true);
+  const rz = api.tickAllVisible();
+  check('tick-all-visible on zero matches refuses honestly', rz.added === 0 &&
+    els.exportStatus.textContent.indexOf('No partners match') !== -1);
+  check('zero-match refusal keeps existing ticks', JSON.stringify(api.getSelectedIds()) === JSON.stringify([String(firstNonDe.id)]));
+
+  const gone = boot({ storage: {}, noDataset: true });
+  const rg = gone.api.tickAllVisible();
+  check('tick-all-visible with no dataset refuses honestly', rg.added === 0 &&
+    gone.els.exportStatus.textContent.indexOf('could not load') !== -1);
+  check('bulk buttons disabled when the dataset failed to load',
+    gone.els.tickAllVisible.disabled === true && gone.els.untickVisible.disabled === true);
+
+  const pure = boot({ storage: {} });
+  const pt = pure.api.tickVisiblePartners([pure.partners[1], pure.partners[0]]);
+  check('tickVisiblePartners is order-independent in snapshot export', pt.added === 2 &&
+    pure.api.selectedPartners(pure.partners, pt.ids).map((p) => String(p.id)).join(',') ===
+    [String(pure.partners[0].id), String(pure.partners[1].id)].join(','));
+  const pu = pure.api.untickVisiblePartners([pure.partners[0]]);
+  check('untickVisiblePartners removes only listed ids', pu.removed === 1 && pu.total === 1 &&
+    JSON.stringify(pu.ids) === JSON.stringify([String(pure.partners[1].id)]));
 }
 
 runShare().then(() => {
