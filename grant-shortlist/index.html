@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grant Shortlist — Dulabx Labs</title>
-<meta name="description" content="Tick the live GrantScout grants you care about, then export your shortlist as CSV or a deadline calendar file (.ics), or copy a shareable link for your team. Saved in this browser only — nothing leaves the page.">
+<meta name="description" content="Tick the live GrantScout grants you care about, then export your shortlist as CSV, a deadline calendar file (.ics), or a printable one-page summary, or copy a shareable link for your team. Saved in this browser only — nothing leaves the page.">
 <link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
@@ -27,13 +27,22 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 #closing{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin-top:1.5rem}
 #closing h2{margin-top:0;font-size:1.1rem}
 #closing-count{color:var(--muted);font-size:.9rem}
+#printArea{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin-top:1.5rem}
+@media print{
+  body>*{display:none}
+  body>#top{display:block}
+  #list,#closing,#picked{display:none}
+  #printArea{border:none;padding:0;background:#fff;color:#000}
+  #printArea table{font-size:.85rem}
+  #printArea th{color:#000}
+}
 </style>
 </head>
 <body>
 <main id="top">
   <section id="hero">
     <h1>Grant Shortlist</h1>
-    <p class="tagline">Tick the grants you care about, then export your shortlist as CSV, a calendar file, or a copyable summary.</p>
+    <p class="tagline">Tick the grants you care about, then export your shortlist as CSV, a calendar file, a copyable summary, or a printable one-page summary.</p>
     <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
     <a class="btn" href="https://dulabx-company.github.io/grantscout/">Open in GrantScout</a>
   </section>
@@ -80,6 +89,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <button id="export-ics" type="button" class="btn" disabled>Export calendar (.ics)</button>
       <button id="copy-share" type="button" class="btn" disabled>Copy share link</button>
       <button id="copy-summary" type="button" class="btn" disabled>Copy shortlist summary</button>
+      <button id="print-summary" type="button" class="btn" disabled>Print one-page summary</button>
       <button id="clear-picked" type="button" class="btn" disabled>Clear shortlist</button>
       <span id="ticked-count">0 ticked</span>
     </div>
@@ -87,11 +97,12 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
     <p>The CSV carries title, funder, region, deadline, days until deadline,
     the official funder link and the grant id. The calendar file (.ics) adds
     one all-day event per grant on its deadline day — import it into any
-    calendar app. Tick grants — or click <strong>Copy share link</strong> — and
+    any calendar app. <strong>Print one-page summary</strong> prints exactly the ticked grants below and hides the rest of the page. Tick grants — or click <strong>Copy share link</strong> — and
     the page URL carries the ticked grant ids in its address (#shortlist=…);
     anyone opening it gets the same ticks, ticks keep the URL in sync live,
     and a link pasted into this open page applies its ticks too. Confirm every date with the funder before you apply.</p>
   </section>
+  <section id="printArea" aria-label="Printable one-page summary"></section>
 </main>
 <footer>
   <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open. Deadlines come from the
