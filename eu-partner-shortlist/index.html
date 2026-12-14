@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EU Partner Shortlist — Dulabx Labs</title>
-<meta name="description" content="Filter CORDIS EU partners, tick a shortlist, and export it as CSV or a printable one-page summary.">
+<meta name="description" content="Filter CORDIS EU partners, tick a shortlist, and export it as CSV or a printable one-page summary — or copy a shareable link for your team.">
 <link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
 <style>
   body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:960px;margin:auto;padding:1.5rem}
@@ -86,11 +86,12 @@
     <div id="shortlistList"></div>
     <div class="actions">
       <button id="exportCsv" type="button">Download CSV</button>
+      <button id="copyShare" type="button" disabled>Copy share link</button>
       <button id="printSummary" type="button">Print one-page summary</button>
       <button id="clearShortlist" type="button">Clear shortlist</button>
       <span class="stats" id="exportStatus" aria-live="polite"></span>
     </div>
-    <p class="stats">Your ticks are saved in this browser only (nothing is sent anywhere). The CSV and the print view contain exactly the partners ticked above, in snapshot order.</p>
+    <p class="stats">Your ticks are saved in this browser only (nothing is sent anywhere). The CSV and the print view contain exactly the partners ticked above, in snapshot order. Tick partners — or click <strong>Copy share link</strong> — and the page URL carries the ticked ids in its address (#shortlist=…); anyone opening it gets the same ticks, ticks keep the URL in sync live, and a link pasted into this open page applies its ticks too.</p>
   </section>
 
   <section id="printArea" aria-label="Printable one-page summary"></section>
