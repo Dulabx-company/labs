@@ -103,6 +103,63 @@ function daysUntil(dateStr) {
   return Math.round(ms / 86400000);
 }
 
+// --- ICS builder: dated grants inside [today, today + window] -------------
+// The digest above keeps only the next 30 days. The calendar builder needs
+// the full dated grant list, so rawItems applies the same honesty rules
+// (ISO deadline, id/title/funder/region present, deduped by id, soonest
+// first) without the 30-day cut; windowItems then applies any window
+// 7-365 days. Past and rolling/dated-less entries never become events.
+function rawItems(raw) {
+  var list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.grants) ? raw.grants : null);
+  if (!list) return null;
+  var out = [];
+  var seenIds = {};
+  list.forEach(function (g) {
+    if (!g || typeof g !== 'object') return;
+    var deadline = String(g.deadline == null ? '' : g.deadline).trim();
+    if (!isISODate(deadline)) return;
+    if (!g.id || !g.title || !g.funder || !g.region) return;
+    var id = String(g.id);
+    if (seenIds[id]) return;
+    seenIds[id] = true;
+    out.push({
+      id: String(g.id),
+      title: String(g.title),
+      funder: String(g.funder),
+      region: String(g.region),
+      deadline: deadline,
+      url: g.url == null ? '' : String(g.url),
+    });
+  });
+  out.sort(function (a, b) {
+    if (a.deadline !== b.deadline) return a.deadline < b.deadline ? -1 : 1;
+    return a.title.localeCompare(b.title);
+  });
+  return out;
+}
+
+var ICS_WINDOW_MIN = 7;
+var ICS_WINDOW_MAX = 365;
+var ICS_WINDOW_DEFAULT = 30;
+
+function clampWindowDays(value) {
+  var n = Math.round(Number(value));
+  if (!isFinite(n)) return ICS_WINDOW_DEFAULT;
+  if (n < ICS_WINDOW_MIN) return ICS_WINDOW_MIN;
+  if (n > ICS_WINDOW_MAX) return ICS_WINDOW_MAX;
+  return n;
+}
+
+// Dated items closing between today and today+days (both ends inclusive).
+function windowItems(items, days) {
+  var windowDays = clampWindowDays(days);
+  var today = todayStr();
+  var horizon = addDays(today, windowDays);
+  return (items || []).filter(function (g) {
+    return g.deadline >= today && g.deadline <= horizon;
+  });
+}
+
 // --- Region filter (shareable as ?region=<bucket>) ---
 // Buckets mirror grant-calendar/calendar.js: All regions (''), Gulf (every
 // GCC member plus the regional GCC label), EU, Nordics (plus any other
@@ -320,8 +377,8 @@ function regionSlug(value) {
   return value ? String(value).toLowerCase().replace(/[^a-z0-9-]/g, '-') : 'all';
 }
 
-function feedSlug(region) {
-  return regionSlug(region) + '-' + WINDOW_DAYS + 'd';
+function feedSlug(region, days) {
+  return regionSlug(region) + '-' + clampWindowDays(days) + 'd';
 }
 
 // stamp: DTSTAMP override (e.g. in tests) as 'YYYYMMDDTHHMMSSZ'; defaults
@@ -358,6 +415,51 @@ function downloadICS() {
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'grant-alerts-' + feedSlug(resolved) + '.ics';
+  if (document.body && document.body.append) document.body.append(a);
+  a.click();
+  if (a.remove) a.remove();
+  if (URL.revokeObjectURL) URL.revokeObjectURL(a.href);
+  return true;
+}
+
+// --- Per-region calendar builder (region + window) -------------------------
+// The builder keeps its own region/window state, separate from the digest
+// selector above, but resolves its region with the very same bucket rules
+// (resolveRegionParam) against the full dated dataset — so "Gulf" here means
+// exactly the Gulf bucket the digest and the calendar use, and an unknown
+// region still fails closed (no file, never another region's calendar).
+// The .ics is generated client-side from the ALREADY LOADED dataset: no
+// server fetch of grant or calendar URLs, no tracking.
+var BUILDER_DEFAULT_WINDOW = 30;
+var builderRegion = '';
+var builderWindow = BUILDER_DEFAULT_WINDOW;
+
+function setBuilderRegion(v) { builderRegion = v == null ? '' : String(v); }
+function getBuilderRegion() { return builderRegion; }
+function setBuilderWindow(v) { builderWindow = clampWindowDays(v); }
+function getBuilderWindow() { return builderWindow; }
+
+// Pure generation: resolve region against the dataset's regions, fail
+// closed (null) on an unknown region, then take that bucket's grants
+// closing inside the window. Returns { region, days, items, ics }.
+function buildICS(items, region, days, stamp) {
+  var resolved = resolveRegionParam(region, distinctRegions(items));
+  if (resolved === null) return null;
+  var windowDays = clampWindowDays(days);
+  var picked = windowItems(filterByRegion(items, resolved), windowDays);
+  return { region: resolved, days: windowDays, items: picked, ics: toICS(picked, stamp) };
+}
+
+// Download the builder's current region + window as
+// grant-alerts-builder-<region>-<days>d.ics. Returns true on download.
+function downloadBuilderICS() {
+  if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return false;
+  var built = buildICS(FULL_DATA, builderRegion, builderWindow);
+  if (!built) return false;
+  var blob = new Blob([built.ics], { type: 'text/calendar;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'grant-alerts-builder-' + feedSlug(built.region, built.days) + '.ics';
   if (document.body && document.body.append) document.body.append(a);
   a.click();
   if (a.remove) a.remove();
@@ -485,6 +587,7 @@ if (subRemove && subRemove.addEventListener) {
 }
 
 var DATA = digestItems(bundledData()) || [];
+var FULL_DATA = rawItems(bundledData()) || [];
 var rowsBody = document.getElementById('rows');
 var count = document.getElementById('count');
 var empty = document.getElementById('empty');
@@ -496,6 +599,10 @@ var icsDownload = document.getElementById('ics-download');
 var icsHint = document.getElementById('ics-hint');
 var DESIRED_REGION = regionFromUrl();
 var activeRegion = '';
+var builderRegionSelect = document.getElementById('ics-builder-region');
+var builderWindowInput = document.getElementById('ics-builder-window');
+var builderDownload = document.getElementById('ics-builder-download');
+var builderHint = document.getElementById('ics-builder-hint');
 
 function resolvedRegion() {
   return resolveRegionParam(DESIRED_REGION, distinctRegions(DATA));
@@ -543,9 +650,59 @@ function syncRegionOptions() {
   }
 }
 
+// Rebuild the builder's region options from the full dated dataset
+// (Gulf/EU/Nordics buckets plus any other region present) and refresh the
+// hint with the exact count the chosen region + window will hold.
+// Fail-closed: an unknown builder region disables the download instead of
+// silently exporting another region.
+function syncBuilderOptions() {
+  if (!builderRegionSelect || !builderDownload) return;
+  var buckets = regionBuckets(FULL_DATA);
+  var resolved = resolveRegionParam(builderRegion, distinctRegions(FULL_DATA));
+  if (builderRegionSelect.replaceChildren) builderRegionSelect.replaceChildren();
+  else builderRegionSelect.textContent = '';
+  buckets.forEach(function (b) {
+    var opt = document.createElement('option');
+    opt.value = b.value;
+    opt.textContent = b.label;
+    builderRegionSelect.append(opt);
+  });
+  builderRegionSelect.value = resolved === null ? '' : resolved;
+  if (builderWindowInput) builderWindowInput.value = String(clampWindowDays(builderWindow));
+  if (builderRegionSelect._listenersAttached !== true && builderRegionSelect.addEventListener) {
+    builderRegionSelect.addEventListener('change', function () {
+      setBuilderRegion(builderRegionSelect.value || '');
+      syncBuilderOptions();
+    });
+    builderRegionSelect._listenersAttached = true;
+  }
+  if (builderWindowInput && builderWindowInput._listenersAttached !== true && builderWindowInput.addEventListener) {
+    builderWindowInput.addEventListener('change', function () {
+      setBuilderWindow(builderWindowInput.value);
+      syncBuilderOptions();
+    });
+    builderWindowInput._listenersAttached = true;
+  }
+  if (resolved === null) {
+    builderDownload.hidden = true;
+    if (builderHint) builderHint.textContent = 'Pick a valid region to build its calendar.';
+    return;
+  }
+  var picked = windowItems(filterByRegion(FULL_DATA, resolved), builderWindow);
+  builderDownload.hidden = false;
+  builderDownload.textContent = 'Download ' + (resolved || 'all regions') + ' calendar (' +
+    builderWindow + ' days, .ics)';
+  if (builderHint) {
+    builderHint.textContent = picked.length + ' grant deadline' + (picked.length === 1 ? '' : 's') +
+      ' closing in the next ' + builderWindow + ' days' + (resolved ? ' in ' + resolved : '') +
+      ' — file grant-alerts-builder-' + feedSlug(resolved, builderWindow) + '.ics.';
+  }
+}
+
 function render() {
   var items = visibleItems();
   syncRegionOptions();
+  syncBuilderOptions();
   var regionNow = resolvedRegion();
   activeRegion = regionNow;
   var invalid = regionNow === null;
@@ -643,6 +800,8 @@ function loadLive() {
       var items = digestItems(raw);
       if (!items || items.length === 0) throw new Error('grant feed returned no grants closing in the next ' + WINDOW_DAYS + ' days');
       DATA = items;
+      var full = rawItems(raw);
+      if (full && full.length) FULL_DATA = full;
       render();
       if (hint) hint.textContent = '';
       return DATA;
@@ -662,6 +821,9 @@ if (scope) {
 refreshSubscribeUI();
 if (icsDownload && icsDownload.addEventListener) {
   icsDownload.addEventListener('click', downloadICS);
+}
+if (builderDownload && builderDownload.addEventListener) {
+  builderDownload.addEventListener('click', downloadBuilderICS);
 }
 render();
 var livePromise = loadLive();
@@ -701,11 +863,25 @@ window.GrantAlerts = {
   feedSlug: feedSlug,
   toICS: toICS,
   downloadICS: downloadICS,
+  rawItems: rawItems,
+  clampWindowDays: clampWindowDays,
+  windowItems: windowItems,
+  ICS_WINDOW_MIN: ICS_WINDOW_MIN,
+  ICS_WINDOW_MAX: ICS_WINDOW_MAX,
+  ICS_WINDOW_DEFAULT: ICS_WINDOW_DEFAULT,
+  setBuilderRegion: setBuilderRegion,
+  getBuilderRegion: getBuilderRegion,
+  setBuilderWindow: setBuilderWindow,
+  getBuilderWindow: getBuilderWindow,
+  buildICS: buildICS,
+  downloadBuilderICS: downloadBuilderICS,
+  syncBuilderOptions: syncBuilderOptions,
   visibleItems: visibleItems,
   setRegion: function (v) { DESIRED_REGION = v || ''; render(); },
   getRegion: function () { return resolveRegionParam(DESIRED_REGION, distinctRegions(DATA)); },
   syncRegionOptions: syncRegionOptions,
   render: render,
   getData: function () { return DATA; },
+  getFullData: function () { return FULL_DATA; },
   ready: livePromise,
 };

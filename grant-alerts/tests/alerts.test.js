@@ -8,6 +8,10 @@
 //   - only absolute https grant urls become links, and urls with embedded
 //     credentials (userinfo) never become links;
 //   - the "closing soon" badge appears only for grants due within 7 days;
+//   - the per-region ICS builder: region (Gulf/EU/Nordics plus any region in
+//     the live dataset) + window 7-365 days generated client-side from the
+//     already-loaded dataset (no extra fetch), clamped, fail-closed on
+//     unknown regions;
 //   - the browser-local email subscription validates, stores to
 //     localStorage (with the selected region), shows a confirmation, and
 //     removes cleanly — nothing is ever sent anywhere (fetch stays the
@@ -106,6 +110,7 @@ function boot(fetchImpl, opts) {
   const els = {};
   ['rows', 'count', 'empty', 'hint', 'scope', 'region', 'calendar-link',
    'ics-download', 'ics-hint',
+   'ics-builder-region', 'ics-builder-window', 'ics-builder-download', 'ics-builder-hint',
    'subscribe-form', 'subscribe-email', 'subscribe-status', 'subscribe-remove']
     .forEach((id) => {
       els[id] = makeElement(id.split('-').pop());
@@ -118,6 +123,8 @@ function boot(fetchImpl, opts) {
     set(v) { this._text = v; if (v === '') this.children.length = 0; },
   });
   regionEl.replaceChildren = function (...kids) { this.children.length = 0; this.append(...kids); };
+  const builderRegionEl = els['ics-builder-region'];
+  builderRegionEl.replaceChildren = function (...kids) { this.children.length = 0; this.append(...kids); };
   els['subscribe-remove'].hidden = true;
   // Download stubs: capture the Blob + anchor name the .ics download builds.
   let lastBlob = null;
@@ -664,4 +671,163 @@ test('index.html carries the ICS download row for grant-alerts', () => {
   assert.match(html, /id="ics-hint"/);
   assert.match(html, /grant-calendar-ics/);
   assert.match(html, /Download all regions calendar \(\.ics\)/);
+});
+
+// --- Per-region ICS builder (region + window) -------------------------------
+
+// A dataset with grants at wider windows than the 30-day digest: the digest
+// must still hold only the next 30 days, while the builder sees the full
+// dated list. APAC is a region outside the Gulf/EU/Nordics buckets.
+const BUILDER_FEED = [
+  ...LIVE,
+  { id: 'eu-90', title: 'EU grant in 90 days', funder: 'EU Funder', region: 'EU', deadline: shift(90), url: 'https://ec.europa.eu/90' },
+  { id: 'gcc-200', title: 'GCC grant in 200 days', funder: 'GCC Funder', region: 'GCC', deadline: shift(200), url: 'https://example.org/gcc-200' },
+  { id: 'apac-45', title: 'APAC grant', funder: 'APAC Funder', region: 'APAC', deadline: shift(45), url: 'https://example.org/apac' },
+  { id: 'eu-400', title: 'EU grant beyond a year', funder: 'EU Funder', region: 'EU', deadline: shift(400), url: 'https://ec.europa.eu/400' },
+];
+
+test('ICS builder: options list Gulf/EU/Nordics plus any live region; hint counts the chosen window', async () => {
+  const booted = boot(liveResponse(BUILDER_FEED));
+  await booted.api.ready;
+  const { els, api } = booted;
+
+  // The digest is still the 30-day window only...
+  assert.strictEqual(api.getData().length, 10);
+  // ...but the builder's full dataset reaches past it.
+  assert.ok(api.getFullData().some((g) => g.id === 'eu-90'));
+  assert.ok(api.getFullData().some((g) => g.id === 'eu-400'));
+
+  // Region options: all regions, then Gulf/EU/Nordics, then APAC (live-only).
+  assert.strictEqual(
+    els['ics-builder-region'].children.map((o) => o.value).join(','),
+    ',Gulf,EU,Nordics,APAC');
+  assert.strictEqual(api.getBuilderWindow(), 30);
+  assert.strictEqual(els['ics-builder-download'].hidden, false);
+  assert.match(els['ics-builder-hint'].textContent, /10 grant deadlines closing in the next 30 days/);
+
+  // Widening the window to 90 days pulls in eu-90 (+90), apac-45 (+45) and
+  // the +31 grant the 30-day digest excludes; the +200 and +400 grants stay
+  // outside every 90-day file.
+  api.setBuilderWindow(90);
+  api.syncBuilderOptions();
+  assert.match(els['ics-builder-hint'].textContent, /13 grant deadlines closing in the next 90 days/);
+  assert.match(els['ics-builder-download'].textContent, /90 days/);
+
+  // Region narrows within the window; the digest selector is untouched.
+  api.setBuilderRegion('EU');
+  api.syncBuilderOptions();
+  assert.match(els['ics-builder-hint'].textContent, /in EU/);
+  assert.strictEqual(api.getRegion(), '', 'builder region must not move the digest selector');
+});
+
+test('ICS builder: generates per-region .ics inside the window from the loaded dataset, no extra fetch', async () => {
+  const fetched = [];
+  const booted = boot((url) => {
+    fetched.push(url);
+    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(BUILDER_FEED) });
+  });
+  await booted.api.ready;
+  const { els, api } = booted;
+
+  // Gulf + 365 days: the +200 GCC grant joins, but past/rolling never do.
+  api.setBuilderRegion('Gulf');
+  api.setBuilderWindow(365);
+  api.syncBuilderOptions();
+  assert.match(els['ics-builder-hint'].textContent, /5 grant deadlines closing in the next 365 days in Gulf/);
+  assert.match(els['ics-builder-download'].textContent, /Gulf calendar \(365 days/);
+
+  els['ics-builder-download'].fire('click');
+  assert.strictEqual(fetched.length, 1, 'generating the file must not fetch again');
+  const blob = booted.lastBlobRef();
+  assert.ok(blob, 'builder produced a blob');
+  assert.strictEqual(blob.options.type, 'text/calendar;charset=utf-8');
+  assert.strictEqual(booted.lastNameRef(), 'grant-alerts-builder-gulf-365d.ics');
+  const lines = unfold(blob._parts.join(''));
+  const summaries = lines.filter((l) => l.startsWith('SUMMARY:')).map((l) => l.slice(8));
+  assert.strictEqual(summaries.length, 5);
+  assert.ok(summaries.some((s) => s.startsWith('GCC grant due later')));
+  assert.ok(summaries.some((s) => s.startsWith('GCC grant in 200 days')));
+  assert.ok(!summaries.some((s) => s.startsWith('Due today grant')), 'EU grant stays out of the Gulf file');
+  assert.ok(!summaries.some((s) => s.startsWith('EU grant in 90 days')), '+90 EU grant stays out of the Gulf file');
+
+  // APAC (a feed-only region) + 90 days: exactly its one grant.
+  api.setBuilderRegion('APAC');
+  api.setBuilderWindow(90);
+  api.syncBuilderOptions();
+  els['ics-builder-download'].fire('click');
+  assert.strictEqual(booted.lastNameRef(), 'grant-alerts-builder-apac-90d.ics');
+  const apacLines = unfold(booted.lastBlobRef()._parts.join(''));
+  assert.strictEqual(apacLines.filter((l) => l === 'BEGIN:VEVENT').length, 1);
+  assert.ok(apacLines.some((l) => l.startsWith('SUMMARY:APAC grant')));
+
+  // A +400 grant is unreachable even at the 365-day maximum.
+  api.setBuilderRegion('');
+  api.setBuilderWindow(365);
+  api.syncBuilderOptions();
+  els['ics-builder-download'].fire('click');
+  const allLines = unfold(booted.lastBlobRef()._parts.join(''));
+  assert.ok(!allLines.some((l) => l.startsWith('SUMMARY:EU grant beyond a year')));
+  assert.strictEqual(fetched.length, 1, 'still exactly one fetch: the initial feed load');
+});
+
+test('ICS builder: window clamps to 7-365 and buildICS fails closed on unknown regions', async () => {
+  const booted = boot(liveResponse(BUILDER_FEED));
+  await booted.api.ready;
+  const { api, els } = booted;
+
+  // Clamping: below 7 -> 7, above 365 -> 365, garbage -> default 30.
+  assert.strictEqual(api.clampWindowDays(1), 7);
+  assert.strictEqual(api.clampWindowDays(0), 7);
+  assert.strictEqual(api.clampWindowDays(-50), 7);
+  assert.strictEqual(api.clampWindowDays(366), 365);
+  assert.strictEqual(api.clampWindowDays(99999), 365);
+  assert.strictEqual(api.clampWindowDays('abc'), 30);
+  assert.strictEqual(api.clampWindowDays(''), 7, 'empty input parses as 0, then clamps to the 7-day minimum');
+  assert.strictEqual(api.clampWindowDays(90.6), 91);
+  assert.strictEqual(api.ICS_WINDOW_MIN, 7);
+  assert.strictEqual(api.ICS_WINDOW_MAX, 365);
+  assert.strictEqual(api.feedSlug('Gulf', 365), 'gulf-365d');
+  assert.strictEqual(api.feedSlug('', 1), 'all-7d');
+
+  // windowItems edges are inclusive on both ends.
+  const items = [
+    { id: 'a', deadline: shift(0) },
+    { id: 'b', deadline: shift(7) },
+    { id: 'c', deadline: shift(8) },
+    { id: 'd', deadline: shift(-1) },
+  ];
+  assert.strictEqual(api.windowItems(items, 7).map((g) => g.id).join(','), 'a,b');
+  assert.strictEqual(api.windowItems(items, 9999).map((g) => g.id).join(','), 'a,b,c');
+
+  // Unknown region: buildICS returns null, the download hides, nothing fires.
+  assert.strictEqual(api.buildICS(api.getFullData(), 'Atlantis', 30), null);
+  assert.strictEqual(api.buildICS(api.getFullData(), 'Nordics', 30).region, 'Nordics');
+  // A per-country value resolves to its bucket, like the digest selector.
+  assert.strictEqual(api.buildICS(api.getFullData(), 'kuwait', 365).region, 'Gulf');
+  api.setBuilderRegion('Atlantis');
+  api.syncBuilderOptions();
+  assert.strictEqual(els['ics-builder-download'].hidden, true);
+  assert.match(els['ics-builder-hint'].textContent, /valid region/i);
+  assert.strictEqual(api.downloadBuilderICS(), false, 'unknown region downloads nothing');
+
+  // The window input clamps the same way, visibly.
+  api.setBuilderRegion('');
+  els['ics-builder-window'].value = '2';
+  els['ics-builder-window'].dispatchEvent({ type: 'change' });
+  assert.strictEqual(api.getBuilderWindow(), 7);
+  assert.strictEqual(els['ics-builder-window'].value, '7');
+  els['ics-builder-region'].value = 'Gulf';
+  els['ics-builder-region'].dispatchEvent({ type: 'change' });
+  assert.strictEqual(api.getBuilderRegion(), 'Gulf');
+  assert.match(els['ics-builder-download'].textContent, /Gulf calendar \(7 days/);
+});
+
+test('index.html carries the per-region ICS builder controls', () => {
+  const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="ics-builder-region"/);
+  assert.match(html, /id="ics-builder-window"/);
+  assert.match(html, /id="ics-builder-download"/);
+  assert.match(html, /id="ics-builder-hint"/);
+  assert.match(html, /min="7" max="365"/);
+  assert.match(html, /Build your own calendar file/);
 });
