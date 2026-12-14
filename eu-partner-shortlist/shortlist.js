@@ -387,6 +387,89 @@ function toggleSelection(id) {
   return { ids: selectedIds.slice(), saved: saved };
 }
 
+// Tick or untick every partner currently visible under the active filters
+// in one action. Hidden ticks always survive: tick-all-visible adds only
+// the visible ids, untick-visible removes only the visible ids. Returns
+// the counts a status line can report honestly.
+function tickVisiblePartners(list) {
+  var visible = (list || []).map(function (p) { return String(p && p.id); })
+    .filter(function (id) { return id && id !== 'undefined' && id !== 'null'; });
+  var before = selectedIds.length;
+  selectedIds = normalizeIds(selectedIds.concat(visible));
+  var saved = saveSelection(selectedIds);
+  syncShareHashToTicks();
+  renderAll();
+  return {
+    ids: selectedIds.slice(),
+    saved: saved,
+    visible: visible.length,
+    added: selectedIds.length - before,
+    total: selectedIds.length,
+  };
+}
+
+function untickVisiblePartners(list) {
+  var visible = {};
+  (list || []).forEach(function (p) { visible[String(p && p.id)] = true; });
+  var kept = normalizeIds(selectedIds).filter(function (id) { return !visible[id]; });
+  var removed = selectedIds.length - kept.length;
+  selectedIds = kept;
+  var saved = saveSelection(selectedIds);
+  syncShareHashToTicks();
+  renderAll();
+  return {
+    ids: selectedIds.slice(),
+    saved: saved,
+    visible: Object.keys(visible).length,
+    removed: removed,
+    total: selectedIds.length,
+  };
+}
+
+function visibleFilteredPartners() {
+  return filterPartners(allPartners(), currentFilters());
+}
+
+function tickAllVisible() {
+  var status = el('exportStatus');
+  var visible = visibleFilteredPartners();
+  if (!datasetLoaded()) {
+    if (status) status.textContent = explicitEmptyText();
+    return tickVisiblePartners([]);
+  }
+  if (visible.length === 0) {
+    if (status) status.textContent = 'No partners match your filters — nothing to tick.';
+    return tickVisiblePartners([]);
+  }
+  var result = tickVisiblePartners(visible);
+  if (status) {
+    status.textContent = result.added === 0
+      ? 'All ' + visible.length + ' visible partner' + (visible.length === 1 ? '' : 's') + ' already ticked (' + result.total + ' total).'
+      : 'Ticked ' + result.added + ' visible partner' + (result.added === 1 ? '' : 's') + ' — ' + result.total + ' ticked in total.';
+  }
+  return result;
+}
+
+function untickVisible() {
+  var status = el('exportStatus');
+  var visible = visibleFilteredPartners();
+  if (!datasetLoaded()) {
+    if (status) status.textContent = explicitEmptyText();
+    return untickVisiblePartners([]);
+  }
+  if (visible.length === 0) {
+    if (status) status.textContent = 'No partners match your filters — nothing to untick.';
+    return untickVisiblePartners([]);
+  }
+  var result = untickVisiblePartners(visible);
+  if (status) {
+    status.textContent = result.removed === 0
+      ? 'No visible partners were ticked — nothing changed (' + result.total + ' ticked in total).'
+      : 'Unticked ' + result.removed + ' visible partner' + (result.removed === 1 ? '' : 's') + ' — ' + result.total + ' ticked in total.';
+  }
+  return result;
+}
+
 function clearSelection() {
   selectedIds = [];
   clearSelectionStorage();
@@ -480,6 +563,18 @@ function renderResults() {
   var filtered = filterPartners(partners, currentFilters());
   var stats = el('stats');
   list.textContent = '';
+  var tickAllBtn = el('tickAllVisible');
+  var untickBtn = el('untickVisible');
+  if (tickAllBtn) tickAllBtn.disabled = !(datasetLoaded() && filtered.length > 0);
+  if (untickBtn) {
+    var visibleIds = {};
+    filtered.forEach(function (f) { visibleIds[String(f.id)] = true; });
+    var anyVisibleTicked = false;
+    selectedPartners(partners, selectedIds).forEach(function (p) {
+      if (visibleIds[String(p.id)]) anyVisibleTicked = true;
+    });
+    untickBtn.disabled = !(datasetLoaded() && filtered.length > 0 && anyVisibleTicked);
+  }
   if (!datasetLoaded()) {
     if (stats) stats.textContent = explicitEmptyText();
     var failed = document.createElement('p');
@@ -781,6 +876,10 @@ function init() {
 
   var searchBtn = el('search');
   if (searchBtn) searchBtn.addEventListener('click', renderResults);
+  var tickAllBtn = el('tickAllVisible');
+  if (tickAllBtn) tickAllBtn.addEventListener('click', tickAllVisible);
+  var untickBtn = el('untickVisible');
+  if (untickBtn) untickBtn.addEventListener('click', untickVisible);
   var resetBtn = el('reset');
   if (resetBtn) {
     resetBtn.addEventListener('click', function () {
@@ -850,6 +949,11 @@ var api = {
   saveSelection: saveSelection,
   clearSelectionStorage: clearSelectionStorage,
   toggleSelection: toggleSelection,
+  tickVisiblePartners: tickVisiblePartners,
+  untickVisiblePartners: untickVisiblePartners,
+  visibleFilteredPartners: visibleFilteredPartners,
+  tickAllVisible: tickAllVisible,
+  untickVisible: untickVisible,
   clearSelection: clearSelection,
   clearFilters: clearFilters,
   datasetLoaded: datasetLoaded,
