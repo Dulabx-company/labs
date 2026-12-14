@@ -105,6 +105,7 @@ function boot(fetchImpl, opts) {
 
   const els = {};
   ['rows', 'count', 'empty', 'hint', 'scope', 'region', 'calendar-link',
+   'ics-download', 'ics-hint',
    'subscribe-form', 'subscribe-email', 'subscribe-status', 'subscribe-remove']
     .forEach((id) => {
       els[id] = makeElement(id.split('-').pop());
@@ -118,19 +119,39 @@ function boot(fetchImpl, opts) {
   });
   regionEl.replaceChildren = function (...kids) { this.children.length = 0; this.append(...kids); };
   els['subscribe-remove'].hidden = true;
+  // Download stubs: capture the Blob + anchor name the .ics download builds.
+  let lastBlob = null;
+  let lastName = '';
+  const documentBody = makeElement('body');
+  documentBody.appendChild = function (kid) { this.children.push(kid); return kid; };
 
+  const createElement = (tag) => {
+    const el = makeElement(tag);
+    if (tag === 'a') {
+      const origClick = el.click.bind(el);
+      el.click = () => { lastName = el.download; origClick(); };
+    }
+    return el;
+  };
   const document = {
     getElementById: (id) => els[id],
-    createElement: (tag) => makeElement(tag),
+    createElement,
     createTextNode: (t) => {
       const n = makeElement('#text');
       n.textContent = String(t);
       return n;
     },
-    body: makeElement('body'),
+    body: documentBody,
   };
 
   const sandbox = { window, document, console, Date, URLSearchParams };
+  sandbox.Blob = class { constructor(parts, opts) { this._parts = parts; this.options = opts; } };
+  sandbox.URL = {
+    createObjectURL(blob) { lastBlob = blob; return 'blob:grant-alerts'; },
+    revokeObjectURL() {},
+  };
+  sandbox.__getLastBlob = () => lastBlob;
+  sandbox.__getLastName = () => lastName;
   if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
   else if (fetchImpl === 'reject') sandbox.fetch = () => Promise.reject(new Error('offline'));
   if (Object.prototype.hasOwnProperty.call(opts, 'storage')) {
@@ -146,11 +167,20 @@ function boot(fetchImpl, opts) {
   const appCtx = vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'alerts.js'), 'utf8'), appCtx, { filename: 'alerts.js' });
 
-  return { window, els, api: window.GrantAlerts, storage: sandbox.localStorage };
+  return { window, els, api: window.GrantAlerts, storage: sandbox.localStorage,
+    lastBlobRef: sandbox.__getLastBlob, lastNameRef: sandbox.__getLastName };
 }
 
 function liveResponse(items) {
   return () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(items) });
+}
+
+function unfold(ics) {
+  return ics.split('\r\n').reduce((lines, line) => {
+    if (line.charAt(0) === ' ') lines[lines.length - 1] += line.slice(1);
+    else lines.push(line);
+    return lines;
+  }, []);
 }
 
 function shift(days) {
@@ -561,4 +591,77 @@ test('subscription stores the selected region with the email and removes both', 
   els['subscribe-remove'].dispatchEvent({ type: 'click' });
   assert.strictEqual(storage._dump()[api.SUBSCRIBE_REGION_KEY], undefined);
   assert.strictEqual(api.storedRegion(), '');
+});
+
+test('ICS export: per-region .ics from the digest, folded, escaped, https-only', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, api } = booted;
+
+  // Slugs mirror grant-calendar-ics feed names for the 30-day window.
+  assert.strictEqual(api.regionSlug('Gulf'), 'gulf');
+  assert.strictEqual(api.regionSlug('Nordics'), 'nordics');
+  assert.strictEqual(api.regionSlug('EU'), 'eu');
+  assert.strictEqual(api.regionSlug(''), 'all');
+  assert.strictEqual(api.feedSlug('Gulf'), 'gulf-30d');
+  assert.strictEqual(api.feedSlug(''), 'all-30d');
+
+  // Unit writer: rolling/dated-less never become events; DTSTAMP honoured.
+  const unit = api.toICS([
+    { id: 'roll-1', title: 'Rolling grant', funder: 'F', region: 'EU', deadline: 'rolling', url: 'https://example.org/r' },
+    { id: 'ok-1', title: 'Dated grant', funder: 'F, Inc; Ltd', region: 'EU', deadline: shift(5), url: 'https://example.org/ok' },
+  ], '20260101T120000Z');
+  const unitLines = unfold(unit);
+  assert.strictEqual(unitLines.filter((l) => l === 'BEGIN:VEVENT').length, 1, 'rolling grant is not an event');
+  assert.ok(unitLines.some((l) => l === 'DTSTAMP:20260101T120000Z'));
+  assert.ok(unitLines.some((l) => l.startsWith('SUMMARY:Dated grant')));
+  assert.ok(unitLines.some((l) => l.includes('F\\, Inc\\; Ltd')), 'funder punctuation escaped');
+  assert.strictEqual(api.icsEscape('a,b;c\\d\ne'), 'a\\,b\\;c\\\\d\\ne');
+
+  // All-regions download: every digest grant is an event, 75-octet lines.
+  assert.strictEqual(els['ics-download'].hidden, false);
+  assert.match(els['ics-hint'].textContent, /10 grant deadlines closing in the next 30 days/);
+  assert.match(els['ics-hint'].textContent, /grant-alerts-all-30d\.ics/);
+  els['ics-download'].fire('click');
+  const blob = booted.lastBlobRef();
+  assert.ok(blob, 'download produced a blob');
+  assert.strictEqual(blob.options.type, 'text/calendar;charset=utf-8');
+  assert.strictEqual(booted.lastNameRef(), 'grant-alerts-all-30d.ics');
+  const allIcs = blob._parts.join('');
+  const allLines = unfold(allIcs);
+  assert.strictEqual(allLines.filter((l) => l === 'BEGIN:VEVENT').length, 10);
+  assert.ok(allLines.some((l) => l === 'BEGIN:VCALENDAR'));
+  assert.ok(allLines.some((l) => l === 'END:VCALENDAR'));
+  assert.ok(allLines.some((l) => /^DTSTAMP:\d{8}T\d{6}Z$/.test(l)));
+  assert.ok(!allIcs.includes('URL:javascript:'), 'javascript url never becomes a URL line');
+  assert.ok(!allIcs.includes('evil.example'), 'userinfo url never becomes a URL line');
+  allIcs.split('\r\n').forEach((l) => {
+    assert.ok(new TextEncoder().encode(l).length <= 75, 'line too long: ' + l);
+  });
+
+  // Per-region download: Gulf holds only its 4 grants, named for the region.
+  api.setRegion('Gulf');
+  assert.match(els['ics-download'].textContent, /Gulf/);
+  assert.match(els['ics-hint'].textContent, /4 grant deadlines.*in Gulf/);
+  assert.match(els['ics-hint'].textContent, /grant-alerts-gulf-30d\.ics/);
+  els['ics-download'].fire('click');
+  assert.strictEqual(booted.lastNameRef(), 'grant-alerts-gulf-30d.ics');
+  const gulfLines = unfold(booted.lastBlobRef()._parts.join(''));
+  assert.strictEqual(gulfLines.filter((l) => l === 'BEGIN:VEVENT').length, 4);
+  assert.ok(gulfLines.some((l) => l.startsWith('SUMMARY:GCC grant due soon')));
+  assert.ok(!gulfLines.some((l) => l.startsWith('SUMMARY:Due today grant')), 'EU grant stays out of the Gulf file');
+
+  // Unknown region fails closed: no download, button hidden, honest hint.
+  api.setRegion('Atlantis');
+  assert.strictEqual(els['ics-download'].hidden, true);
+  assert.match(els['ics-hint'].textContent, /valid region/i);
+  assert.strictEqual(api.downloadICS(), false, 'unknown region downloads nothing');
+});
+
+test('index.html carries the ICS download row for grant-alerts', () => {
+  const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="ics-download"/);
+  assert.match(html, /id="ics-hint"/);
+  assert.match(html, /grant-calendar-ics/);
+  assert.match(html, /Download all regions calendar \(\.ics\)/);
 });
