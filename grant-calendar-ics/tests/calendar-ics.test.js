@@ -6,13 +6,20 @@
 //   - window filter: [today, today+days] inclusive, presets only;
 //   - region filter: All / Gulf / Nordics / EU / exact-region buckets;
 //   - ICS: escaping, 75-octet folding, DTSTAMP shape, https-only URLs;
-//   - share links: ?region=&days=&rolling= round-trips, unknown rejected.
+//   - share links: ?region=&days=&rolling= round-trips, unknown rejected;
+//   - URL-hash state: #region=&days=&rolling= live sync + hashchange
+//     re-apply + hash-wins-per-field over the legacy query + Copy share
+//     link, incl. the fail-closed state round-tripping;
+//   - printable one-page summary: mirrors the visible rows, https-only,
+//     fail-closed.
 
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+// Host URL, captured before the sandbox shadows URL with a blob mock.
+const HostURL = URL;
 
 const here = __dirname;
 const TODAY = '2026-01-01';
@@ -43,15 +50,20 @@ function makeElement(tag) {
   return el;
 }
 
-function boot(fetchImpl, search) {
-  const window = {};
+function boot(fetchImpl, search, hash, clipboard, locationExtra) {
+  const window = {
+    listeners: {},
+    addEventListener(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); },
+    fireWindow(ev) { (this.listeners[ev] || []).slice().forEach((fn) => fn({ type: ev })); },
+  };
   const els = {};
-  ['region', 'window', 'rolling', 'rows', 'count', 'empty', 'hint', 'download', 'sharelink']
+  ['region', 'window', 'rolling', 'rows', 'count', 'empty', 'hint', 'download', 'sharelink', 'copy-link', 'share-note', 'print-summary', 'print-area']
     .forEach((id) => {
       els[id] = makeElement(['region', 'window'].includes(id) ? 'select' : 'div');
     });
   let lastBlob = null;
   let lastName = null;
+  let lastReplace = null;
   const URL = {
     createObjectURL: (blob) => { lastBlob = blob; return 'blob:mock/' + els.download._name; },
     revokeObjectURL: () => {},
@@ -63,10 +75,32 @@ function boot(fetchImpl, search) {
     getElementById: (id) => els[id],
     createElement: (tag) => makeElement(tag),
     body: { append() {} },
+    execCommand: () => false,
+  };
+  const loc = Object.assign({
+    search: typeof search === 'string' ? search : '',
+    hash: typeof hash === 'string' ? hash : '',
+    href: 'https://dulabx-company.github.io/labs/grant-calendar-ics/' +
+      (typeof search === 'string' ? search : '') + (typeof hash === 'string' ? hash : ''),
+    pathname: '/labs/grant-calendar-ics/',
+  }, locationExtra || {});
+  window.location = loc;
+  window.history = {
+    state: null,
+    replaceState(st, _t, url) {
+      lastReplace = url;
+      // The sandbox shadows global URL with the blob mock below, so parse
+      // with the real URL captured from the host realm before the stub.
+      try {
+        const u = new HostURL('https://dulabx-company.github.io' + (url && url.startsWith('/') ? url : '/labs/grant-calendar-ics/' + String(url).replace(/^\//, '')));
+        loc.pathname = u.pathname; loc.search = u.search; loc.hash = u.hash; loc.href = u.href;
+      } catch (e) { loc.href = String(url); }
+    },
   };
   const sandbox = {
     window, document,
-    location: { search: typeof search === 'string' ? search : '' },
+    location: loc,
+    navigator: clipboard ? { clipboard: { writeText: () => Promise.resolve() } } : undefined,
     URL, Blob, console, Date,
   };
   if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
@@ -82,7 +116,7 @@ function boot(fetchImpl, search) {
     }
     return el;
   };
-  return { window, els, api: window.GrantCalendarIcs, lastBlobRef: () => lastBlob, lastNameRef: () => lastName };
+  return { window, els, api: window.GrantCalendarIcs, location: loc, lastBlobRef: () => lastBlob, lastNameRef: () => lastName, lastReplaceRef: () => lastReplace };
 }
 
 function liveResponse(items) {
@@ -297,6 +331,164 @@ test('fetch failure shows the hint and keeps the page empty (no bundled copy to 
   await booted.api.ready;
   assert.ok(booted.els.hint.textContent.includes('unavailable'));
   assert.strictEqual(booted.api.getData().length, 0);
+});
+
+test('hash state parses and encodes; malformed and oversized values are hygiene-checked', () => {
+  const { api } = boot(null);
+  const j = JSON.stringify;
+  assert.strictEqual(j(api.hashState('#region=Gulf&days=30&rolling=1')),
+    j({ region: 'Gulf', days: 30, includeRolling: true }));
+  assert.strictEqual(j(api.hashState('#region=saudi%20arabia&days=7')),
+    j({ region: 'Gulf', days: 7, includeRolling: null }));
+  assert.strictEqual(j(api.hashState('#region=eu&days=999')),
+    j({ region: 'EU', days: null, includeRolling: null }));
+  assert.strictEqual(api.hashState('#other=1'), null, 'no tool keys -> null (plain anchor)');
+  assert.strictEqual(api.hashState(''), null);
+  // Decode failure yields the control sentinel, which normalizes to an
+  // unknown (fail-closed) region rather than widening the feed.
+  assert.strictEqual(api.hashState('#region=%').region, '\u0001');
+  // Control chars stripped; over-long values fail closed to the sentinel.
+  assert.strictEqual(api.cleanHashRegion('Gu\u0001lf'), 'Gulf');
+  assert.strictEqual(api.cleanHashRegion('x'.repeat(81)), '\u0001');
+  assert.strictEqual(api.encodeHashState({ region: 'Gulf', days: 30, includeRolling: true }),
+    '#region=Gulf&days=30&rolling=1');
+  assert.strictEqual(api.encodeHashState({ region: '', days: 90, includeRolling: false }),
+    '#region=&days=90');
+  assert.strictEqual(api.encodeHashState({ region: '\u0001', days: 30 }), '#days=30',
+    'sentinel region never travels in a link');
+  assert.strictEqual(api.encodeHashState(null), '');
+  // Round-trip through both shapes.
+  assert.strictEqual(j(api.hashState(api.encodeHashState({ region: 'EU', days: 180, includeRolling: false }))),
+    j({ region: 'EU', days: 180, includeRolling: null }));
+});
+
+test('merged share: hash wins per field over the legacy query', () => {
+  const { api } = boot(null);
+  const j = JSON.stringify;
+  assert.strictEqual(j(api.mergedShare('?region=EU&days=30&rolling=1', '#days=90')),
+    j({ region: 'EU', days: 90, includeRolling: true }));
+  assert.strictEqual(j(api.mergedShare('?region=EU&days=30', '#region=Gulf')),
+    j({ region: 'Gulf', days: 30, includeRolling: false }));
+  assert.strictEqual(j(api.mergedShare('', '#region=Nordics&days=365')),
+    j({ region: 'Nordics', days: 365, includeRolling: false }));
+  assert.strictEqual(api.mergedShare('', ''), null);
+  assert.strictEqual(api.mergedShare('?other=1', '#anchor'), null);
+});
+
+test('a shared #region=&days=&rolling= link pre-fills the view (hash only)', async () => {
+  const booted = boot(liveResponse(DATA), '', '#region=Gulf&days=365&rolling=1');
+  await booted.api.ready;
+  const { els, api } = booted;
+  assert.strictEqual(els.region.value, 'Gulf');
+  assert.strictEqual(els.window.value, '365');
+  assert.strictEqual(els.rolling.checked, true);
+  assert.strictEqual(api.pendingShare().region, 'Gulf');
+  assert.match(els.count.textContent, /rolling, listed only/);
+  // The legacy query synced live alongside the hash.
+  assert.match(booted.lastReplaceRef() || '', /region=Gulf&days=365&rolling=1/);
+  assert.match(booted.location.hash, /region=Gulf/);
+});
+
+test('hash wins per field over the query on load', async () => {
+  const booted = boot(liveResponse(DATA), '?region=EU&days=30&rolling=1', '#region=Gulf&days=90');
+  await booted.api.ready;
+  const { els } = booted;
+  assert.strictEqual(els.region.value, 'Gulf');
+  assert.strictEqual(els.window.value, '90');
+  assert.strictEqual(els.rolling.checked, true, 'rolling from the query when the hash omits it');
+});
+
+test('picking controls syncs the hash live; hashchange re-applies a pasted link', async () => {
+  const booted = boot(liveResponse(DATA));
+  await booted.api.ready;
+  const { els, api, window: win } = booted;
+  els.region.value = 'EU';
+  els.window.value = '30';
+  els.region.fire('change');
+  assert.strictEqual(api.pendingShare(), null);
+  assert.match(booted.location.hash, /region=EU&days=30/);
+  assert.match(booted.location.search, /region=EU&days=30/);
+  assert.match(els.sharelink.href, /region=EU&days=30/);
+  assert.match(els.sharelink.href, /#region=EU&days=30/);
+  // Paste a different hash (back/forward): control writes + re-render.
+  booted.location.hash = '#region=Gulf&days=365&rolling=1';
+  win.fireWindow('hashchange');
+  assert.strictEqual(els.region.value, 'Gulf');
+  assert.strictEqual(els.window.value, '365');
+  assert.strictEqual(els.rolling.checked, true);
+  assert.match(els.count.textContent, /in Gulf/);
+  // A plain anchor hash leaves state untouched.
+  booted.location.hash = '#top';
+  win.fireWindow('hashchange');
+  assert.strictEqual(els.region.value, 'Gulf');
+});
+
+test('unknown #region= is fail-closed and round-trips through the hash', async () => {
+  const booted = boot(liveResponse(DATA), '', '#region=Atlantis&days=30');
+  await booted.api.ready;
+  const { els, api } = booted;
+  assert.strictEqual(api.invalidRegionFor(api.getData(), 'Atlantis'), 'Atlantis');
+  assert.match(els.count.textContent, /^Unknown region "Atlantis"/);
+  els.download.fire('click');
+  assert.strictEqual(booted.lastBlobRef(), null, 'no ICS for an unknown region');
+  // The fail-closed state itself is shareable: re-opening the synced link
+  // (query + hash) reproduces the same unknown-region page.
+  const again = boot(null, booted.location.search, booted.location.hash);
+  assert.strictEqual(again.api.pendingShare().region, 'Atlantis');
+  // A valid pick clears it.
+  els.region.value = 'EU';
+  els.region.fire('change');
+  assert.strictEqual(api.pendingShare(), null);
+  assert.match(els.count.textContent, /in EU$/);
+  assert.match(booted.location.hash, /region=EU/);
+});
+
+test('Copy share link uses the clipboard API and reports the hash URL', async () => {
+  const booted = boot(liveResponse(DATA), '', '#region=EU&days=30', true);
+  await booted.api.ready;
+  const res = await booted.api.copyShareLink();
+  assert.strictEqual(res.ok, true);
+  assert.match(res.url, /#region=EU&days=30/);
+  assert.ok(booted.els['share-note'].textContent.includes('copied'));
+  booted.els['copy-link'].fire('click');
+});
+
+test('printable one-page summary mirrors the visible rows, https-only', async () => {
+  const booted = boot(liveResponse(DATA), '', '#region=EU&days=30');
+  await booted.api.ready;
+  const { api, els } = booted;
+  const text = api.printSummaryText();
+  assert.match(text, /next 30 days/);
+  assert.match(text, /2 deadlines in the next 30 days in EU/);
+  assert.match(text, /EU soon/);
+  assert.match(text, /Official page: https:\/\/ec\.europa\.eu\/a/);
+  assert.ok(!text.includes('javascript:'), 'no unsafe URL in the sheet');
+  assert.ok(!text.includes('EU later'), 'rows outside the window stay off the sheet');
+  // The rendered sheet matches the visible table (walk the stub tree;
+  // the stub textContent does not aggregate children like a real DOM).
+  api.renderPrintSummary();
+  const area = els['print-area'];
+  assert.ok(area.children.length >= 2, 'heading + meta rendered');
+  const walk = (el) => [el.textContent || ''].concat((el.children || []).map(walk).flat()).join(' ');
+  const sheetText = walk(area);
+  assert.ok(sheetText.includes('EU soon'), 'sheet lists the visible EU grant');
+  const res = api.printSummary();
+  assert.strictEqual(res.ok, true);
+  assert.ok(els['share-note'].textContent.includes('print view'));
+});
+
+test('printable summary: rolling listed as rolling, unknown region fails closed', async () => {
+  const booted = boot(liveResponse(DATA), '', '#region=Gulf&days=90&rolling=1');
+  await booted.api.ready;
+  const rolled = booted.api.printSummaryText();
+  assert.match(rolled, /Rolling Saudi grant/);
+  assert.match(rolled, /\(rolling\)/);
+  assert.match(rolled, /rolling, listed only/);
+  const bad = boot(liveResponse(DATA), '', '#region=Atlantis');
+  await bad.api.ready;
+  const badText = bad.api.printSummaryText();
+  assert.match(badText, /Unknown region "Atlantis"/);
+  assert.ok(!badText.includes('GCC soon'), 'unknown region never prints another region');
 });
 
 test('safeHref allows only absolute https urls', () => {
