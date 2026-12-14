@@ -152,6 +152,8 @@ function boot(fetchImpl, opts) {
       window.location.hash = hashAt === -1 ? '' : String(url).slice(hashAt);
     },
   };
+  window.printCalls = 0;
+  window.print = () => { window.printCalls++; };
   window.promptCalls = [];
   window.prompt = (msg, def) => { window.promptCalls.push({ msg, def }); return def; };
   const dataCtx = vm.createContext({ window, console });
@@ -163,7 +165,7 @@ function boot(fetchImpl, opts) {
   const els = {};
   ['rows', 'closing-rows', 'closing-count', 'closing-empty', 'closing', 'count', 'empty', 'hint', 'picked-count', 'picked-list',
    'export-csv', 'export-ics', 'copy-share', 'clear-picked', 'export-status',
-   'filter-status', 'clear-filter', 'copy-summary', 'ticked-count']
+   'filter-status', 'clear-filter', 'copy-summary', 'ticked-count', 'print-summary', 'printArea']
     .forEach((id) => {
       els[id] = makeElement(id.split('-').pop());
     });
@@ -1200,4 +1202,91 @@ test('copySummary button wiring triggers copy', async () => {
   api.setPicked('due-today', true);
   els['copy-summary'].dispatchEvent({ type: 'click' });
   assert.strictEqual(copied.length, 1);
+});
+
+test('printShortlist refuses with nothing ticked and never opens the print view', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api, window: win } = booted;
+  await api.ready;
+  assert.strictEqual(els['print-summary'].disabled, true, 'print button disabled while empty');
+  const res = api.printShortlist();
+  assert.strictEqual(res.ok, false);
+  assert.strictEqual(res.rows, 0);
+  assert.strictEqual(win.printCalls, 0);
+  assert.match(els['export-status'].textContent, /at least one grant first — nothing to print/);
+  const printText = [];
+  walk(els.printArea, (el) => { if (el.textContent) printText.push(el.textContent); });
+  assert.ok(printText.join(' ').includes('Nothing to print'), 'empty print area stays honest');
+});
+
+test('printSummaryText names total and ticked grants, safe links only', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { api } = booted;
+  await api.ready;
+  const rows = [
+    { id: 'a', title: 'Alpha grant', funder: 'EU Funder', region: 'EU', deadline: '2026-12-15', url: 'https://a.example/x' },
+    { id: 'b', title: 'Beta grant', funder: 'GCC Funder', region: 'GCC', deadline: '2026-12-20', url: 'javascript:alert(1)' },
+    { id: 'c', title: 'Gamma grant', funder: 'EU Funder', region: 'EU', deadline: '2026-12-21', url: 'https://user:pass@evil.example/x' },
+  ];
+  const text = api.printSummaryText(rows);
+  assert.ok(text.startsWith('Grant shortlist'));
+  assert.ok(text.includes('3 grants ticked'));
+  assert.ok(text.includes('1. Alpha grant — EU Funder · EU · deadline 2026-12-15'));
+  assert.ok(text.includes('   https://a.example/x'), 'https link kept');
+  assert.ok(text.includes('2. Beta grant'));
+  assert.ok(!text.includes('javascript:'), 'javascript: url dropped');
+  assert.ok(!text.includes('evil.example'), 'userinfo url dropped');
+  assert.ok(!text.includes('user:pass'), 'embedded credentials dropped');
+  const one = api.printSummaryText([rows[0]]);
+  assert.ok(one.includes('1 grant ticked'), 'singular honest');
+  assert.strictEqual(api.printSummaryText([]).split('\n')[1], '0 grants ticked');
+  assert.strictEqual(api.printSummaryText(null).split('\n')[1], '0 grants ticked');
+});
+
+test('print area renders ALL ticked grants (filter-proof) with links and source', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api, window: win } = booted;
+  await api.ready;
+  api.setPicked('due-today', true); // EU
+  api.setPicked('due-week', true);  // GCC
+  api.setFilter({ region: 'EU' });  // hides due-week from the tables
+  assert.strictEqual(els['print-summary'].disabled, false, 'print enabled with ticks');
+  const printNodes = [];
+  walk(els.printArea, (el) => printNodes.push(el));
+  const allText = printNodes.map((el) => el.textContent || '').join(' | ');
+  assert.ok(allText.includes('Grant shortlist'));
+  assert.ok(allText.includes('2 grants ticked'), 'filter-proof count');
+  assert.ok(allText.includes('Due today, with a comma'), 'EU tick in print area');
+  assert.ok(allText.includes('Due in a week'), 'hidden GCC tick still in print area (filter-proof)');
+  assert.ok(allText.includes('EU "quoted" Funder'));
+  assert.ok(allText.includes('Source: GrantScout'));
+  assert.ok(allText.includes('Confirm every date with the funder'));
+  const links = printNodes.filter((el) => el.tagName === 'a');
+  assert.ok(links.length >= 1, 'https links render in print area');
+  assert.ok(links.every((a) => String(a.href).startsWith('https://')), 'only https links');
+  assert.ok(!links.some((a) => String(a.href).includes('evil.example')), 'no userinfo links');
+  // Print action opens the print view exactly once.
+  const res = api.printShortlist();
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(res.rows, 2);
+  assert.strictEqual(win.printCalls, 1);
+  assert.match(els['export-status'].textContent, /print view for your one-page summary/);
+});
+
+test('print button wiring triggers printShortlist', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  const { els, api, window: win } = booted;
+  await api.ready;
+  api.setPicked('due-today', true);
+  els['print-summary'].dispatchEvent({ type: 'click' });
+  assert.strictEqual(win.printCalls, 1);
+});
+
+test('index.html carries the @media print stylesheet and print controls', () => {
+  const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('@media print'), 'print stylesheet present');
+  assert.ok(html.includes('id="printArea"'), 'print area section present');
+  assert.ok(html.includes('id="print-summary"'), 'print button present');
+  assert.ok(html.includes('body>*{display:none}'), 'print hides the page chrome');
+  assert.ok(html.includes('#list,#closing,#picked{display:none}'), 'print hides the working sections');
 });
