@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EU Partner Finder — Dulabx Labs</title>
-<meta name="description" content="Find EU project partners by country, programme, topic, and organisation type using CORDIS public data.">
+<meta name="description" content="Find EU project partners by country, programme, topic, and organisation type using CORDIS public data. Searches share by link and print as a one-page summary.">
 <link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
 <style>
   body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:960px;margin:auto;padding:1.5rem}
@@ -24,6 +24,20 @@
   .no-results{color:var(--muted);font-style:italic}
   .stats{font-size:.85rem;color:var(--muted);margin-bottom:.5rem}
   .detail-links{margin-top:.5rem}
+  .share-row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}
+  .share-note{margin:0;font-size:.93rem;color:var(--muted)}
+  #printArea{display:none}
+  @media print{
+    body>*{display:none!important}
+    body>#top{display:block!important}
+    #top h1,#top .lead{display:none}
+    #top #printArea{display:block!important;color:#000;font-family:Georgia,serif;font-size:11pt}
+    #top #printArea h2{font-size:16pt;margin:0 0 .4rem}
+    #top #printArea p{margin:.25rem 0}
+    #top #printArea table{border-collapse:collapse;width:100%;margin-top:.6rem}
+    #top #printArea th,#top #printArea td{border:1px solid #999;padding:.3rem .45rem;text-align:left;vertical-align:top}
+    #top #printArea .print-meta{color:#333;font-size:9.5pt;margin-top:.7rem}
+  }
   .detail-links a{font-size:.9rem}
   .detail-project{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:var(--surface)}
   .country-links{margin:.8rem 0;font-size:.85rem;line-height:1.9}
@@ -73,6 +87,12 @@
       <button id="reset" type="button">Reset</button>
     </div>
 
+    <div class="share-row">
+      <button id="copy-link" type="button">Copy link</button>
+      <button id="print-summary" type="button">Print one-page summary</button>
+      <span class="stats" id="shareNote" aria-live="polite"></span>
+    </div>
+
     <div class="card-actions">
       <button id="copy" type="button">Copy partner names</button>
       <span class="stats" id="copyStatus" aria-live="polite"></span>
@@ -90,6 +110,7 @@
       <div class="results-list" id="list"></div>
     </div>
   </section>
+  <section id="printArea" aria-label="Printable search summary"></section>
 </main>
 
 <script src="partners.js"></script>
@@ -128,8 +149,33 @@ function matches(p){
   return true;
 }
 
-// Shareable search: filters are read from and written to the URL, so a
-// search can be sent to a colleague as a link. Unknown values are ignored.
+// Shareable search: filters live in the URL hash, so a search can be
+// sent to a colleague as a link (the same shape as the sibling labs
+// shortlists). On load the hash wins per field; legacy query params
+// (?country=&type=&sme=&topic=) are still read as a fallback, so every
+// published link (country pages, project/org landings, this page's own
+// links) keeps working unchanged. Unknown/malformed values are ignored.
+// ?project= / ?org= stay in the query — detail landings are search-based.
+function currentHash(){
+  try { return String(location.hash || ''); } catch (e) { return ''; }
+}
+// Merged params: hash first (it wins per key), query second. Never throws
+// on malformed percent-encoding (URLSearchParams tolerates it).
+function mergedParams(){
+  const out = {};
+  let fromSearch = null, fromHash = null;
+  try { fromSearch = new URLSearchParams(location.search || ''); } catch (e) { fromSearch = null; }
+  try { fromHash = new URLSearchParams(currentHash().replace(/^#/, '')); } catch (e) { fromHash = null; }
+  ['country', 'type', 'sme', 'topic'].forEach(k => {
+    const hv = fromHash ? fromHash.get(k) : null;
+    const sv = fromSearch ? fromSearch.get(k) : null;
+    out[k] = (hv !== null && hv !== '' ? hv : (sv !== null ? sv : ''));
+  });
+  return out;
+}
+function cleanTopic(v){
+  return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120);
+}
 function setSelect(id, v){
   if (!v) return;
   const sel = document.getElementById(id);
@@ -137,26 +183,28 @@ function setSelect(id, v){
 }
 
 function readUrlFilters(){
-  const q = new URLSearchParams(location.search);
-  // Country accepts the full name (?country=Germany, as written by this page)
-  // or its 2-letter ISO code (?country=DE), case-insensitively, e.g. a link
+  const p = mergedParams();
+  // Country accepts the full name (#country=Germany, as written by this page)
+  // or its 2-letter ISO code (#country=DE), case-insensitively, e.g. a link
   // hand-written or produced by another tool. Unknown values are ignored.
-  let country = q.get('country');
+  let country = p.country;
   const resolved = resolveCountry(country);
   if (resolved) country = resolved;
   setSelect('country', country);
-  setSelect('activityType', q.get('type'));
-  if (q.get('sme') === 'true' || q.get('sme') === 'false') document.getElementById('smeFilter').value = q.get('sme');
+  setSelect('activityType', p.type);
+  if (p.sme === 'true' || p.sme === 'false') document.getElementById('smeFilter').value = p.sme;
   // Bounded restore of the shared-link topic: cap at 120 characters and strip
   // control characters so a crafted link can only put a clean, bounded value
   // in the input. Existing shared links (short clean topics) behave the same.
-  const topic0 = q.get('topic') || '';
-  if (topic0) document.getElementById('topic').value = topic0.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120);
+  const topic0 = p.topic || '';
+  if (topic0) document.getElementById('topic').value = cleanTopic(topic0);
 }
 
 function syncUrl(){
   // A detail landing (?project= / ?org=) keeps its param; do not let filter
-  // rendering strip it on load.
+  // rendering strip it on load. Filters go in the hash (never the query,
+  // which a server or proxy could log); legacy query filters are dropped
+  // once read, because the hash carries them from now on.
   const req0 = requestedDetail();
   const keepPid = cleanId(req0.pid), keepOid = cleanId(req0.oid);
   const q = new URLSearchParams();
@@ -168,10 +216,14 @@ function syncUrl(){
   if (a) q.set('type', a);
   if (s) q.set('sme', s);
   if (t) q.set('topic', t);
-  if (keepPid) q.set('project', keepPid);
-  if (keepOid) q.set('org', keepOid);
-  const qs = q.toString();
-  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  const keep = new URLSearchParams();
+  if (keepPid) keep.set('project', keepPid);
+  if (keepOid) keep.set('org', keepOid);
+  const qs = keep.toString();
+  const hash = q.toString();
+  const url = location.pathname + (qs ? '?' + qs : '') + (hash ? '#' + hash : '');
+  history.replaceState(null, '', url);
+  return url;
 }
 
 function safeUrl(v){
@@ -405,8 +457,7 @@ function renderDetail(){
 function renderCountryLanding(){
   const box = document.getElementById('countryLanding');
   box.textContent = '';
-  const q = new URLSearchParams(location.search);
-  const raw = q.get('country');
+  const raw = mergedParams().country;
   if (!raw) return null;
   const name = resolveCountry(raw);
   const panel = document.createElement('div');
@@ -469,12 +520,14 @@ function render(){
     none.className = 'no-results';
     none.textContent = 'No partners match your criteria — try broadening your search.';
     list.appendChild(none);
+    renderPrintSummary();
     return;
   }
   results.hidden = false;
   filtered.forEach(p => {
     list.appendChild(cardElement(p));
   });
+  renderPrintSummary();
 }
 
 document.getElementById('search').addEventListener('click', render);
@@ -519,6 +572,122 @@ function copyNames(){
 }
 
 document.getElementById('copy').addEventListener('click', () => { copyNames(); });
+
+// --- Share link: copy the current URL, and re-apply a pasted hash -------------
+function shareUrl(){
+  const path = syncUrl();
+  const origin = (typeof location !== 'undefined' && location && location.origin) || '';
+  return origin + path;
+}
+function copyLink(){
+  const note = document.getElementById('shareNote');
+  const url = shareUrl();
+  function done(){ note.textContent = 'Link copied.'; }
+  function fail(){ note.textContent = 'Copy failed — copy the address bar instead.'; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(url).then(done, fail);
+  }
+  const ta = document.createElement('textarea');
+  ta.value = url;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  if (ok) done(); else fail();
+  return Promise.resolve();
+}
+document.getElementById('copy-link').addEventListener('click', () => { copyLink(); });
+
+// A pasted/changed hash re-applies the filters so following a shared link
+// into an already-open page (no reload) lands on the same search.
+// Malformed values are ignored by mergedParams()/setSelect() above.
+if (typeof window !== 'undefined' && window && window.addEventListener) {
+  window.addEventListener('hashchange', () => {
+    readUrlFilters();
+    render();
+    renderDetail();
+    renderCountryLanding();
+  });
+}
+
+// --- Printable one-page summary ---------------------------------------------
+// Mirrors the on-screen search: same filters, same count, plain-text rows
+// (name, country, type, SME, programme, project, CORDIS id) — no links or
+// badges, so the sheet reads cleanly on paper.
+function renderPrintSummary(){
+  const area = document.getElementById('printArea');
+  if (!area) return;
+  const rows = lastResults();
+  const btn = document.getElementById('print-summary');
+  area.textContent = '';
+  const h = document.createElement('h2');
+  h.textContent = 'EU Partner Finder — search summary';
+  area.appendChild(h);
+  const c = document.getElementById('country').value;
+  const a = document.getElementById('activityType').value;
+  const s = document.getElementById('smeFilter').value;
+  const t = document.getElementById('topic').value;
+  const crit = [];
+  if (c) crit.push('Country: ' + c);
+  if (a) crit.push('Type: ' + a);
+  if (s) crit.push('SME: ' + (s === 'true' ? 'SMEs only' : 'Non-SMEs only'));
+  if (t) crit.push('Topic: ' + t);
+  const intro = document.createElement('p');
+  intro.textContent = crit.length
+    ? 'Filters: ' + crit.join(' · ') + '. ' + rows.length + ' partner' + (rows.length === 1 ? '' : 's') + ' found.'
+    : 'No filters — all ' + rows.length + ' partner' + (rows.length === 1 ? '' : 's') + ' in the CORDIS snapshot.';
+  area.appendChild(intro);
+  if (rows.length === 0){
+    const empty = document.createElement('p');
+    empty.textContent = 'No partners match these filters — try broadening your search. ' +
+      'Base snapshot: ' + window.EU_PARTNERS.length + ' organisations, CORDIS public data.';
+    area.appendChild(empty);
+    if (btn) btn.disabled = true;
+    return;
+  }
+  if (btn) btn.disabled = false;
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const hr = document.createElement('tr');
+  ['Organisation', 'Country', 'Type', 'SME', 'Programme', 'Project', 'CORDIS id'].forEach(label => {
+    const th = document.createElement('th');
+    th.textContent = label;
+    hr.appendChild(th);
+  });
+  thead.appendChild(hr);
+  table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  rows.forEach(p => {
+    const tr = document.createElement('tr');
+    const vals = [
+      p.name || '',
+      p.country || '',
+      p.activityType || '',
+      p.sme ? 'Yes' : 'No',
+      p.programme || '',
+      p.projectTitle || '',
+      projectIdOf(p) || ''
+    ];
+    vals.forEach(v => {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  area.appendChild(table);
+  const meta = document.createElement('p');
+  meta.className = 'print-meta';
+  meta.textContent = 'Source: CORDIS public data (Horizon Europe snapshot on this page). ' +
+    'Generated at dulabx-company.github.io/labs/eu-partner-finder/';
+  area.appendChild(meta);
+}
+document.getElementById('print-summary').addEventListener('click', () => { if (window.print) window.print(); });
 
 // Restore filters from a shared link, then render (render keeps the URL in sync),
 // then show a ?project= / ?org= landing when the link carries one.
