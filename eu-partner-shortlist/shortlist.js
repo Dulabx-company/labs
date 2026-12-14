@@ -317,6 +317,32 @@ function applySharedHashChange(hash) {
 
 var selectedIds = loadSelection();
 
+// --- Honest empty states ---------------------------------------------------
+//
+// The snapshot arrives via the Finder page's own partners.js. When that
+// script failed to load (or loaded empty), the page must say so in
+// plain words instead of showing a blank list, a real-looking "0
+// partners found" and pickers that silently do nothing. The same
+// honesty covers a filter narrower than the data ("no matches" plus a
+// Clear filters action) and the export buttons (disabled with the
+// reason shown, never a silent no-op or a header-only file).
+
+var DATASET_LOAD_FAIL_TEXT = 'Partner data could not load on this page. Reload the page to try again — your saved shortlist is kept in this browser.';
+
+function datasetLoaded() {
+  return allPartners().length > 0;
+}
+
+function explicitEmptyText() {
+  return allPartners().length === 0 ? DATASET_LOAD_FAIL_TEXT : null;
+}
+
+// True when any filter control holds a non-blank value.
+function filtersActive(filters) {
+  var f = filters || {};
+  return Boolean(f.country || f.activityType || f.sme || (f.topic && String(f.topic).trim()));
+}
+
 function allPartners() {
   var list = (typeof window !== 'undefined' && window.EU_PARTNERS) || [];
   return Array.isArray(list) ? list : [];
@@ -439,20 +465,46 @@ function cardElement(p) {
   return card;
 }
 
+function clearFilters() {
+  ['country', 'activityType', 'smeFilter', 'topic'].forEach(function (id) {
+    var n = el(id);
+    if (n) n.value = '';
+  });
+  return renderResults();
+}
+
 function renderResults() {
   var list = el('list');
   if (!list) return [];
-  var filtered = filterPartners(allPartners(), currentFilters());
+  var partners = allPartners();
+  var filtered = filterPartners(partners, currentFilters());
   var stats = el('stats');
+  list.textContent = '';
+  if (!datasetLoaded()) {
+    if (stats) stats.textContent = explicitEmptyText();
+    var failed = document.createElement('p');
+    failed.className = 'no-results';
+    failed.setAttribute('role', 'alert');
+    failed.textContent = explicitEmptyText();
+    list.appendChild(failed);
+    return filtered;
+  }
   if (stats) {
     stats.textContent = filtered.length + ' partner' + (filtered.length !== 1 ? 's' : '') + ' found';
   }
-  list.textContent = '';
   if (filtered.length === 0) {
     var none = document.createElement('p');
     none.className = 'no-results';
-    none.textContent = 'No partners match your criteria — try broadening your search.';
+    none.setAttribute('role', 'status');
+    none.textContent = 'No partners match your filters — nothing was found, so there is nothing to tick yet.';
     list.appendChild(none);
+    if (filtersActive(currentFilters())) {
+      var clearer = document.createElement('button');
+      clearer.type = 'button';
+      clearer.textContent = 'Clear filters';
+      clearer.addEventListener('click', clearFilters);
+      list.appendChild(clearer);
+    }
     return filtered;
   }
   filtered.forEach(function (p) { list.appendChild(cardElement(p)); });
@@ -467,6 +519,15 @@ function renderShortlist() {
   }
   var shareBtn = el('copyShare');
   if (shareBtn) shareBtn.disabled = rows.length === 0;
+  // Exports stay disabled (with the reason in exportStatus) while the
+  // shortlist is empty, so a click can never produce a header-only CSV
+  // or an empty printout presented as real.
+  var exportBtn = el('exportCsv');
+  if (exportBtn) exportBtn.disabled = rows.length === 0;
+  var printBtn = el('printSummary');
+  if (printBtn) printBtn.disabled = rows.length === 0;
+  var clearBtn = el('clearShortlist');
+  if (clearBtn) clearBtn.disabled = rows.length === 0;
   var box = el('shortlistList');
   if (box) {
     box.textContent = '';
@@ -548,7 +609,9 @@ function renderPrintSummary(rows) {
 
   if (list.length === 0) {
     var empty = document.createElement('p');
-    empty.textContent = 'Tick partners in the search above and this one-page summary fills in here.';
+    empty.textContent = datasetLoaded()
+      ? 'Nothing ticked yet — tick partners in the search above and this one-page summary fills in here. Nothing to print until at least one partner is ticked.'
+      : 'Partner data could not load on this page, so there is nothing to summarise. Reload the page to try again.';
     box.appendChild(empty);
     return;
   }
@@ -706,10 +769,14 @@ function init() {
 
   var note = el('snapshotNote');
   if (note) {
-    var dateText = snapshotDateText();
-    note.textContent = 'Data: CORDIS snapshot' +
-      (dateText ? ' · downloaded ' + dateText : '') +
-      ' · ' + allPartners().length + ' partner organisations (same data as EU Partner Finder).';
+    if (!datasetLoaded()) {
+      note.textContent = explicitEmptyText();
+    } else {
+      var dateText = snapshotDateText();
+      note.textContent = 'Data: CORDIS snapshot' +
+        (dateText ? ' · downloaded ' + dateText : '') +
+        ' · ' + allPartners().length + ' partner organisations (same data as EU Partner Finder).';
+    }
   }
 
   var searchBtn = el('search');
@@ -784,6 +851,11 @@ var api = {
   clearSelectionStorage: clearSelectionStorage,
   toggleSelection: toggleSelection,
   clearSelection: clearSelection,
+  clearFilters: clearFilters,
+  datasetLoaded: datasetLoaded,
+  explicitEmptyText: explicitEmptyText,
+  filtersActive: filtersActive,
+  DATASET_LOAD_FAIL_TEXT: DATASET_LOAD_FAIL_TEXT,
   getSelectedIds: function () { return selectedIds.slice(); },
   exportSelectedCsv: exportSelectedCsv,
   printShortlist: printShortlist,
