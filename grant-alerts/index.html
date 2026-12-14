@@ -19,6 +19,14 @@ td a{color:var(--accent)}
 #ics-download{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.45rem .7rem;cursor:pointer}
 #ics-download:hover{border-color:var(--accent)}
 #ics-hint{color:var(--muted);font-size:.9rem}
+#ics-builder{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin:.25rem 0 .75rem}
+#ics-builder h2{margin-top:0;font-size:1.1rem}
+#ics-builder-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#ics-builder-window{width:5.5rem;font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.45rem .6rem}
+#ics-builder-region{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.45rem .6rem}
+#ics-builder-download{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.45rem .7rem;cursor:pointer}
+#ics-builder-download:hover{border-color:var(--accent)}
+#ics-builder-hint{color:var(--muted);font-size:.9rem;margin-top:.5rem}
 .badge{display:inline-block;padding:.1rem .45rem;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:.75rem;white-space:nowrap}
 footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 #subscribe{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin-top:1.5rem}
@@ -58,6 +66,20 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
     30 days, from the live GrantScout dataset — pick a region above first. A downloaded .ics
     is a snapshot: re-download when the window passes, or subscribe to a standing per-region
     feed in the <a href="https://dulabx-company.github.io/labs/grant-calendar-ics/">Grant Deadline Calendar Feed</a>.</p>
+    <section id="ics-builder" aria-labelledby="ics-builder-title">
+      <h2 id="ics-builder-title">Build your own calendar file</h2>
+      <p>Pick a region and a window (7–365 days). The file is generated in your browser from the
+      grants already loaded on this page — no server is contacted — and holds that region's
+      deadlines closing inside the window, soonest first:</p>
+      <div id="ics-builder-row">
+        <label for="ics-builder-region">Region</label>
+        <select id="ics-builder-region" name="ics-builder-region"><option value="">All regions</option></select>
+        <label for="ics-builder-window">Days</label>
+        <input id="ics-builder-window" name="ics-builder-window" type="number" min="7" max="365" step="1" value="30">
+        <button id="ics-builder-download" type="button">Download all regions calendar (30 days, .ics)</button>
+      </div>
+      <p id="ics-builder-hint" role="status"></p>
+    </section>
     <table>
       <thead><tr><th scope="col">Deadline</th><th scope="col">Closes</th><th scope="col">Grant</th><th scope="col">Funder</th><th scope="col">Region</th></tr></thead>
       <tbody id="rows"></tbody>
