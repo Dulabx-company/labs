@@ -12,8 +12,10 @@ call / criteria / rubric — and the tool produces three things:
 - an **evaluation-criteria mapping** that pairs each criterion it detects in the call
   with the outline section that should answer it.
 
-A "Copy outline as Markdown" button exports the whole result to the clipboard, and a
-"Print / save as PDF" button gives you a clean print layout of the result.
+A "Copy outline as Markdown" button exports the whole result to the clipboard, a
+"Download outline as Markdown" button saves it as a `.md` file (with a header
+naming the public call it works from), and a "Print / save as PDF" button gives
+you a clean print layout of the result.
 The picker filters (region, funder/call name) are shareable too: they live in the
 address bar as `?region=` and `?q=` alongside the picked call's `?call=`, a match
 count line shows how many calls the current filters leave, and opening a shared
