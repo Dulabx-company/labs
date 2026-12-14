@@ -19,6 +19,18 @@
   .score{font-weight:600;margin:.6rem 0 .2rem}
   .note{font-size:.8rem;font-style:italic;color:var(--muted)}
   #status,#count,#share{color:var(--muted);font-size:.85rem}
+  #printArea{border:1px solid #223;border-radius:8px;padding:1rem;margin:1rem 0;background:var(--surface)}
+  #printArea h2{margin-top:0}
+  #printArea .meta{margin:.2rem 0;font-size:.85rem;color:#888}
+  @media print{
+    body>*{display:none}
+    body>#top{display:block}
+    #eligibility-form,#status,#count,#share,#print-summary{display:none}
+    #list{display:none}
+    #printArea{border:none;padding:0;background:#fff;color:#000}
+    #printArea .meta{color:#000}
+    #printArea a{color:#000;text-decoration:none}
+  }
 </style>
 </head>
 <body>
@@ -55,11 +67,14 @@
 
   <p id="status" aria-live="polite"></p>
   <p id="count"></p>
-  <p id="share" class="note">Tick the items that apply, then press
-  <strong>Show programmes</strong> — your answers go into the address bar as
-  a query string, ready to copy and share; opening the link reproduces your
-  result.</p>
+  <p id="share" class="note">Tick the items that apply — your answers go
+  into the address bar as a <strong>URL hash</strong> with every tick,
+  ready to copy and share; opening the link reproduces your result.
+  <strong>Print one-page summary</strong> prints exactly the readiness
+  summary below and hides the rest of the page.</p>
+  <button id="print-summary" type="button" class="btn" disabled>Print one-page summary</button>
   <div id="list"></div>
+  <section id="printArea" aria-label="Printable readiness summary"></section>
 </main>
 <footer>
   <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open.

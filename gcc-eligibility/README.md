@@ -21,11 +21,15 @@ situation and see a readiness score, per programme.
   a Kuwaiti institution) are marked as gates — an unticked gate blocks the
   programme regardless of the overall score. Otherwise: all items ticked,
   or at least 60%, reads "likely eligible"; below reads "partly ready".
-- **Shareable results:** submitting the form writes the ticked answers
-  into the address bar as a query string (one
-  `answers=<programme>:<item indexes>` pair per programme). Opening that
-  link reproduces the same ticks and scores, so a result can be shared
-  without an account or a backend.
+- **Shareable results:** every tick writes the ticked answers into the
+  address bar as a URL hash (one `answers=<programme>:<item indexes>`
+  pair per programme) — no submit press needed. Opening that link
+  reproduces the same ticks and scores, so a result can be shared
+  without an account or a backend. Older query-string links still
+  open correctly as a fallback.
+- **Printable readiness summary:** **Print one-page summary** prints
+  exactly the ticked programmes with their score and any gate items
+  still needed, hiding the rest of the page (`@media print`).
 - **Honest scope:** programmes whose official pages could not be verified
   (Hub71, Dubai RDI, MBRIF returned 403/no response; MCIT CODE/Nine66 and
   AI Catalyst and MISA Startup Saudi return a bot-block/no response) are

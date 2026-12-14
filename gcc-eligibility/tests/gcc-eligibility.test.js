@@ -11,7 +11,13 @@
 //     reads eligible; below reads partly; verdict text names the gate;
 //   - rendering: cards are textContent-only, official links use safeHref,
 //     ticking a checkbox updates the card score; region/programme selects
-//     are populated from the data and filtering works.
+//     are populated from the data and filtering works;
+//   - sharing: every tick writes the answers into the URL hash live
+//     (and submit rewrites it too), opening a hash link reproduces the
+//     ticks, and a legacy query-string link still works as fallback;
+//   - printing: the printable readiness summary lists only ticked
+//     programmes with score + gate gaps, and the print button needs
+//     at least one tick.
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -63,8 +69,8 @@ function boot(options) {
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'programmes.js'), 'utf8'), dataCtx, { filename: 'programmes.js' });
 
   const els = {};
-  ['programme', 'region', 'list', 'count', 'status', 'share', 'eligibility-form'].forEach((id) => {
-    els[id] = makeElement(id === 'eligibility-form' ? 'form' : 'div');
+  ['programme', 'region', 'list', 'count', 'status', 'share', 'eligibility-form', 'printArea', 'print-summary'].forEach((id) => {
+    els[id] = makeElement(id === 'eligibility-form' || id === 'print-summary' ? 'button' : 'div');
   });
 
   const document = {
@@ -79,6 +85,7 @@ function boot(options) {
   };
   const location = {
     search: opts.search || '',
+    hash: opts.hash || '',
     pathname: '/labs/gcc-eligibility/',
     href: 'https://dulabx-company.github.io/labs/gcc-eligibility/',
   };
@@ -286,52 +293,60 @@ test('rendering: cards link only to safe https urls, ticking updates the score, 
   assert.strictEqual(one[0].textContent, 'KFAS Fundamental Research Grant');
 });
 
-test('shareable links: submit writes answers into the URL and load reproduces them', () => {
+test('shareable hash links: every tick writes the hash live and load reproduces it', () => {
   const { els, api, history } = boot();
   api.render();
 
-  // Nothing ticked yet: submit keeps the page path and drops the query.
+  // Nothing ticked yet: submit keeps the page path, no hash, no query.
   els['eligibility-form'].fire('submit');
   assert.strictEqual(history.calls.length, 1);
   assert.strictEqual(history.calls[0], '/labs/gcc-eligibility/');
 
-  // Tick two KFAS items through the real checkboxes and resubmit:
-  // the query must encode the programme id and the ticked indexes.
+  // Tick two KFAS items through the real checkboxes: each tick must
+  // rewrite the URL hash immediately (no submit needed), and the
+  // hash must never use a query string.
   const b0 = checkboxFor(els, 'KFAS Fundamental Research Grant',
     'The project is curiosity-driven fundamental research advancing scientific knowledge');
   const b1 = checkboxFor(els, 'KFAS Fundamental Research Grant',
     'The project sits in a priority domain: health, STEAM education, energy, environment, food & water security, or future economies');
   assert.ok(b0 && b1, 'both KFAS checkboxes should exist');
   b0.checked = true; b0.fire('change');
+  let last = history.calls[history.calls.length - 1];
+  assert.match(last, /^\/labs\/gcc-eligibility\/#answers=/,
+    'first tick should write the hash live: ' + last);
+  assert.ok(!last.includes('?'), 'share link must not use a query string: ' + last);
   b1.checked = true; b1.fire('change');
-  els['eligibility-form'].fire('submit');
-  const shared = history.calls[history.calls.length - 1];
-  assert.match(shared, /^\/labs\/gcc-eligibility\/\?answers=/);
-  const decoded = decodeURIComponent(shared.split('answers=')[1]);
+  last = history.calls[history.calls.length - 1];
+  assert.match(last, /^\/labs\/gcc-eligibility\/#answers=/);
+  const decoded = decodeURIComponent(last.split('answers=')[1].split('&')[0]);
   assert.strictEqual(decoded, 'kfas-fundamental-research-grant:0,1');
   assert.match(els.share.textContent, /address bar/);
 
-  // The query round-trips through parseShareQuery back to the same set
+  // Submit still rewrites the same hash (idempotent).
+  els['eligibility-form'].fire('submit');
+  assert.strictEqual(history.calls[history.calls.length - 1], last);
+
+  // The hash round-trips through parseShareQuery back to the same set
   // (JSON compare: parseShareQuery's result lives in the test's vm realm).
-  const back = api.parseShareQuery(shared.slice(shared.indexOf('?')));
+  const back = api.parseShareQuery(last.slice(last.indexOf('#')));
   assert.strictEqual(JSON.stringify(back),
     JSON.stringify({ 'kfas-fundamental-research-grant': { 0: true, 1: true } }));
 
   // Malformed, unknown and out-of-range pairs are ignored, never fatal.
   assert.strictEqual(JSON.stringify(api.parseShareQuery('')), '{}');
   assert.strictEqual(
-    JSON.stringify(api.parseShareQuery('?answers=not-a-programme:0,1&answers=&junk=1')),
+    JSON.stringify(api.parseShareQuery('#answers=not-a-programme:0,1&answers=&junk=1')),
     '{}');
   assert.strictEqual(
-    JSON.stringify(api.parseShareQuery('?answers=kfas-fundamental-research-grant:99,xx,-1,0')),
+    JSON.stringify(api.parseShareQuery('#answers=kfas-fundamental-research-grant:99,xx,-1,0')),
     JSON.stringify({ 'kfas-fundamental-research-grant': { 0: true } }));
 
-  // Opening a shared link pre-ticks the checkboxes on load and the
+  // Opening a hash link pre-ticks the checkboxes on load and the
   // score already reflects the reproduced answers (all 3 incl. gate
   // = eligible).
-  const url = '/labs/gcc-eligibility/?answers=' +
+  const hashValue = 'answers=' +
     encodeURIComponent('kfas-fundamental-research-grant:0,1,2');
-  const rep = boot({ search: url.split('?')[1] });
+  const rep = boot({ hash: '#' + hashValue });
   rep.api.render();
   const repBoxes = nodes(rep.els).filter((el) => el.type === 'checkbox');
   const repKf = repBoxes.filter((b) =>
@@ -339,6 +354,68 @@ test('shareable links: submit writes answers into the URL and load reproduces th
     || b.value.includes('priority domain')
     || b.value.includes('Kuwaiti institution'));
   assert.ok(repKf.length === 3 && repKf.every((b) => b.checked),
-    'shared answers should pre-tick the three KFAS items on load');
+    'hash answers should pre-tick the three KFAS items on load');
   assert.match(scoreTextFor(rep.els, 'kfas-fundamental-research-grant'), /Likely eligible/);
+});
+
+test('legacy query share links still reproduce when no hash is present', () => {
+  const url = '/labs/gcc-eligibility/?answers=' +
+    encodeURIComponent('kfas-fundamental-research-grant:0,1,2');
+  const rep = boot({ search: url.split('?')[1] });
+  rep.api.render();
+  const repKf = nodes(rep.els).filter((el) => el.type === 'checkbox')
+    .filter((b) =>
+      b.value.includes('curiosity-driven')
+      || b.value.includes('priority domain')
+      || b.value.includes('Kuwaiti institution'));
+  assert.ok(repKf.length === 3 && repKf.every((b) => b.checked),
+    'legacy query answers should still pre-tick on load');
+  assert.match(scoreTextFor(rep.els, 'kfas-fundamental-research-grant'), /Likely eligible/);
+
+  // The hash wins when both are present.
+  const both = boot({
+    hash: '#answers=' + encodeURIComponent('kfas-fundamental-research-grant:0'),
+    search: 'answers=' + encodeURIComponent('kfas-fundamental-research-grant:0,1,2'),
+  });
+  both.api.render();
+  const bothKf = nodes(both.els).filter((el) => el.type === 'checkbox')
+    .filter((b) =>
+      b.value.includes('curiosity-driven')
+      || b.value.includes('priority domain')
+      || b.value.includes('Kuwaiti institution'));
+  assert.strictEqual(bothKf.filter((b) => b.checked).length, 1,
+    'hash answers should win over legacy query answers');
+});
+
+test('printable readiness summary lists ticked programmes with score and gate gaps', () => {
+  const { els, api } = boot();
+  api.render();
+
+  // Nothing ticked: honest empty state, print button disabled.
+  assert.match(els.printArea.textContent, /No criteria ticked yet/);
+  assert.strictEqual(els['print-summary'].disabled, true);
+
+  // Tick one gate item only: blocked verdict + the other gate listed
+  // as still needed, and the print button enables.
+  const b0 = checkboxFor(els, 'KFAS Fundamental Research Grant',
+    'The project is curiosity-driven fundamental research advancing scientific knowledge');
+  assert.ok(b0, 'KFAS checkbox should exist');
+  b0.checked = true; b0.fire('change');
+  api.renderPrintSummary();
+  const areaText = [];
+  walk(els.printArea, (el) => { if (el.textContent) areaText.push(el.textContent); });
+  const joined = areaText.join(' ');
+  assert.match(joined, /GCC readiness summary/);
+  assert.match(joined, /KFAS Fundamental Research Grant/);
+  assert.match(joined, /Blocked/);
+  assert.match(joined, /Still needed \(required by the funder\):/);
+  assert.strictEqual(els['print-summary'].disabled, false);
+
+  // Unticked programmes must not appear in the summary.
+  assert.ok(!joined.includes('Khalifa Fund'), 'unticked programmes stay out of the summary');
+
+  // The index page carries the print CSS hook.
+  const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  assert.match(html, /@media print/);
+  assert.match(html, /#printArea/);
 });
