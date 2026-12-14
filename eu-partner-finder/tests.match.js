@@ -96,7 +96,7 @@ if (inline) {
       dispatchEvent(ev) { (this.handlers[ev.type] || []).forEach(fn => fn(ev)); } };
   }
   const els = {};
-  const ids = ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results', 'copyStatus', 'search', 'reset', 'copy', 'detail', 'snapshotNote', 'countryLanding', 'countryLinks', 'copy-link', 'print-summary', 'shareNote', 'printArea'];
+  const ids = ['country', 'activityType', 'smeFilter', 'topic', 'stats', 'list', 'results', 'copyStatus', 'search', 'reset', 'copy', 'detail', 'snapshotNote', 'countryLanding', 'countryLinks', 'copy-link', 'print-summary', 'shareNote', 'printArea', 'tickAllVisible', 'untickVisible', 'selectedCount', 'shortlistList', 'printShortlist', 'clearShortlist', 'shortlistStatus'];
   ids.forEach(id => { els[id] = makeEl(); });
   const windowHandlers = {};
   const sandboxWindow = { EU_PARTNERS: partners,
@@ -110,6 +110,7 @@ if (inline) {
   // URLSearchParams is a Web global, not a JS built-in, so the vm context needs it injected.
   const sandbox = { window: sandboxWindow, document, navigator: {}, console,
     URLSearchParams,
+    localStorage: { _m: {}, getItem(k) { return k in this._m ? this._m[k] : null; }, setItem(k, v) { this._m[k] = String(v); }, removeItem(k) { delete this._m[k]; } },
     location: { pathname: '/', search: '', hash: '', origin: 'https://dulabx-company.github.io', href: '/' },
     history: { calls: [], replaceState(_s, _t, url) { this.calls.push(url); } } };
   const vmCtx = vm.createContext(sandbox);
@@ -123,7 +124,7 @@ if (inline) {
   // cardElement and safeUrl are declared in the inline script's scope; re-run
   // it in a sandbox that exposes them by wrapping the source in an export.
   const exported = vm.runInContext(
-    '(function(){' + inline[1] + '; return {cardElement: cardElement, safeUrl: safeUrl, render: render, copyNames: copyNames, copyLink: copyLink, shareUrl: shareUrl, renderPrintSummary: renderPrintSummary, readUrlFilters: readUrlFilters, syncUrl: syncUrl, projectIdOf: projectIdOf, projectPartners: projectPartners, partnersByOrg: partnersByOrg, renderDetail: renderDetail, requestedDetail: requestedDetail, snapshotNoteText: snapshotNoteText, countryLink: countryLink, resolveCountry: resolveCountry, partnersByCountry: partnersByCountry, renderCountryLanding: renderCountryLanding, renderCountryLinks: renderCountryLinks};})()',
+    '(function(){' + inline[1] + '; return {cardElement: cardElement, safeUrl: safeUrl, render: render, copyNames: copyNames, copyLink: copyLink, shareUrl: shareUrl, renderPrintSummary: renderPrintSummary, readUrlFilters: readUrlFilters, syncUrl: syncUrl, projectIdOf: projectIdOf, projectPartners: projectPartners, partnersByOrg: partnersByOrg, renderDetail: renderDetail, requestedDetail: requestedDetail, snapshotNoteText: snapshotNoteText, countryLink: countryLink, resolveCountry: resolveCountry, partnersByCountry: partnersByCountry, renderCountryLanding: renderCountryLanding, renderCountryLinks: renderCountryLinks, SHORTLIST_KEY: SHORTLIST_KEY, loadSelection: loadSelection, toggleSelection: toggleSelection, tickAllVisible: tickAllVisible, untickVisible: untickVisible, clearShortlistSelection: clearShortlistSelection, renderShortlist: renderShortlist, renderShortlistPrint: renderShortlistPrint, printShortlist: printShortlist, getSelectedIds: function(){ return selectedIds.slice(); }};})()',
     vmCtx);
   check('cardElement is exposed by the page script', typeof exported.cardElement === 'function');
 
@@ -515,6 +516,102 @@ if (inline) {
       els.topic.value = '';
       exported.render();
       check('print summary re-enables after the filter clears', els['print-summary'].disabled === false);
+      sandbox.location.search = ''; sandbox.location.hash = '';
+
+      // 14. Tick-to-shortlist parity with eu-partner-shortlist: per-row tick,
+      //     tick-all-visible / untick-visible, count, honest empty states,
+      //     and a printable shortlist. Ticks persist under the sibling key.
+      check('shortlist key matches the sibling shortlist page', exported.SHORTLIST_KEY === 'eu-partner-shortlist-ids');
+      check('shortlist starts empty in a fresh browser', exported.getSelectedIds().length === 0);
+      check('shortlist count element shows 0 selected', els.selectedCount.textContent === '0 selected');
+      check('empty shortlist shows an honest empty state', textOf(els.shortlistList).indexOf('Nothing ticked yet') !== -1);
+      check('print shortlist is disabled while empty', els.printShortlist.disabled === true);
+      check('clear shortlist is disabled while empty', els.clearShortlist.disabled === true);
+
+      const tickCard = exported.cardElement(partners[0]);
+      function findCheckboxes(node, out) {
+        out = out || [];
+        if (!node) return out;
+        if (node.type === 'checkbox') out.push(node);
+        (node.children || []).forEach(c => findCheckboxes(c, out));
+        return out;
+      }
+      const boxes = findCheckboxes(tickCard);
+      check('result card carries one tick checkbox', boxes.length === 1);
+      check('tick checkbox starts unchecked for an unticked partner', boxes.length === 1 && boxes[0].checked === false);
+      check('tick checkbox is labelled with the partner name', boxes.length === 1 && textOf(tickCard).indexOf(partners[0].name) !== -1);
+
+      exported.toggleSelection(partners[0].id);
+      check('ticking a partner adds it to the shortlist', exported.getSelectedIds().indexOf(String(partners[0].id)) !== -1);
+      check('ticks persist to localStorage under the shared key',
+        JSON.parse(sandbox.localStorage.getItem(exported.SHORTLIST_KEY)).indexOf(String(partners[0].id)) !== -1);
+      check('shortlist count updates after ticking', els.selectedCount.textContent === '1 selected');
+      check('shortlist lists the ticked partner', textOf(els.shortlistList).indexOf(partners[0].name) !== -1);
+      check('a ticked card renders its checkbox checked',
+        findCheckboxes(exported.cardElement(partners[0]))[0] && findCheckboxes(exported.cardElement(partners[0]))[0].checked === true);
+      exported.toggleSelection(partners[0].id);
+      check('unticking removes the partner', exported.getSelectedIds().length === 0);
+
+      // tick all visible: only the visible ids are added, hidden ticks survive
+      els.country.value = 'Germany'; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+      const germany = partners.filter(p => p.country === 'Germany');
+      exported.tickAllVisible();
+      check('tick-all-visible ticks every visible partner', exported.getSelectedIds().length === germany.length);
+      check('tick-all-visible reports honestly', els.shortlistStatus.textContent.indexOf('Ticked ' + germany.length) !== -1);
+      check('tick-all-visible keeps the count in sync', els.selectedCount.textContent === germany.length + ' selected');
+      check('untick-visible becomes enabled when visible partners are ticked', els.untickVisible.disabled === false);
+      exported.tickAllVisible();
+      check('ticking all visible twice adds nothing new', exported.getSelectedIds().length === germany.length &&
+        els.shortlistStatus.textContent.indexOf('already ticked') !== -1);
+
+      // a hidden tick outside the filter survives untick-visible
+      exported.toggleSelection(partners.find(p => p.country !== 'Germany').id);
+      const withHidden = exported.getSelectedIds().length;
+      exported.untickVisible();
+      check('untick-visible removes only the visible ticks',
+        exported.getSelectedIds().length === 1 && withHidden === germany.length + 1);
+      check('untick-visible reports the removed count', els.shortlistStatus.textContent.indexOf('Unticked ' + germany.length) !== -1);
+      exported.untickVisible();
+      check('unticking visible again is an honest no-op', exported.getSelectedIds().length === 1 &&
+        els.shortlistStatus.textContent.indexOf('nothing changed') !== -1);
+
+      // empty-filter tick/untick are honest no-ops
+      els.topic.value = 'zzzz-no-such-topic';
+      exported.render();
+      check('tick-all-visible is disabled when nothing matches', els.tickAllVisible.disabled === true);
+      exported.tickAllVisible();
+      check('tick-all-visible on no matches ticks nothing and says so',
+        exported.getSelectedIds().length === 1 && els.shortlistStatus.textContent.indexOf('nothing to tick') !== -1);
+      exported.untickVisible();
+      check('untick-visible on no matches changes nothing and says so',
+        exported.getSelectedIds().length === 1 && els.shortlistStatus.textContent.indexOf('nothing to untick') !== -1);
+      els.topic.value = '';
+
+      // printable shortlist: exactly the ticked partners, in snapshot order
+      const hiddenTick = partners.find(p => p.country !== 'Germany');
+      els.printArea.children = []; els.printArea.textContent = '';
+      exported.renderShortlistPrint();
+      let shortPrint = textOf(els.printArea);
+      check('printable shortlist names itself and only the ticked partner',
+        shortPrint.indexOf('shortlist summary') !== -1 && shortPrint.indexOf(hiddenTick.name) !== -1 &&
+        shortPrint.indexOf(germany[0].name) === -1);
+      check('printable shortlist carries the CORDIS id',
+        shortPrint.indexOf((hiddenTick.projectUrl.match(/\/project\/id\/(\d+)$/) || [])[1]) !== -1);
+      const ps = exported.printShortlist();
+      check('printShortlist prints the ticked shortlist', ps.ok === true && ps.rows === 1);
+      exported.clearShortlistSelection();
+      check('clearing the shortlist empties ids and the count',
+        exported.getSelectedIds().length === 0 && els.selectedCount.textContent === '0 selected' &&
+        sandbox.localStorage.getItem(exported.SHORTLIST_KEY) === '[]');
+      check('clearing reports honestly', els.shortlistStatus.textContent === 'Shortlist cleared.');
+      exported.renderShortlistPrint();
+      check('printable shortlist is honest when empty',
+        textOf(els.printArea).indexOf('Nothing ticked yet') !== -1);
+      const ps0 = exported.printShortlist();
+      check('printShortlist refuses to print an empty shortlist', ps0.ok === false && ps0.rows === 0 &&
+        els.shortlistStatus.textContent.indexOf('nothing to print') !== -1);
+      els.country.value = ''; els.activityType.value = ''; els.smeFilter.value = ''; els.topic.value = '';
+      exported.render();
       sandbox.location.search = ''; sandbox.location.hash = '';
 
       // 12. Docstring country-code count (Yuji review of labs #45): the count in
