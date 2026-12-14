@@ -25,12 +25,18 @@
   .stats{font-size:.85rem;color:var(--muted);margin-bottom:.5rem}
   .detail-links{margin-top:.5rem}
   .share-row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}
+  .pick-row{margin:.2rem 0 .5rem}
+  .pick-row label{font-size:.9rem;color:var(--text);cursor:pointer}
+  #shortlist{margin-top:1.5rem}
+  #shortlistList table{border-collapse:collapse;width:100%;margin-top:.6rem}
+  #shortlistList th,#shortlistList td{border:1px solid #223;padding:.3rem .45rem;text-align:left;vertical-align:top}
   .share-note{margin:0;font-size:.93rem;color:var(--muted)}
   #printArea{display:none}
   @media print{
     body>*{display:none!important}
     body>#top{display:block!important}
     #top h1,#top .lead{display:none}
+    #top #finder,#top #shortlist{display:none!important}
     #top #printArea{display:block!important;color:#000;font-family:Georgia,serif;font-size:11pt}
     #top #printArea h2{font-size:16pt;margin:0 0 .4rem}
     #top #printArea p{margin:.25rem 0}
@@ -85,6 +91,8 @@
 
       <button id="search" type="button">Search</button>
       <button id="reset" type="button">Reset</button>
+      <button id="tickAllVisible" type="button" disabled>Tick all visible</button>
+      <button id="untickVisible" type="button" disabled>Untick visible</button>
     </div>
 
     <div class="share-row">
@@ -109,6 +117,17 @@
     <div id="results" class="results" hidden>
       <div class="results-list" id="list"></div>
     </div>
+  </section>
+
+  <section id="shortlist">
+    <h2>Your shortlist <span id="selectedCount" class="stats"></span></h2>
+    <div id="shortlistList"></div>
+    <div class="share-row">
+      <button id="printShortlist" type="button" disabled>Print shortlist</button>
+      <button id="clearShortlist" type="button" disabled>Clear shortlist</button>
+      <span class="stats" id="shortlistStatus" aria-live="polite"></span>
+    </div>
+    <p class="stats">Your ticks are saved in this browser only (nothing is sent anywhere) and are shared with the EU Partner Shortlist page. The printable shortlist contains exactly the partners ticked above, in snapshot order.</p>
   </section>
   <section id="printArea" aria-label="Printable search summary"></section>
 </main>
@@ -295,10 +314,60 @@ function partnersByCountry(name){
   return window.EU_PARTNERS.filter(p => p.country === name);
 }
 
+// --- Shortlist (ticks shared with EU Partner Shortlist page) -----------------
+// Ticked organisation ids live in localStorage under the same key the
+// sibling shortlist page uses, so ticking here shows on that page too
+// (and vice versa). Nothing leaves the browser.
+const SHORTLIST_KEY = 'eu-partner-shortlist-ids';
+function shortlistStorage() {
+  try { return (typeof localStorage !== 'undefined' && localStorage) || null; } catch (e) { return null; }
+}
+function normalizeIds(ids) {
+  const seen = {}; const out = [];
+  (ids || []).forEach(id => {
+    const s = id == null ? '' : String(id);
+    if (s && !seen[s]) { seen[s] = true; out.push(s); }
+  });
+  return out;
+}
+function loadSelection() {
+  const store = shortlistStorage();
+  if (!store) return [];
+  try {
+    const raw = store.getItem(SHORTLIST_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? normalizeIds(parsed) : [];
+  } catch (e) { return []; }
+}
+function saveSelection(ids) {
+  const store = shortlistStorage();
+  if (!store) return false;
+  try { store.setItem(SHORTLIST_KEY, JSON.stringify(normalizeIds(ids))); return true; }
+  catch (e) { return false; }
+}
+let selectedIds = loadSelection();
+function selectedPartners(ids) {
+  const wanted = {};
+  normalizeIds(ids).forEach(id => { wanted[id] = true; });
+  return window.EU_PARTNERS.filter(p => p && wanted[String(p.id)] === true);
+}
 // Build one result card with textContent only (no innerHTML with feed data).
 function cardElement(p){
   const card = document.createElement('div');
   card.className = 'result-card';
+  const pickRow = document.createElement('p');
+  pickRow.className = 'pick-row';
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = selectedIds.indexOf(String(p.id)) !== -1;
+  box.setAttribute('aria-label', 'Add ' + String(p.name || '') + ' to shortlist');
+  box.addEventListener('change', () => { toggleSelection(p.id); });
+  const pickLabel = document.createElement('label');
+  pickLabel.appendChild(box);
+  pickLabel.appendChild(document.createTextNode(' Shortlist: ' + String(p.name || '')));
+  pickRow.appendChild(pickLabel);
+  card.appendChild(pickRow);
   const h3 = document.createElement('h3');
   h3.appendChild(linkOrText(p.name, safeUrl(p.projectUrl)));
   card.appendChild(h3);
@@ -362,6 +431,127 @@ function cardElement(p){
 
 function lastResults(){
   return window.EU_PARTNERS.filter(matches);
+}
+
+function shortlistStatusEl(){ return document.getElementById('shortlistStatus'); }
+function setShortlistStatus(msg){ const el = document.getElementById('shortlistStatus'); if (el) el.textContent = msg; }
+
+function toggleSelection(id) {
+  const s = String(id);
+  const i = selectedIds.indexOf(s);
+  if (i === -1) selectedIds.push(s); else selectedIds.splice(i, 1);
+  selectedIds = normalizeIds(selectedIds);
+  saveSelection(selectedIds);
+  render();
+  return selectedIds.slice();
+}
+
+function tickAllVisible() {
+  const visible = lastResults();
+  const status = shortlistStatusEl();
+  if (window.EU_PARTNERS.length === 0) {
+    if (status) status.textContent = 'Partner data could not load on this page. Reload the page to try again.';
+    return selectedIds.slice();
+  }
+  if (visible.length === 0) {
+    if (status) status.textContent = 'No partners match your filters — nothing to tick.';
+    return selectedIds.slice();
+  }
+  const before = selectedIds.length;
+  selectedIds = normalizeIds(selectedIds.concat(visible.map(p => String(p.id)).filter(id => id && id !== 'undefined')));
+  saveSelection(selectedIds);
+  render();
+  const added = selectedIds.length - before;
+  if (status) status.textContent = added === 0
+    ? 'All ' + visible.length + ' visible partner' + (visible.length === 1 ? '' : 's') + ' already ticked (' + selectedIds.length + ' total).'
+    : 'Ticked ' + added + ' visible partner' + (added === 1 ? '' : 's') + ' — ' + selectedIds.length + ' ticked in total.';
+  return selectedIds.slice();
+}
+
+function untickVisible() {
+  const visible = lastResults();
+  const status = shortlistStatusEl();
+  if (window.EU_PARTNERS.length === 0) {
+    if (status) status.textContent = 'Partner data could not load on this page. Reload the page to try again.';
+    return selectedIds.slice();
+  }
+  if (visible.length === 0) {
+    if (status) status.textContent = 'No partners match your filters — nothing to untick.';
+    return selectedIds.slice();
+  }
+  const vis = {};
+  visible.forEach(p => { vis[String(p.id)] = true; });
+  const kept = normalizeIds(selectedIds).filter(id => !vis[id]);
+  const removed = selectedIds.length - kept.length;
+  selectedIds = kept;
+  saveSelection(selectedIds);
+  render();
+  if (status) status.textContent = removed === 0
+    ? 'No visible partners were ticked — nothing changed (' + selectedIds.length + ' ticked in total).'
+    : 'Unticked ' + removed + ' visible partner' + (removed === 1 ? '' : 's') + ' — ' + selectedIds.length + ' ticked in total.';
+  return selectedIds.slice();
+}
+
+function clearShortlistSelection() {
+  selectedIds = [];
+  saveSelection(selectedIds);
+  render();
+  setShortlistStatus('Shortlist cleared.');
+  return selectedIds.slice();
+}
+
+function renderShortlist() {
+  const rows = selectedPartners(selectedIds);
+  const countEl = document.getElementById('selectedCount');
+  if (countEl) countEl.textContent = rows.length + ' selected';
+  const printBtn = document.getElementById('printShortlist');
+  if (printBtn) printBtn.disabled = rows.length === 0;
+  const clearBtn = document.getElementById('clearShortlist');
+  if (clearBtn) clearBtn.disabled = rows.length === 0;
+  const box = document.getElementById('shortlistList');
+  if (!box) return rows;
+  box.textContent = '';
+  if (rows.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'no-results';
+    empty.textContent = 'Nothing ticked yet — tick partners above to build your shortlist.';
+    box.appendChild(empty);
+    return rows;
+  }
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const headRow = document.createElement('tr');
+  ['Partner', 'Country', 'Type', 'Project', ''].forEach(h => {
+    const th = document.createElement('th');
+    th.textContent = h;
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  rows.forEach(p => {
+    const tr = document.createElement('tr');
+    const nameTd = document.createElement('td');
+    nameTd.appendChild(linkOrText(p.name, safeUrl(p.projectUrl)));
+    const countryTd = document.createElement('td');
+    countryTd.textContent = String(p.country || '');
+    const typeTd = document.createElement('td');
+    typeTd.textContent = String(p.activityType || '') + (p.sme ? ' · SME' : '');
+    const projTd = document.createElement('td');
+    projTd.textContent = String(p.projectTitle || '');
+    const actionTd = document.createElement('td');
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.textContent = 'Remove';
+    removeBtn.setAttribute('aria-label', 'Remove ' + String(p.name || '') + ' from shortlist');
+    removeBtn.addEventListener('click', () => { toggleSelection(p.id); });
+    actionTd.appendChild(removeBtn);
+    tr.appendChild(nameTd); tr.appendChild(countryTd); tr.appendChild(typeTd); tr.appendChild(projTd); tr.appendChild(actionTd);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  box.appendChild(table);
+  return rows;
 }
 
 // --- Detail landing (?project=<cordis-id>, ?org=<org-id>) ---------------------
@@ -513,6 +703,15 @@ function render(){
   const copyStatus = document.getElementById('copyStatus');
   stats.textContent = filtered.length + ' partner' + (filtered.length !== 1 ? 's' : '') + ' found';
   copyStatus.textContent = '';
+  const tickAllBtn = document.getElementById('tickAllVisible');
+  if (tickAllBtn) tickAllBtn.disabled = !(window.EU_PARTNERS.length > 0 && filtered.length > 0);
+  const untickBtn = document.getElementById('untickVisible');
+  if (untickBtn) {
+    const vis = {};
+    filtered.forEach(p => { vis[String(p.id)] = true; });
+    const anyTicked = selectedPartners(selectedIds).some(p => vis[String(p.id)]);
+    untickBtn.disabled = !(window.EU_PARTNERS.length > 0 && filtered.length > 0 && anyTicked);
+  }
   list.textContent = '';
   if (filtered.length === 0){
     results.hidden = false;
@@ -520,6 +719,7 @@ function render(){
     none.className = 'no-results';
     none.textContent = 'No partners match your criteria — try broadening your search.';
     list.appendChild(none);
+    renderShortlist();
     renderPrintSummary();
     return;
   }
@@ -527,6 +727,7 @@ function render(){
   filtered.forEach(p => {
     list.appendChild(cardElement(p));
   });
+  renderShortlist();
   renderPrintSummary();
 }
 
@@ -545,6 +746,10 @@ document.getElementById('reset').addEventListener('click', () => {
   document.getElementById('topic').value = '';
   render();
 });
+document.getElementById('tickAllVisible').addEventListener('click', tickAllVisible);
+document.getElementById('untickVisible').addEventListener('click', untickVisible);
+document.getElementById('clearShortlist').addEventListener('click', clearShortlistSelection);
+document.getElementById('printShortlist').addEventListener('click', printShortlist);
 
 function copyNames(){
   const status = document.getElementById('copyStatus');
@@ -688,6 +893,84 @@ function renderPrintSummary(){
   area.appendChild(meta);
 }
 document.getElementById('print-summary').addEventListener('click', () => { if (window.print) window.print(); });
+
+// --- Printable shortlist summary ---------------------------------------------
+// Built purely (no render() recursion) into #printArea, which the @media
+// print rules show while hiding the finder and shortlist sections.
+function renderShortlistPrint(rows) {
+  const area = document.getElementById('printArea');
+  if (!area) return;
+  const list = rows || selectedPartners(selectedIds);
+  area.textContent = '';
+  const h = document.createElement('h2');
+  h.textContent = 'EU Partner Finder — shortlist summary';
+  area.appendChild(h);
+  const countries = [...new Set(list.map(p => p.country).filter(Boolean))].length;
+  const smes = list.filter(p => p.sme === true).length;
+  const intro = document.createElement('p');
+  intro.textContent = list.length + ' partner' + (list.length === 1 ? '' : 's') +
+    ' · ' + countries + ' countr' + (countries === 1 ? 'y' : 'ies') +
+    ' · ' + smes + ' SME' + (smes === 1 ? '' : 's');
+  area.appendChild(intro);
+  if (list.length === 0) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Nothing ticked yet — tick partners in the search above and this summary fills in here. Nothing to print until at least one partner is ticked.';
+    area.appendChild(empty);
+    return;
+  }
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const hr = document.createElement('tr');
+  ['#', 'Organisation', 'Country', 'Type', 'SME', 'Programme', 'Project', 'CORDIS id'].forEach(label => {
+    const th = document.createElement('th');
+    th.textContent = label;
+    hr.appendChild(th);
+  });
+  thead.appendChild(hr);
+  table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  list.forEach((p, i) => {
+    const tr = document.createElement('tr');
+    const vals = [
+      String(i + 1),
+      p.name || '',
+      p.country || '',
+      p.activityType || '',
+      p.sme ? 'Yes' : 'No',
+      p.programme || '',
+      p.projectTitle || '',
+      projectIdOf(p) || ''
+    ];
+    vals.forEach(v => {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  area.appendChild(table);
+  const meta = document.createElement('p');
+  meta.className = 'print-meta';
+  meta.textContent = 'Source: CORDIS public data (Horizon Europe snapshot on this page). Confirm every partner and project with CORDIS before you apply. ' +
+    'Generated at dulabx-company.github.io/labs/eu-partner-finder/';
+  area.appendChild(meta);
+}
+
+function printShortlist() {
+  const rows = selectedPartners(selectedIds);
+  const status = document.getElementById('shortlistStatus');
+  if (rows.length === 0) {
+    if (status) status.textContent = 'Tick at least one partner first — nothing to print.';
+    renderShortlistPrint(rows);
+    return { ok: false, rows: 0 };
+  }
+  renderShortlistPrint(rows);
+  if (status) status.textContent = 'Opening the print view for your shortlist summary.';
+  if (window.print) window.print();
+  renderPrintSummary();
+  return { ok: true, rows: rows.length };
+}
 
 // Restore filters from a shared link, then render (render keeps the URL in sync),
 // then show a ?project= / ?org= landing when the link carries one.
