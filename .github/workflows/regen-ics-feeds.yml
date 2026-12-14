@@ -41,12 +41,10 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       BRANCH: agent/killua/ics-feeds-regen
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
+      - uses: actions/setup-node@v6
       - name: Regenerate feeds from the live GrantScout dataset
         run: node grant-calendar/scripts/generate-feeds.js --require-live
       - name: Bucket-parity and feed tests
