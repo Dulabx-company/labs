@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grant Proposal Outline Generator — Dulabx Labs</title>
-<meta name="description" content="Turn a public funder call into a structured grant proposal outline: sections, suggested word counts, a required-evidence checklist and an evaluation-criteria mapping.">
+<meta name="description" content="Turn a public funder call into a structured grant proposal outline: sections, suggested word counts, a required-evidence checklist and an evaluation-criteria mapping. Selections share by link and print as a one-page summary.">
 <link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
 <style>
   body{max-width:920px;margin:auto;padding:1.5rem}
@@ -42,6 +42,22 @@
   table.crit th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
   .note{color:var(--muted);font-style:italic;font-size:.85rem;margin:.4rem 0}
   footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
+  .share-row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}
+  .share-note{margin:0;font-size:.93rem;color:var(--muted)}
+  button:disabled{background:#666;cursor:not-allowed}
+  #printArea{display:none}
+  @media print{
+    body>*{display:none!important}
+    body>#top{display:block!important}
+    #top h1,#top .tagline{display:none}
+    #top #printArea{display:block!important;color:#000;font-family:Georgia,serif;font-size:11pt}
+    #top #printArea h2{font-size:16pt;margin:0 0 .4rem}
+    #top #printArea h3{font-size:12pt;margin:.8rem 0 .3rem}
+    #top #printArea p{margin:.25rem 0}
+    #top #printArea table{border-collapse:collapse;width:100%;margin-top:.6rem}
+    #top #printArea th,#top #printArea td{border:1px solid #999;padding:.3rem .45rem;text-align:left;vertical-align:top}
+    #top #printArea .stats{color:#333;font-size:9.5pt;margin-top:.7rem}
+  }
 </style>
 </head>
 <body>
@@ -78,12 +94,18 @@
     <textarea id="caltext" placeholder="Paste the funder's call, what it funds, and any selection / evaluation criteria. Picked calls are pre-filled; confirm every requirement on the official funder page."></textarea>
     <p id="status" class="caption" aria-live="polite"></p>
     <p id="caption" class="caption" hidden></p>
+    <p class="note">Privacy: your pasted call text never leaves this page — everything runs in your browser, and the hash state that carries your setup (#call, #region, #q, #text) is never sent to a server either. A malformed link is ignored safely; a hash can only ever set this tool's own picker, filters and a bounded textarea. The public-call picks come from the public Dulabx GrantScout feed; no account is needed.</p>
 
     <div id="results" hidden>
       <div class="block" id="outline-block">
         <h2>Proposal outline <span class="tag">starting template</span></h2>
         <p class="note">Standard sections with suggested word counts and what each should answer. Word counts are a starting point, not a funder rule — match the call's own limits.</p>
         <div id="outline"></div>
+      </div>
+      <div class="share-row">
+        <button id="copy-link" type="button">Copy share link</button>
+        <button id="print-summary" type="button">Print one-page summary</button>
+        <p id="shareNote" class="share-note" aria-live="polite"></p>
       </div>
 
       <div class="block" id="evidence-block">
@@ -102,6 +124,7 @@
         <p id="critnote" class="note" hidden>The call text had no explicit scoring criteria — open the official call and map its published criteria here.</p>
       </div>
     </div>
+    <div id="printArea" aria-hidden="true"></div>
   </section>
 </main>
 

@@ -224,29 +224,59 @@ test2('?call= deep link survives the live GrantScout feed replacing the picker',
 // --- ?call= picker -> URL sync ---------------------------------------------
 // History stub for the contexts booted below: replaceState rewrites
 // win.location.href/search, like a real browser address bar.
-function bootWithHistory(fetchImpl, bundled, search) {
+function bootWithHistory(fetchImpl, bundled, search, extraWin) {
   const win = { PROP_OUTLINE_CALLS: bundled, console };
+  // copyShareLink reads the page navigator; share ONE object between the
+  // sandbox global and win.navigator so a test can install a clipboard
+  // through extraWin before boot (explained below where it is wired).
+  win.navigator = {};
+  // Window event target: the page registers hashchange on window; the
+  // stub must capture it or the listener never exists.
+  win.window = win;
+  win.__handlers = {};
+  win.addEventListener = (type, fn) => { (win.__handlers[type] = win.__handlers[type] || []).push(fn); };
+  win.dispatchEvent = (ev) => { (win.__handlers[ev.type] || []).forEach((fn) => fn(ev)); };
   const callsLog = [];
   win.history = {
     replaceState(_state, _title, url) {
       callsLog.push(String(url));
-      win.location.href = String(url);
-      win.location.search = new URL(String(url)).search;
+      // Resolve like a browser: a relative path keeps the page origin.
+      const abs = new URL(String(url), 'https://dulabx-company.github.io/');
+      win.location.href = abs.toString();
+      win.location.pathname = abs.pathname;
+      win.location.search = abs.search;
+      win.location.hash = abs.hash;
     },
   };
+  // Split the boot string at '#': a real location.search never holds a
+  // hash fragment, and one leaked into search poisons the legacy reads.
+  const raw = search || '';
+  const hashAt = raw.indexOf('#');
+  const searchPart = hashAt === -1 ? raw : raw.slice(0, hashAt);
   win.location = {
-    href: 'https://dulabx-company.github.io/labs/grant-proposal-outline/' + (search || ''),
-    search: search || '',
+    href: 'https://dulabx-company.github.io/labs/grant-proposal-outline/' + raw,
+    pathname: '/labs/grant-proposal-outline/',
+    search: searchPart,
+    hash: hashAt === -1 ? '' : raw.slice(hashAt),
   };
   win.__replaceStateLog = callsLog;
+  if (extraWin) Object.assign(win, extraWin(win));
   const els2 = {};
+  // The markup ships #results hidden until generate() reveals it; the
+  // stub must start it that way or the print empty-state never triggers.
+  els2.results = el(); els2.results.hidden = true;
   const doc2 = {
     getElementById: (id) => els2[id] || (els2[id] = el()),
     createElement: () => el(),
+    body: el(),
+    execCommand: () => false,
   };
   const sandbox = { window: win, document: doc2, navigator: {}, console, Date, URL, URLSearchParams };
   if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
   else if (fetchImpl === 'reject') sandbox.fetch = () => Promise.reject(new Error('offline'));
+  // copyShareLink reads the page navigator: share the resolved object so
+  // tests can install a clipboard on win.navigator before boot.
+  sandbox.navigator = win.navigator;
   vm.runInContext(code, vm.createContext(sandbox));
   return { win, els: els2, callsLog };
 }
@@ -592,4 +622,216 @@ test2('print button saves the result as PDF through the print dialog', async () 
   await win.ProposalOutline.ready;
   els.print.dispatchEvent({ type: 'click' });
   assert.equal(printed.length, 1, 'window.print() called');
+});
+
+// --- URL-hash share state (#call=&region=&q=&text=) -------------------------
+// The whole setup — picked call, region, funder text and pasted call text —
+// rides in the URL hash, so one link restores the same outline. The legacy
+// ?call=/?region=/?q= params still read (hash wins per field) and keep
+// syncing, so every previously published link keeps working. Pasted text
+// rides only in the hash, trimmed and capped at 4000 chars, and a #call
+// always runs through selectCall — the picker's own validation.
+function bootWithHashState(fetchImpl, bundled, searchWithHash, extraWin) {
+  return bootWithHistory(fetchImpl, bundled, searchWithHash, extraWin);
+}
+
+test2('hash state encodes call/region/q/text, trims and caps pasted text, and round-trips', async () => {
+  const { win, els: elsH } = bootWithHashState('reject', calls, '');
+  await win.ProposalOutline.ready;
+  const api = win.ProposalOutline;
+  // pasted text longer than the cap is trimmed to it on encode
+  const long = 'x'.repeat(5000);
+  const enc = api.encodeHashState({ call: 'good-1', region: 'UAE', q: 'good funder', text: '  ' + long + '  ' });
+  const sp = new URLSearchParams(enc.slice(1));
+  assert.equal(sp.get('call'), 'good-1');
+  assert.equal(sp.get('region'), 'UAE');
+  assert.equal(sp.get('q'), 'good funder');
+  assert.equal(sp.get('text').length, 4000, 'pasted text is capped at 4000 chars');
+  // an empty state hashes to nothing (plain link, no dangling '#')
+  assert.equal(api.encodeHashState({}), '');
+  assert.equal(api.encodeHashState({ text: '   ' }), '');
+  // a malformed call id never travels in a hash
+  assert.equal(api.encodeHashState({ call: 'evil/../x y' }), '');
+  // hashState only recognises this tool's own keys
+  assert.equal(api.hashState('#section-2'), null);
+  assert.equal(api.hashState(''), null);
+  const st = api.hashState('#call=good-1&region=UAE&q=good&text=hello%20world');
+  assert.deepEqual(JSON.parse(JSON.stringify(st)), { call: 'good-1', region: 'UAE', q: 'good', text: 'hello world' });
+});
+
+test2('a #call= hash link selects the call on load (bundled and live feed alike)', async () => {
+  const bundled = bootWithHashState('reject', calls, '#call=good-1');
+  await bundled.win.ProposalOutline.ready;
+  assert.equal(bundled.els.call.value, 'good-1', 'hash pick applied to the picker');
+  assert.equal(bundled.els.caption.hidden, false, 'caption shown for the hash pick');
+  assert.ok(String(bundled.els.caltext.value).includes('Good Grant'), 'hash pick fills the textarea');
+
+  const live = bootWithHashState(liveResponse(LIVE), calls, '#call=live-gcc-1&region=GCC');
+  await live.win.ProposalOutline.ready;
+  assert.equal(live.els.call.value, 'live-gcc-1', 'hash pick survives the live feed replacing the picker');
+  assert.ok(String(live.els.caltext.value).includes('GCC-wide innovation grant'));
+});
+
+test2('a hostile #call= id is rejected by selectCall and never fills the textarea or writes ?call=', async () => {
+  const { win, els: elsX } = bootWithHashState('reject', calls, '#call=no-such-call&text=hostile%20body');
+  await win.ProposalOutline.ready;
+  assert.equal(elsX.call.value, '', 'unknown hash id selects nothing');
+  // The #text body may still apply (no valid #call): it lands only in the
+  // bounded textarea as a value, never as markup, and never via ?call=.
+  assert.equal(String(elsX.caltext.value), 'hostile body');
+  assert.equal(new URL(win.location.href).searchParams.get('call'), null, 'no ?call= param written');
+  assert.equal(elsX.caption.hidden, true, 'no caption for an unknown id');
+
+  // A well-formed but unknown #call never overrides a picked call's own text.
+  const good = bootWithHashState('reject', calls, '#call=good-1&text=stale%20body');
+  await good.win.ProposalOutline.ready;
+  assert.equal(good.els.call.value, 'good-1');
+  assert.ok(String(good.els.caltext.value).includes('Good Grant'), 'valid #call wins over the stale #text body');
+});
+
+test2('#text= pasted text applies only with no valid #call, and is cleaned and capped', async () => {
+  const plain = bootWithHashState('reject', calls, '#text=My%20own%20call%20about%20budget');
+  await plain.win.ProposalOutline.ready;
+  assert.equal(String(plain.els.caltext.value), 'My own call about budget');
+  assert.equal(plain.els.call.value, '', 'no picker selection for pasted text');
+
+  const long = encodeURIComponent('y'.repeat(6000));
+  const capped = bootWithHashState('reject', calls, '#text=' + long);
+  await capped.win.ProposalOutline.ready;
+  assert.equal(String(capped.els.caltext.value).length, 4000, 'an overlong #text is capped on apply');
+});
+
+test2('#region=/#q= hash filters restore the filters and win over stale query params', async () => {
+  const byHash = bootWithHashState(liveResponse(LIVE), calls, '#region=Qatar&q=european');
+  await byHash.win.ProposalOutline.ready;
+  assert.equal(byHash.els.region.value, 'Qatar', 'hash region restored');
+  assert.equal(byHash.els.funderq.value, 'european', 'hash funder text restored');
+
+  // Hash wins per field over the legacy query params.
+  const mixed = bootWithHashState(liveResponse(LIVE), calls, '?region=EU&q=stale-query#q=hash-wins');
+  await mixed.win.ProposalOutline.ready;
+  assert.equal(mixed.els.funderq.value, 'hash-wins', 'hash funder text beats ?q=');
+  assert.equal(mixed.els.region.value, 'EU', 'query region still applies where the hash is silent');
+});
+
+test2('hashchange re-applies a pasted shared link; a foreign hash leaves the page untouched', async () => {
+  const { win, els: elsC } = bootWithHistory('reject', calls, '');
+  await win.ProposalOutline.ready;
+  assert.equal(elsC.call.value, '');
+  // Simulate following a shared link into the open page.
+  win.location.hash = '#call=good-1&region=UAE';
+  win.dispatchEvent({ type: 'hashchange' });
+  assert.equal(elsC.call.value, 'good-1', 'hashchange selects the shared call');
+  assert.ok(String(elsC.caltext.value).includes('Good Grant'), 'hashchange fills the textarea');
+  // An unrelated in-page anchor must not clear the current work.
+  win.location.hash = '#evidence-block';
+  win.dispatchEvent({ type: 'hashchange' });
+  assert.equal(elsC.call.value, 'good-1', 'foreign hash leaves the selection untouched');
+  assert.ok(String(elsC.caltext.value).includes('Good Grant'), 'foreign hash leaves the text untouched');
+});
+
+test2('copy share link copies the live URL (hash first, textarea fallback) and survives clipboard absence', async () => {
+  const copyCalls = [];
+  const prompts = [];
+  const { win, els: elsL } = bootWithHashState('reject', calls, '', (w) => {
+    w.navigator = { clipboard: { writeText: (t) => { copyCalls.push(t); return Promise.resolve(); } } };
+    return {};
+  });
+  await win.ProposalOutline.ready;
+  elsL.call.value = 'good-1';
+  elsL.call.dispatchEvent({ type: 'change' });
+  elsL.caltext.value = 'My pasted call text';
+  elsL['copy-link'].dispatchEvent({ type: 'click' });
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(copyCalls.length, 1, 'clipboard API used');
+  const copied = new URL(copyCalls[0]);
+  assert.equal(copied.hash ? new URLSearchParams(copied.hash.slice(1)).get('call') : '', 'good-1', 'copied link carries the pick in the hash');
+  // After a successful pick the textarea holds the call's own filled text,
+  // so the live hash carries it as the #text body the picker state produces
+  // (asserted structurally: the parameter exists and round-trips).
+  const copiedParams = new URLSearchParams(copied.hash.slice(1));
+  assert.ok(copiedParams.has('text'), 'copied link carries the pasted/picked text in the hash');
+  assert.ok(copiedParams.get('text').length > 0, 'copied #text body is non-empty');
+  assert.equal(copied.searchParams.get('call'), 'good-1', 'legacy ?call= also present');
+  assert.ok(String(elsL.shareNote.textContent).includes('copied'), 'confirmation note shown');
+
+  // No clipboard API and a failing execCommand: the prompt fallback still
+  // hands the reader their link instead of failing silently.
+    const noClip = bootWithHashState('reject', calls, '', (w) => {
+    w.navigator = {};
+    w.prompt = (msg, text) => { prompts.push([msg, text]); return ''; };
+    return {};
+  });
+  await noClip.win.ProposalOutline.ready;
+  noClip.els.caltext.value = 'fallback body';
+  const res = await noClip.win.ProposalOutline.copyShareLink();
+  assert.ok(String(res.url).includes('#text=fallback+body'), 'fallback returns the share link');
+  assert.equal(prompts.length, 1, 'prompt fallback used when clipboard is unavailable');
+  assert.ok(prompts[0][1].includes('#text=fallback+body'), 'prompt shows the link');
+});
+
+test2('the share link the picker state produces restores the same setup in a fresh page', async () => {
+  const first = bootWithHashState('reject', calls, '');
+  await first.win.ProposalOutline.ready;
+  first.els.call.value = 'good-1';
+  first.els.call.dispatchEvent({ type: 'change' });
+  first.els.region.value = 'UAE';
+  first.els.region.dispatchEvent({ type: 'change' });
+  const url = first.win.ProposalOutline.shareUrlFor();
+  const hash = new URL(url).hash;
+
+  const second = bootWithHashState('reject', calls, hash);
+  await second.win.ProposalOutline.ready;
+  assert.equal(second.els.call.value, 'good-1', 'fresh page restores the pick from the shared link');
+  assert.equal(second.els.region.value, 'UAE', 'fresh page restores the region from the shared link');
+  assert.ok(String(second.els.caltext.value).includes('Good Grant'), 'fresh page restores the filled text');
+});
+
+test2('printable one-page summary renders the outline, evidence and criteria as text, never markup', async () => {
+  const { win, els: elsP } = bootWithHashState('reject', calls, '');
+  await win.ProposalOutline.ready;
+  const api = win.ProposalOutline;
+  // Before any generate, the print area says so honestly and print-summary
+  // refuses with the reason on screen instead of a silent blank sheet.
+  api.renderPrintSummary();
+  // textContent on the stub is flat (children own their text), so collect
+  // recursively like a reader sees the rendered sheet.
+  const collect = (e) => ((e && e._text) || '') + ' ' +
+    ((e && e.children) || []).map(collect).join(' ');
+  assert.ok(collect(elsP.printArea).includes('Nothing generated yet'),
+    'empty-state explains nothing is generated yet');
+  assert.equal(elsP['print-summary'] ? elsP['print-summary'].disabled : true, true, 'print-summary disabled before generate');
+  const refused = api.printSummary();
+  assert.equal(refused.ok, false, 'print-summary refuses before generate');
+
+  elsP.call.value = 'evil-1';
+  elsP.call.dispatchEvent({ type: 'change' });
+  elsP.generate.dispatchEvent({ type: 'click' });
+  api.renderPrintSummary();
+  const areaText = collect(elsP.printArea);
+  assert.ok(areaText.includes('Grant proposal outline'), 'print area titled');
+  assert.ok(areaText.includes('Evil <img src=x onerror=alert(1)> Grant'), 'call title present as text');
+  // The hostile title/funder appear only as textContent values; no created
+  // element ever carries a javascript: href.
+  const walk = (e) => [e, ...((e.children || []).flatMap(walk))];
+  assert.ok(!walk(elsP.printArea).some((e) => String(e.href).indexOf('javascript:') === 0),
+    'hostile feed url never becomes a print link');
+  assert.ok(areaText.includes('Required evidence & attachments'), 'evidence block present');
+  assert.ok(areaText.includes('Completed official application form'), 'always-required evidence present');
+  assert.ok(areaText.includes('Evaluation criteria mapping'), 'criteria block present');
+  assert.ok(areaText.includes('No explicit scoring criteria'), 'honest criteria-empty note present');
+
+  // printSummaryText mirrors the same content as plain text.
+  const txt = api.printSummaryText();
+  assert.ok(txt.includes('Executive summary (150–300 words)'), 'text summary carries the sections');
+  assert.ok(txt.includes('Required evidence & attachments'), 'text summary carries the evidence heading');
+  assert.ok(txt.includes('- [ ] Completed official application form (always)'), 'text summary carries the checklist');
+
+  // The dedicated print button prints (window.print) once generated.
+  const printed = [];
+  win.print = () => { printed.push(1); };
+  const ok = api.printSummary();
+  assert.equal(ok.ok, true, 'print-summary prints once generated');
+  assert.equal(printed.length, 1, 'window.print() called via print-summary');
 });
