@@ -12,7 +12,7 @@ A 30-day closing-soon digest: every grant in the GrantScout public dataset that 
 
 **Email alerts (not sending yet):** The subscribe form registers interest in the 30-day closing digest for the region selected on the page by email. The address and that region are stored in the browser only (`localStorage`, keys `grant-alerts-email` and `grant-alerts-region`) — nothing leaves the page, there is no sign-up on a server, and **no email is sent until early access opens**. The page confirms what was saved, shows it back on return visits, and offers a "Remove my email" button that deletes both from the browser.
 
-**Tests:** `node --test grant-alerts/tests/` runs the regression tests (live-feed load, 30-day window edges, past/rolling exclusion, ordering soonest-first, https-only + userinfo link guard, textContent rendering, per-region buckets + `?region=` shareable param incl. unknown/empty-region fail-closed, static per-region calendar links pinned to the calendar buckets, calendar deep links, and the browser-local region-scoped subscription: validation, store/confirm/remove, rehydration, absent/blocked storage).
+**Tests:** `node --test grant-alerts/tests/` runs the regression tests (live-feed load, 30-day window edges, past/rolling exclusion, ordering soonest-first, https-only + userinfo link guard, textContent rendering, per-region buckets + `?region=` shareable param incl. unknown/empty-region fail-closed, static per-region calendar links pinned to the calendar buckets, calendar deep links, the per-region ICS export: escaping, 75-octet folding, DTSTAMP, download name per region, unknown-region fail-closed, and the browser-local region-scoped subscription: validation, store/confirm/remove, rehydration, absent/blocked storage).
 
 **Status:** beta.
 

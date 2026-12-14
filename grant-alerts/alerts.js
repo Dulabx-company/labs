@@ -271,6 +271,100 @@ function calendarHref(region) {
   return CALENDAR_BASE + '?region=' + encodeURIComponent(region);
 }
 
+// --- ICS export (per-region, next-30-days digest) --------------------------
+// Same writer shape as grant-calendar-ics (labs PR68): RFC 5545 escaping
+// and 75-octet folding on octet boundaries only, https-only URL lines, and
+// rolling/dated-less grants never become events (the digest is dated-only
+// already, so every item here qualifies).
+
+function icsEscape(text) {
+  return String(text == null ? '' : text)
+    .replace(/\\/g, '\\\\')
+    .replace(/([;,])/g, '\\$1')
+    .replace(/\r\n|\r|\n/g, '\\n');
+}
+
+function fold(line) {
+  // RFC 5545: 75-octet physical lines, cut on octet boundaries only.
+  function charWidth(cp) { return cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4; }
+  function octetLen(s) {
+    var n = 0;
+    for (var i = 0; i < s.length;) {
+      var cp = s.codePointAt(i);
+      n += charWidth(cp);
+      i += cp < 0x10000 ? 1 : 2;
+    }
+    return n;
+  }
+  var out = '';
+  var rest = String(line);
+  var limit = 75;
+  while (octetLen(rest) > limit) {
+    var take = 0, octets = 0;
+    while (take < rest.length) {
+      var width = charWidth(rest.codePointAt(take));
+      if (octets + width > limit) break;
+      octets += width;
+      take += rest.codePointAt(take) < 0x10000 ? 1 : 2;
+    }
+    out += rest.slice(0, take) + '\r\n ';
+    rest = rest.slice(take);
+    limit = 74;
+  }
+  return out + rest;
+}
+
+function regionSlug(value) {
+  if (value === 'Gulf') return 'gulf';
+  if (value === 'Nordics') return 'nordics';
+  return value ? String(value).toLowerCase().replace(/[^a-z0-9-]/g, '-') : 'all';
+}
+
+function feedSlug(region) {
+  return regionSlug(region) + '-' + WINDOW_DAYS + 'd';
+}
+
+// stamp: DTSTAMP override (e.g. in tests) as 'YYYYMMDDTHHMMSSZ'; defaults
+// to now. Non-ISO deadlines are skipped: no date, no event.
+function toICS(grants, stamp) {
+  var dtstamp = stamp || new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15) + 'Z';
+  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dulabx Labs//Grant Alerts//EN',
+    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  (grants || []).filter(function (g) { return isISODate(g.deadline); }).forEach(function (g) {
+    var href = safeHref(g.url);
+    lines.push('BEGIN:VEVENT',
+      'UID:' + icsEscape(g.id) + '@dulabx-labs',
+      'DTSTAMP:' + dtstamp,
+      'DTSTART;VALUE=DATE:' + g.deadline.replace(/-/g, ''),
+      'DTEND;VALUE=DATE:' + addDays(g.deadline, 1).replace(/-/g, ''),
+      'SUMMARY:' + icsEscape(g.title + ' — deadline'),
+      'DESCRIPTION:' + icsEscape(g.funder + '\n' + (href || '') + '\nSource dataset: GrantScout (Dulabx)'));
+    if (href) lines.push('URL:' + href);
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.map(fold).join('\r\n');
+}
+
+// Download the currently selected region's digest as grant-alerts-<slug>-30d.ics.
+// Fail-closed: an unknown region (resolvedRegion() === null) downloads
+// nothing — never another region's calendar. Returns true on download.
+function downloadICS() {
+  var resolved = resolvedRegion();
+  if (resolved === null) return false;
+  if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return false;
+  var items = filterByRegion(DATA, resolved);
+  var blob = new Blob([toICS(items)], { type: 'text/calendar;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'grant-alerts-' + feedSlug(resolved) + '.ics';
+  if (document.body && document.body.append) document.body.append(a);
+  a.click();
+  if (a.remove) a.remove();
+  if (URL.revokeObjectURL) URL.revokeObjectURL(a.href);
+  return true;
+}
+
 function bundledData() {
   return window.ALERT_GRANTS || [];
 }
@@ -398,6 +492,8 @@ var hint = document.getElementById('hint');
 var scope = document.getElementById('scope');
 var regionSelect = document.getElementById('region');
 var calendarLink = document.getElementById('calendar-link');
+var icsDownload = document.getElementById('ics-download');
+var icsHint = document.getElementById('ics-hint');
 var DESIRED_REGION = regionFromUrl();
 var activeRegion = '';
 
@@ -518,6 +614,20 @@ function render() {
       calendarLink.hidden = true;
     }
   }
+  if (icsDownload) {
+    if (invalid) {
+      icsDownload.hidden = true;
+      if (icsHint) icsHint.textContent = 'Pick a valid region to download its calendar.';
+    } else {
+      icsDownload.hidden = false;
+      icsDownload.textContent = 'Download ' + (regionNow || 'all regions') + ' calendar (.ics)';
+      if (icsHint) {
+        icsHint.textContent = items.length + ' grant deadline' + (items.length === 1 ? '' : 's') +
+          ' closing in the next ' + WINDOW_DAYS + ' days' + (regionNow ? ' in ' + regionNow : '') +
+          ' — file grant-alerts-' + feedSlug(regionNow) + '.ics.';
+      }
+    }
+  }
 }
 
 // Fetch the live GrantScout feed. Any failure (network, HTTP, unusable
@@ -550,6 +660,9 @@ if (scope) {
   scope.textContent = 'Grants closing between ' + todayStr() + ' and ' + addDays(todayStr(), WINDOW_DAYS) + ', soonest first.';
 }
 refreshSubscribeUI();
+if (icsDownload && icsDownload.addEventListener) {
+  icsDownload.addEventListener('click', downloadICS);
+}
 render();
 var livePromise = loadLive();
 
@@ -582,6 +695,12 @@ window.GrantAlerts = {
   filterByRegion: filterByRegion,
   calendarHref: calendarHref,
   regionFromUrl: regionFromUrl,
+  icsEscape: icsEscape,
+  fold: fold,
+  regionSlug: regionSlug,
+  feedSlug: feedSlug,
+  toICS: toICS,
+  downloadICS: downloadICS,
   visibleItems: visibleItems,
   setRegion: function (v) { DESIRED_REGION = v || ''; render(); },
   getRegion: function () { return resolveRegionParam(DESIRED_REGION, distinctRegions(DATA)); },
