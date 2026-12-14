@@ -34,6 +34,23 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 #subscribe-form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 #subscribe-form input[type=email]{flex:1 1 16rem;padding:.45rem .6rem;background:transparent;color:inherit;border:1px solid #1a2133;border-radius:.35rem;font-size:1rem}
 #subscribe-status{color:var(--muted);font-size:.9rem}
+.share-row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:.25rem 0 .75rem}
+.share-row button,.share-row .btn{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.45rem .7rem;cursor:pointer}
+.share-row button:hover{border-color:var(--accent)}
+.share-note{margin:0;font-size:.93rem;color:var(--muted)}
+button:disabled{background:#666;cursor:not-allowed}
+#print-area{display:none}
+@media print{
+  body>*{display:none!important}
+  body>#top{display:block!important}
+  #top #digest>*{display:none!important}
+  #top #digest>#print-area{display:block!important;color:#000;font-family:Georgia,serif;font-size:11pt}
+  #top #print-area h2{font-size:16pt;margin:0 0 .4rem}
+  #top #print-area p{margin:.25rem 0}
+  #top #print-area table{border-collapse:collapse;width:100%;margin-top:.6rem}
+  #top #print-area th,#top #print-area td{border:1px solid #999;padding:.3rem .45rem;text-align:left;vertical-align:top}
+  #top #print-area .stats{color:#333;font-size:9.5pt;margin-top:.7rem}
+}
 </style>
 </head>
 <body>
@@ -51,6 +68,11 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <select id="region" name="region"><option value="">All regions</option></select>
       <a id="calendar-link" href="https://dulabx-company.github.io/labs/grant-calendar/">Open in Grant Deadline Calendar (all regions)</a>
       <span id="hint"></span>
+    </div>
+    <div class="share-row">
+      <button id="copy-link" type="button">Copy share link</button>
+      <button id="print-summary" type="button">Print one-page summary</button>
+      <p id="share-note" class="share-note" aria-live="polite"></p>
     </div>
     <p id="region-calendar-links">Open this region in the Grant Deadline Calendar:
       <a href="https://dulabx-company.github.io/labs/grant-calendar/?region=Gulf">Gulf</a> ·
@@ -85,6 +107,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <tbody id="rows"></tbody>
     </table>
     <p id="empty" hidden>No grants close in the next 30 days.</p>
+    <div id="print-area" aria-hidden="true"></div>
   </section>
   <section id="subscribe">
     <h2>Get a heads-up when alerts launch</h2>

@@ -2,7 +2,11 @@
 // Grant-alerts digest: grants closing in the next 30 days, soonest first.
 // A per-region selector filters the digest using the same buckets as the
 // grant-calendar (All regions / Gulf / EU / Nordics, plus any other region
-// the feed carries); the choice is shareable as ?region=<bucket>. Unknown
+// the feed carries); the choice is shareable as ?region=<bucket> and, as the
+// live link, #region=<bucket> in the URL hash (parity with the sibling
+// grant-proposal-outline / EU Partner Finder / shortlists: the hash wins per
+// field over the legacy query param, and both keep syncing, so every
+// published link keeps working; the hash is never sent to a server). Unknown
 // or empty regions fail closed: the digest shows nothing (never another
 // region's grants) until the reader picks a valid region, so a typo'd or
 // hostile deep link cannot silently show the wrong bucket.
@@ -311,6 +315,11 @@ function filterByRegion(items, region) {
 }
 
 function regionFromUrl() {
+  // Hash wins per field over the legacy ?region= query param, so a link
+  // written by either shape restores the same digest. A hash carrying no
+  // region key leaves the query value in place.
+  var fromHash = hashState();
+  if (fromHash && fromHash.region) return fromHash.region;
   try {
     if (typeof window !== 'undefined' && window.location && window.location.search) {
       var v = new URLSearchParams(window.location.search).get('region');
@@ -318,6 +327,162 @@ function regionFromUrl() {
     }
   } catch (e) { /* malformed search string: treat as no region */ }
   return '';
+}
+
+// --- Shareable URL-hash state (#region=<bucket>) ---------------------------
+// Parity with grant-proposal-outline (labs PR80-83) and eu-partner-shortlist:
+// the current setup rides live in the hash, so copying the address bar at
+// any moment shares exactly what is on screen, and a pasted link (or
+// back/forward) re-applies it. The hash is never sent to a server. The
+// legacy ?region= query param still reads (hash wins per field) and keeps
+// syncing, so every published link keeps working. Malformed encodings are
+// ignored safely — a crafted hash can only ever set this page's own region
+// selector, never markup.
+
+function currentHash() {
+  try {
+    if (typeof window !== 'undefined' && window.location && typeof window.location.hash === 'string') {
+      return window.location.hash;
+    }
+  } catch (e) { /* fall through */ }
+  return '';
+}
+
+// Hash params (without the leading '#'), or null when the hash carries none
+// of this tool's keys — callers then leave state untouched (a plain anchor).
+function hashState(hash) {
+  var s = typeof hash === 'string' ? hash.replace(/^#/, '') : currentHash().replace(/^#/, '');
+  if (!s) return null;
+  if (typeof URLSearchParams === 'undefined') return null;
+  var p;
+  try {
+    p = new URLSearchParams(s);
+  } catch (e) {
+    return null;
+  }
+  if (!p.has('region')) return null;
+  return { region: p.get('region') || '' };
+}
+
+// Bounds for the hash value: a region name is short text. Trimmed, control
+// chars stripped, capped — the same hygiene eu-partner-shortlist applies to
+// its shared ticks. Anything longer is dropped, never it travelling in a link.
+function cleanHashRegion(v) {
+  var s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  return s.length <= 80 ? s : '';
+}
+
+function encodeHashState(state) {
+  var st = state || {};
+  var region = cleanHashRegion(st.region);
+  if (!region) return '';
+  try {
+    return '#' + new URLSearchParams({ region: region }).toString();
+  } catch (e) {
+    return '';
+  }
+}
+
+function currentHashState() {
+  return { region: cleanHashRegion(DESIRED_REGION) };
+}
+
+function setHashState(state) {
+  var hash = encodeHashState(state);
+  try {
+    if (typeof window !== 'undefined' && window.history && window.history.replaceState &&
+        typeof window.location !== 'undefined') {
+      var loc = window.location;
+      var path = typeof loc.pathname === 'string' && loc.pathname
+        ? loc.pathname
+        : '/labs/grant-alerts/';
+      // Both shapes ride live (hash is the shareable link; the legacy
+      // ?region= query keeps syncing too, so published links keep working).
+      var query = DESIRED_REGION ? '?region=' + encodeURIComponent(DESIRED_REGION) : '';
+      window.history.replaceState(window.history.state || null, '', path + query + hash);
+      return true;
+    }
+  } catch (e) { /* fall through */ }
+  try {
+    if (typeof window !== 'undefined' && window.location) window.location.hash = hash;
+  } catch (e) { /* fall through */ }
+  return false;
+}
+
+// Keep the hash (and the legacy ?region= query) carrying the current setup
+// live, so copying the address bar at any moment shares exactly what is on
+// screen. A pending-but-invalid region travels too, so the fail-closed
+// state itself is shareable.
+function syncHashState() {
+  return setHashState(currentHashState());
+}
+
+function shareUrlFor(state) {
+  var hash = encodeHashState(state || currentHashState());
+  var here = '';
+  try {
+    if (typeof window !== 'undefined' && window.location && typeof window.location.href === 'string' && window.location.href) {
+      here = window.location.href.split('#', 1)[0];
+    }
+  } catch (e) { /* fall through */ }
+  return (here || 'https://dulabx-company.github.io/labs/grant-alerts/') + hash;
+}
+
+// Copy the share link: clipboard API first, a hidden textarea +
+// execCommand('copy') fallback, then a prompt showing the link — the reader
+// is never left without a way to share. Returns a promise resolving to
+// {ok, url}.
+var shareBtn = null;
+var shareNote = null;
+var printBtn = null;
+var printArea = null;
+function copyShareLink() {
+  var status = shareNote;
+  var url = shareUrlFor();
+  syncHashState();
+  function done(method) {
+    if (status) status.textContent = 'Share link copied (' + method + ').';
+    return { ok: true, url: url };
+  }
+  function fallback() {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      if (ta.setAttribute) ta.setAttribute('readonly', '');
+      if (ta.style) { ta.style.position = 'fixed'; ta.style.opacity = '0'; }
+      if (document.body && document.body.appendChild) document.body.appendChild(ta);
+      if (ta.select) ta.select();
+      try { ok = !!(document.execCommand && document.execCommand('copy')); } catch (e) { ok = false; }
+      if (ta.remove) ta.remove();
+      else if (document.body && document.body.removeChild) document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    if (ok) return done('clipboard');
+    if (typeof window !== 'undefined' && typeof window.prompt === 'function') {
+      window.prompt('Copy your share link:', url);
+    }
+    if (status) status.textContent = 'Copy the share link from the prompt.';
+    return { ok: false, url: url };
+  }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(url).then(function () { return done('clipboard'); }, fallback);
+    }
+  } catch (e) { /* fall through to the textarea fallback */ }
+  return Promise.resolve(fallback());
+}
+
+// Apply shared hash state. Returns false when the hash carries none of this
+// tool's keys (plain anchor / no hash) so the page keeps its current state.
+// A pasted link (or back/forward) re-applies the region and re-renders; the
+// hash then re-syncs so the address bar carries exactly what is on screen.
+function applyHashState(hash) {
+  var st = hashState(hash);
+  if (!st) return false;
+  DESIRED_REGION = st.region;
+  render();
+  syncHashState();
+  return true;
 }
 
 // Official calendar deep link for a bucket (calendar's ?region= format).
@@ -586,6 +751,124 @@ if (subRemove && subRemove.addEventListener) {
   subRemove.addEventListener('click', handleSubscribeRemove);
 }
 
+// --- Printable one-page summary (parity with grant-proposal-outline) ------
+// Plain-text snapshot of the current digest for the printable sheet, and
+// the sheet behind the print stylesheet. Everything renders via
+// textContent; the official link appears only when it passes safeHref.
+// Fail-closed like the digest: an unknown region prints the honest empty
+// state, never another region's grants.
+
+function printSummaryText() {
+  var resolved = resolvedRegion();
+  var lines = ['Grant Alerts — closing in the next ' + WINDOW_DAYS + ' days', ''];
+  if (resolved === null) {
+    lines.push('Unknown region "' + String(DESIRED_REGION) + '" — pick a region on the page.');
+    return lines.join('\n');
+  }
+  var items = visibleItems();
+  lines.push(items.length + ' grant' + (items.length === 1 ? '' : 's') +
+    ' closing between ' + todayStr() + ' and ' + addDays(todayStr(), WINDOW_DAYS) +
+    (resolved ? ' in ' + resolved : '') + ', soonest first.', '');
+  if (!items.length) {
+    lines.push(resolved
+      ? 'No grants in ' + resolved + ' close in the next ' + WINDOW_DAYS + ' days.'
+      : 'No grants close in the next ' + WINDOW_DAYS + ' days.');
+    return lines.join('\n');
+  }
+  items.forEach(function (g, i) {
+    var n = daysUntil(g.deadline);
+    var when = n <= 0 ? 'closes today' : 'in ' + n + ' day' + (n === 1 ? '' : 's');
+    lines.push((i + 1) + '. ' + g.deadline + ' (' + when + ') — ' + g.title + ' — ' + g.funder + ' — ' + g.region);
+    var href = safeHref(g.url);
+    if (href) lines.push('   Official page: ' + href);
+  });
+  return lines.join('\n');
+}
+
+function renderPrintSummary() {
+  var area = printArea;
+  if (!area) return;
+  area.textContent = '';
+  var h = document.createElement('h2');
+  h.textContent = 'Grant Alerts';
+  area.appendChild(h);
+  var resolved = resolvedRegion();
+  var meta = document.createElement('p');
+  meta.className = 'stats';
+  if (resolved === null) {
+    meta.textContent = 'Unknown region "' + String(DESIRED_REGION) + '" — pick a region on the page.';
+    area.appendChild(meta);
+    return;
+  }
+  var items = visibleItems();
+  meta.textContent = items.length + ' grant' + (items.length === 1 ? '' : 's') +
+    ' closing between ' + todayStr() + ' and ' + addDays(todayStr(), WINDOW_DAYS) +
+    (resolved ? ' in ' + resolved : '') + ', soonest first.';
+  area.appendChild(meta);
+  if (!items.length) {
+    var emptyP = document.createElement('p');
+    emptyP.textContent = resolved
+      ? 'No grants in ' + resolved + ' close in the next ' + WINDOW_DAYS + ' days.'
+      : 'No grants close in the next ' + WINDOW_DAYS + ' days.';
+    area.appendChild(emptyP);
+    return;
+  }
+  var table = document.createElement('table');
+  var thead = document.createElement('thead');
+  var headRow = document.createElement('tr');
+  ['Deadline', 'Closes', 'Grant', 'Funder', 'Region'].forEach(function (label) {
+    var th = document.createElement('th');
+    th.textContent = label;
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  var tbody = document.createElement('tbody');
+  items.forEach(function (g) {
+    var tr = document.createElement('tr');
+    var td1 = document.createElement('td');
+    td1.textContent = g.deadline;
+    var td2 = document.createElement('td');
+    var n = daysUntil(g.deadline);
+    td2.textContent = n <= 0 ? 'closes today' : 'in ' + n + ' day' + (n === 1 ? '' : 's');
+    var td3 = document.createElement('td');
+    var href = safeHref(g.url);
+    if (href) {
+      var a = document.createElement('a');
+      a.href = href;
+      a.textContent = g.title;
+      a.rel = 'noopener';
+      td3.appendChild(a);
+    } else {
+      td3.textContent = g.title;
+    }
+    var td4 = document.createElement('td');
+    td4.textContent = g.funder;
+    var td5 = document.createElement('td');
+    td5.textContent = g.region;
+    tr.append(td1, td2, td3, td4, td5);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  area.appendChild(table);
+  var foot = document.createElement('p');
+  foot.className = 'stats';
+  foot.textContent = 'Generated at dulabx-company.github.io/labs/grant-alerts/. ' +
+    'Confirm every date with the funder before you apply.';
+  area.appendChild(foot);
+}
+
+// Regenerate the sheet from the current screen, then print. The sheet
+// always reflects the visible digest (even when it is empty), so a print
+// never silently shows another region's grants.
+function printSummary() {
+  renderPrintSummary();
+  var status = shareNote;
+  if (status) status.textContent = 'Opening the print view for your one-page alerts summary.';
+  if (typeof window !== 'undefined' && window.print) window.print();
+  return { ok: true };
+}
+
 var DATA = digestItems(bundledData()) || [];
 var FULL_DATA = rawItems(bundledData()) || [];
 var rowsBody = document.getElementById('rows');
@@ -638,11 +921,7 @@ function syncRegionOptions() {
     regionSelect.addEventListener('change', function () {
       DESIRED_REGION = regionSelect.value || '';
       try {
-        if (window.history && window.history.replaceState) {
-          var url = window.location.pathname;
-          var q = DESIRED_REGION ? '?region=' + encodeURIComponent(DESIRED_REGION) : '';
-          window.history.replaceState(null, '', url + q);
-        }
+        syncHashState();
       } catch (e) { /* URL sync is best-effort */ }
       render();
     });
@@ -825,6 +1104,23 @@ if (icsDownload && icsDownload.addEventListener) {
 if (builderDownload && builderDownload.addEventListener) {
   builderDownload.addEventListener('click', downloadBuilderICS);
 }
+
+// Share row + printable summary (parity with grant-proposal-outline):
+// capture the handles, wire the buttons, and re-apply a pasted/back/
+// forward hash exactly like the initial load.
+shareBtn = document.getElementById('copy-link');
+shareNote = document.getElementById('share-note');
+printBtn = document.getElementById('print-summary');
+printArea = document.getElementById('print-area');
+if (shareBtn && shareBtn.addEventListener) {
+  shareBtn.addEventListener('click', function () { copyShareLink(); });
+}
+if (printBtn && printBtn.addEventListener) {
+  printBtn.addEventListener('click', printSummary);
+}
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('hashchange', function () { applyHashState(); });
+}
 render();
 var livePromise = loadLive();
 
@@ -881,6 +1177,17 @@ window.GrantAlerts = {
   getRegion: function () { return resolveRegionParam(DESIRED_REGION, distinctRegions(DATA)); },
   syncRegionOptions: syncRegionOptions,
   render: render,
+  hashState: hashState,
+  encodeHashState: encodeHashState,
+  cleanHashRegion: cleanHashRegion,
+  currentHashState: currentHashState,
+  syncHashState: syncHashState,
+  shareUrlFor: shareUrlFor,
+  copyShareLink: copyShareLink,
+  applyHashState: applyHashState,
+  printSummary: printSummary,
+  printSummaryText: printSummaryText,
+  renderPrintSummary: renderPrintSummary,
   getData: function () { return DATA; },
   getFullData: function () { return FULL_DATA; },
   ready: livePromise,
