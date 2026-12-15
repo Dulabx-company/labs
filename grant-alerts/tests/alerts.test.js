@@ -1030,3 +1030,25 @@ test('index.html carries the share row and the printable sheet (parity with gran
   assert.match(html, /@media print/);
   assert.match(html, /#print-area/);
 });
+
+test('index.html footer carries https early-access + per-project feedback CTA', () => {
+  const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  const footer = html.match(/<footer>([\s\S]*?)<\/footer>/);
+  assert.ok(footer, 'footer present');
+  const links = [...footer[1].matchAll(/<a\s+[^>]*href="([^"]+)"/g)]
+    .map((m) => m[1].replace(/&amp;/g, '&'));
+  assert.ok(links.includes('https://dulabx-company.github.io/early-access/'),
+    'early-access CTA link present');
+  const fb = links.find((u) => u.startsWith(
+    'https://github.com/Dulabx-company/dulabx-company.github.io/issues/new'));
+  assert.ok(fb, 'GitHub feedback issue link present');
+  assert.ok(fb.includes('title=' + encodeURIComponent('Feedback: Grant Alerts')),
+    'feedback link titled for Grant Alerts: ' + fb);
+  assert.ok(fb.includes('labels=feedback'), 'feedback link labelled');
+  links.forEach((u) => assert.ok(u.startsWith('https://'), 'footer link https-only: ' + u));
+  assert.match(footer[1], /Request early access/);
+  assert.match(footer[1], /leave feedback on GitHub/);
+  // Static HTML only: the CTA must not depend on (or alter) core logic.
+  assert.ok(!/alerts\.js|grants\.js/.test(footer[1]),
+    'footer CTA is plain markup, no script hooks');
+});
