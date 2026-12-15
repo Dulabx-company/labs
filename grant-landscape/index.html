@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant Landscape Explorer — Dulabx Labs</title>
+<meta name="description" content="Browse the ten Gulf and EU grant programmes mapped on the Dulabx research page (EIC, NTDP, RDIA, QRDI, QFTH, MBRIF and more), narrowed by region or search, with the six eligibility patterns that repeat across borders. Each programme links its official page; the official call text governs.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:960px;margin:auto;padding:1.5rem}
+  .bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
+  .bar select,.bar input[type=search]{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.45rem .6rem}
+  .bar input[type=search]{flex:1 1 14rem}
+  .prog-card,.pattern-card{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:var(--surface)}
+  .prog-card h3,.pattern-card h3{margin:0 0 .4rem;font-size:1rem}
+  .meta{margin:.2rem 0;font-size:.85rem;color:#888}
+  .note{font-size:.85rem;color:var(--muted)}
+  #patterns{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem;margin:1rem 0}
+  #patterns .pattern-card{margin:0}
+  #share{color:var(--muted);font-size:.85rem}
+  .share-row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:.25rem 0 .75rem}
+  .share-row button{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.45rem .7rem;cursor:pointer}
+  .share-row button:hover{border-color:var(--accent)}
+  #printArea{border:1px solid #223;border-radius:8px;padding:1rem;margin:1rem 0;background:var(--surface)}
+  #printArea h2{margin-top:0}
+  #printArea .stats{color:#888;font-size:.85rem}
+  @media print{
+    body>*{display:none}
+    body>#top{display:block}
+    #controls,#list,#patterns,#share,#hint{display:none}
+    #printArea{border:none;padding:0;background:#fff;color:#000}
+    #printArea .stats{color:#000}
+    #printArea a{color:#000;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>Grant Landscape Explorer</h1>
+    <p class="tagline">The ten programmes worth knowing, in one place — then the patterns that repeat.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+
+  <p>The programmes below are seeded from the Dulabx research page
+  <a href="https://dulabx-company.github.io/research/gulf-eu-grant-landscape/">Gulf + EU Grant Landscape</a>
+  (read 15 Dec 2026): its "Top 10 programmes for tech teams" cards, with each
+  programme's own Budget/Grant line quoted verbatim and linked to its official
+  https page, and its deadline-calendar note kept as quoted — no date is
+  invented here. Narrow the list by region (Gulf / EU, or a country) or by a
+  plain-text search, then read the six eligibility patterns the page says
+  repeat across borders. <strong>The official call text governs</strong> —
+  confirm every figure and date on the official page linked from each card
+  before you apply. For the full live list, open
+  <a href="https://dulabx-company.github.io/grantscout/">GrantScout</a>.</p>
+
+  <section id="controls">
+    <div class="bar">
+      <span id="count"></span>
+      <label for="region">Region</label>
+      <select id="region" name="region"><option value="">All regions</option></select>
+      <label for="search">Search</label>
+      <input id="search" name="search" type="search" placeholder="e.g. EIC, Qatar, fintech, SAR">
+    </div>
+    <div class="share-row">
+      <button id="copy-link" type="button">Copy share link</button>
+      <button id="print-summary" type="button">Print one-page summary</button>
+      <p id="share-note" class="share-row" aria-live="polite"></p>
+    </div>
+    <p id="share" class="note">Your region and search go into the address bar as a
+    <strong>URL hash</strong> (<code>#region=&amp;q=</code>) with every change; opening
+    the link reproduces this view. <strong>Print one-page summary</strong> prints exactly
+    the programmes on screen.</p>
+    <p id="hint" role="status"></p>
+  </section>
+
+  <div id="list"></div>
+  <p id="empty" hidden>No programmes match this view — try another region or clear the search.</p>
+
+  <h2>Eligibility patterns that repeat</h2>
+  <p class="note">Quoted from the same research page. These patterns are the page's own
+  framing across borders — no per-programme tags are asserted here; which of them a
+  given call invokes is for the current call text to say.</p>
+  <div id="patterns"></div>
+
+  <section id="printArea" aria-label="Printable landscape summary"></section>
+</main>
+<footer>
+  <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open.
+  Programmes and patterns seeded from the
+  <a href="https://dulabx-company.github.io/research/gulf-eu-grant-landscape/">Gulf + EU Grant Landscape research page</a>;
+  confirm every figure on the official page before you apply.</p>
+</footer>
+<script src="programmes.js"></script>
+<script src="explorer.js"></script>
+</body>
+</html>
