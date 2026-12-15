@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Award Obligations Tracker — Dulabx Labs</title>
+<meta name="description" content="Turn the post-award terms in your grant agreement into a dated checklist: reports, payment milestones, audits, procurement and hiring duties, each with a due date worked out from your award date. Saved in this browser only — nothing leaves the page.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
+form{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:end;margin:.75rem 0}
+form label{display:flex;flex-direction:column;gap:.25rem;font-size:.9rem;color:var(--muted)}
+form input,form select,form textarea{font:inherit;font-size:.95rem;padding:.35rem .5rem;border:1px solid #1a2133;border-radius:.35rem;background:transparent;color:inherit}
+#award-status,#obligation-status,#export-status{color:var(--muted);font-size:.9rem}
+#obligations-list{list-style:none;padding:0;margin:.75rem 0}
+#obligations-list li{border:1px solid #1a2133;border-radius:.5rem;padding:.75rem;margin-bottom:.6rem}
+#obligations-list .title{font-weight:600}
+#obligations-list .meta{color:var(--muted);font-size:.9rem;margin-top:.25rem}
+#obligations-list .notes{color:var(--muted);font-size:.9rem;margin-top:.25rem}
+#obligations-list .controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.5rem}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
+.actions button:disabled{opacity:.45;cursor:not-allowed}
+.badge{display:inline-block;padding:.1rem .45rem;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:.75rem;white-space:nowrap}
+footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
+#printArea{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin-top:1.5rem}
+@media print{
+  body>*{display:none}
+  body>#top{display:block}
+  #award-form-section,#obligation-form-section,#tracker,#actions-bar,#export-status,#load-example,#clear-all{display:none}
+  #printArea{border:none;padding:0;background:#fff;color:#000}
+  #printArea li{margin-bottom:.4rem}
+}
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>Post-Award Obligations Tracker</h1>
+    <p class="tagline">You won the grant — now the reporting starts. Turn your award agreement's post-award terms into a dated checklist.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+    <a class="btn" href="https://dulabx-company.github.io/grantscout/">Open in GrantScout</a>
+  </section>
+
+  <section id="award-form-section">
+    <h2>Your award</h2>
+    <p>Enter the award exactly as your agreement states it. Due dates below are
+    worked out from this award date — confirm every date against your signed
+    agreement with the funder before you act.</p>
+    <form id="award-form">
+      <label>Award / project name
+        <input id="award-name" type="text" placeholder="e.g. SME innovation grant" autocomplete="off">
+      </label>
+      <label>Funder
+        <input id="award-funder" type="text" placeholder="e.g. Example Innovation Fund" autocomplete="off">
+      </label>
+      <label>Award date
+        <input id="award-date" type="date">
+      </label>
+      <label>Award amount (optional, as you prefer to record it)
+        <input id="award-amount" type="text" placeholder="e.g. 50000" autocomplete="off">
+      </label>
+      <label>Award / funder link (optional, https only)
+        <input id="award-url" type="url" placeholder="https://…" autocomplete="off">
+      </label>
+      <button type="submit" class="btn">Save award</button>
+    </form>
+    <p id="award-status" role="status" aria-live="polite"></p>
+    <p><button id="load-example" type="button" class="btn">Load example obligations</button>
+    <button id="clear-all" type="button" class="btn">Clear everything</button></p>
+    <p>The example obligations are templates invented to show the shape of a
+    checklist — they are <strong>not</strong> any funder's real terms. Replace
+    them with the obligations in your own agreement.</p>
+  </section>
+
+  <section id="obligation-form-section">
+    <h2>Add an obligation</h2>
+    <p>Give a due date directly, or give “days after award” and the due date is
+    worked out from your award date above. A direct due date wins when both
+    are set.</p>
+    <form id="obligation-form">
+      <label>Obligation
+        <input id="ob-title" type="text" placeholder="e.g. Submit interim report" autocomplete="off">
+      </label>
+      <label>Type
+        <select id="ob-type"></select>
+      </label>
+      <label>Due date
+        <input id="ob-due" type="date">
+      </label>
+      <label>Days after award
+        <input id="ob-offset-days" type="number" min="0" step="1" placeholder="e.g. 90">
+      </label>
+      <label>Owner
+        <input id="ob-owner" type="text" placeholder="Who owns this?" autocomplete="off">
+      </label>
+      <label>Notes
+        <input id="ob-notes" type="text" placeholder="Where to file evidence, format, …" autocomplete="off">
+      </label>
+      <button type="submit" class="btn">Add obligation</button>
+    </form>
+    <p id="obligation-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="tracker">
+    <h2>Your obligations</h2>
+    <p><span id="obligations-count">0 obligations</span> ·
+    <span id="due-soon-count">0 due within 30 days or overdue</span></p>
+    <ul id="obligations-list"></ul>
+    <p id="empty">No obligations yet. Save your award, load the examples, or add
+    your first obligation above.</p>
+    <div class="actions" id="actions-bar">
+      <button id="export-csv" type="button" class="btn" disabled>Export CSV</button>
+      <button id="copy-summary" type="button" class="btn" disabled>Copy summary</button>
+      <button id="print-summary" type="button" class="btn" disabled>Print summary</button>
+    </div>
+    <p id="export-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="printArea" aria-label="Printable obligations summary"></section>
+</main>
+<footer>
+  <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open.
+  Example obligations are templates, not any funder's terms; confirm every
+  obligation and date against your signed award agreement.</p>
+</footer>
+<script src="tracker.js"></script>
+</body>
+</html>
