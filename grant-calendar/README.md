@@ -26,6 +26,13 @@ live feed at runtime — no hardcoded snapshot. Each bucket downloads its own
 `grant-deadlines-<region>.ics` (for example `grant-deadlines-nordics.ics`),
 and a `?region=` deep link (for example
 `grant-calendar/?region=Nordics`, case-insensitive) pre-selects that region.
+The current region also rides live in the URL hash (`#region=`), so copying
+the address bar at any moment — or the **Copy share link** button — shares
+exactly what is on screen; the legacy `?region=` link still works (the hash
+wins when both are present), and the hash is never sent to a server. The
+**Print one-page summary** button opens a printable sheet of the visible
+rows (https-only links, rolling grants listed as rolling), generated from
+the same view.
 An unknown region is rejected: the table stays empty and no ICS downloads
 empty until a valid region is picked. The count line names the dated /
 rolling split for the selected bucket (for example "6 open deadlines
@@ -65,7 +72,8 @@ publishing the bundled snapshot; without the flag the bundled
 **Tests:** `node --test grant-calendar/tests/` runs the regression tests
 (default region, live-feed load and offline fallback, URL scheme guard, ICS
 escaping, well-formed GCC, EU and Nordics ICS, region split and
-invalid-region fail-closed behaviour, plus the published feeds' bucket
-parity with `calendar.js` and the 75-octet folding of multibyte titles).
+invalid-region fail-closed behaviour, shareable `#region=` hash state with
+copy-link and a printable one-page summary, plus the published feeds'
+bucket parity with `calendar.js` and the 75-octet folding of multibyte titles).
 
 **Status:** beta.

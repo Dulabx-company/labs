@@ -68,8 +68,9 @@ function walk(el, fn) {
 // Boot calendar.js. fetchImpl: null = no fetch (bundled-only run),
 // 'reject' = fetch fails, otherwise a (url) => Promise<response> stub.
 // search: the window.location.search string for ?region= deep-link tests;
-// the default '' means no deep link, as with a plain visit.
-function boot(fetchImpl, search) {
+// hash: the URL hash for share-link tests; the defaults '' mean plain
+// visits, as with a reader who opens the page without a link.
+function boot(fetchImpl, search, hash) {
   const window = {};
   const dataFiles = ['grants.js', 'grants-gcc.js'];
   const dataCtx = vm.createContext({ window, console });
@@ -78,7 +79,8 @@ function boot(fetchImpl, search) {
   });
 
   const els = {};
-  ['region', 'rows', 'count', 'empty', 'download', 'hint'].forEach((id) => {
+  ['region', 'rows', 'count', 'empty', 'download', 'hint',
+    'copy-link', 'share-note', 'print-summary', 'print-area'].forEach((id) => {
     els[id] = makeElement(id === 'region' ? 'select' : 'div');
   });
 
@@ -101,12 +103,62 @@ function boot(fetchImpl, search) {
     getElementById: (id) => els[id],
     createElement: (tag) => makeElement(tag),
     body: makeElement('body'),
+    execCommand: () => true,
   };
+
+  // A minimal location with query + hash; the sandbox's top-level `location`
+  // and window.location both point at it, and history.replaceState rewrites
+  // the URL in place so the page code can be exercised like a browser.
+  const locUrl = {
+    pathname: '/labs/grant-calendar/',
+    search: typeof search === 'string' ? search : '',
+    hash: typeof hash === 'string' ? hash : '',
+    get href() {
+      return 'https://dulabx-company.github.io' + this.pathname + this.search + this.hash;
+    },
+  };
+  const location = locUrl;
+  const history = {
+    state: null,
+    calls: [],
+    replaceState(state, _title, url) {
+      this.calls.push(url);
+      this.state = state;
+      locUrl.search = '';
+      locUrl.hash = '';
+      if (typeof url === 'string' && url) {
+        const h = url.indexOf('#');
+        const q = url.indexOf('?');
+        if (q !== -1) locUrl.search = url.slice(q, h !== -1 ? h : undefined) + '';
+        if (h !== -1) locUrl.hash = url.slice(h);
+        locUrl.search = locUrl.search.replace(/^#.*$/, '');
+        locUrl.hash = locUrl.hash.replace(/^\?.*$/, '');
+      }
+    },
+  };
+  const navigator = {
+    clipboard: {
+      writeText(url) {
+        navigator.clipboard.copied = url;
+        return Promise.resolve();
+      },
+      copied: null,
+    },
+  };
+  window.location = location;
+  window.history = history;
+  window.addEventListener = (ev, fn) => {
+    (window.listeners = window.listeners || {});
+    (window.listeners[ev] = window.listeners[ev] || []).push(fn);
+  };
+  window.print = () => { window.printCalls = (window.printCalls || 0) + 1; };
 
   const sandbox = {
     window,
     document,
-    location: { search: typeof search === 'string' ? search : '' },
+    location,
+    history,
+    navigator,
     URL,
     Blob,
     console,
@@ -119,7 +171,8 @@ function boot(fetchImpl, search) {
     filename: 'calendar.js',
   });
 
-  return { window, els, lastBlobRef: () => lastBlob, api: window.GrantCalendar };
+  return { window, els, lastBlobRef: () => lastBlob, api: window.GrantCalendar,
+    location, history, navigator };
 }
 
 function liveResponse(items) {
@@ -582,4 +635,156 @@ test('region buckets give every bucket a distinct download filename (no slug col
   assert.strictEqual(api.regionSlug('Nordics'), 'nordics');
   assert.strictEqual(api.regionSlug('closing-soon'), 'closing-soon');
   assert.strictEqual(api.regionSlug(''), 'all');
+});
+
+// --- shareable URL-hash state (#region=) + print summary -------------------
+
+function textTree(el) {
+  const out = [];
+  walk(el, (n) => {
+    if (n.textContent) out.push(String(n.textContent));
+  });
+  return out.join('\n');
+}
+
+test('hash state encodes, merges query-under-hash and fails closed', () => {
+  const { api } = boot(null);
+  assert.strictEqual(api.encodeHashState('Gulf'), '#region=Gulf');
+  assert.strictEqual(api.encodeHashState(''), '#region=');
+  assert.strictEqual(api.encodeHashState(api.BAD_HASH_VALUE), '');
+  assert.strictEqual(api.encodeHashState(null), '');
+  assert.strictEqual(api.encodeHashState('x'.repeat(81)), '');
+  assert.strictEqual(api.shareQuery('Nordics'), '?region=Nordics');
+  // Hash wins over the legacy query per field.
+  assert.strictEqual(api.mergedRegion('?region=EU', '#region=Gulf'), 'Gulf');
+  assert.strictEqual(api.mergedRegion('?region=EU', ''), 'EU');
+  assert.strictEqual(api.mergedRegion('', '#region=nordics'), 'Nordics');
+  assert.strictEqual(api.mergedRegion('', '#region=Denmark'), 'Nordics');
+  assert.strictEqual(api.mergedRegion('', '#region=saudi%20arabia'), 'Gulf');
+  assert.strictEqual(api.mergedRegion('', '#region='), '');
+  assert.strictEqual(api.mergedRegion('', '#region=all'), '');
+  assert.strictEqual(api.mergedRegion('', '#other=1'), null);
+  assert.strictEqual(api.mergedRegion('', ''), null);
+  assert.strictEqual(api.mergedRegion('', '#region=%zz'), api.BAD_HASH_VALUE);
+  assert.strictEqual(api.mergedRegion('', '#region=' + 'x'.repeat(81)), api.BAD_HASH_VALUE);
+  assert.strictEqual(api.rawRegion('#region=Gulf&x=1'), 'Gulf');
+  assert.strictEqual(api.rawRegion('#nope=1'), null);
+});
+
+test('changing the region keeps the address bar in sync (hash + legacy query)', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, api, location } = booted;
+  assert.strictEqual(location.hash, '#region=');
+  assert.strictEqual(location.search, '?region=');
+  els.region.value = 'Nordics';
+  els.region.fire('change');
+  assert.strictEqual(location.hash, '#region=Nordics');
+  assert.strictEqual(location.search, '?region=Nordics');
+  assert.strictEqual(api.currentHashRegion(), 'Nordics');
+  assert.ok(api.shareUrlFor().endsWith('#region=Nordics'),
+    'shareUrlFor appends the hash to the current href: ' + api.shareUrlFor());
+});
+
+test('a #region= hash link pre-selects its bucket and wins over ?region=', async () => {
+  const booted = boot(liveResponse(LIVE), '?region=EU', '#region=nordics');
+  await booted.api.ready;
+  const { els, api } = booted;
+  assert.strictEqual(api.pendingRegion(), 'Nordics');
+  assert.strictEqual(els.region.value, 'Nordics');
+  assert.match(els.count.textContent, /in Nordics \(2 dated\)$/);
+  const { blob } = downloadForRegion(booted, 'Nordics');
+  assert.strictEqual(unfold(blob._parts).filter((l) => l === 'BEGIN:VEVENT').length, 2);
+});
+
+test('applyHashState re-applies on hashchange and ignores plain anchors', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, api, location } = booted;
+  assert.strictEqual(api.applyHashState('#region=EU'), true);
+  assert.strictEqual(api.pendingRegion(), 'EU');
+  assert.strictEqual(els.region.value, 'EU');
+  assert.match(els.count.textContent, /in EU \(2 dated\)$/);
+  assert.strictEqual(api.applyHashState('#calendar'), false, 'a plain anchor must not change state');
+  assert.strictEqual(els.region.value, 'EU');
+  // Malformed hash fails closed: empty list, honest message, no leak.
+  assert.strictEqual(api.applyHashState('#region=%zz'), true);
+  assert.strictEqual(api.pendingRegion(), api.BAD_HASH_VALUE);
+  assert.match(els.count.textContent, /^Unknown region /);
+  assert.strictEqual(renderTree(els).filter((el) => el.tagName === 'td').length, 0);
+  // Picking a region recovers.
+  els.region.value = 'Gulf';
+  els.region.fire('change');
+  assert.strictEqual(api.pendingRegion(), null);
+  assert.strictEqual(location.hash, '#region=Gulf');
+});
+
+test('copy link writes the shareable hash URL to the clipboard', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, api, navigator } = booted;
+  els.region.value = 'Gulf';
+  els.region.fire('change');
+  const res = await api.copyShareLink();
+  assert.strictEqual(res.ok, true);
+  assert.ok(res.url.endsWith('#region=Gulf'), 'copied link carries the hash: ' + res.url);
+  assert.strictEqual(navigator.clipboard.copied, res.url);
+  assert.match(els['share-note'].textContent, /Share link copied/);
+  // The button is wired the same way.
+  els.region.value = 'EU';
+  els.region.fire('change');
+  els['copy-link'].fire('click');
+  assert.ok(navigator.clipboard.copied.endsWith('#region=EU'));
+});
+
+test('print summary mirrors the visible rows, https-only, fail-closed', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, api, window } = booted;
+  els.region.value = 'EU';
+  els.region.fire('change');
+  const text = api.printSummaryText();
+  assert.match(text, /Grant Deadline Calendar/);
+  assert.match(text, /2 dated deadlines in EU/);
+  assert.match(text, /Live EU, grant; one/);
+  assert.match(text, /Official page: https:\/\/ec\.europa\.eu\/live-1/);
+  // The javascript: grant is text in print too, never a link line.
+  assert.match(text, /Evil grant/);
+  assert.ok(!text.includes('javascript:'), 'print text must not carry a javascript: url');
+  // The print sheet renders via textContent from the same rows.
+  const sheet = textTree(els['print-area']);
+  assert.match(sheet, /Live EU, grant; one/);
+  const sheetLinks = [];
+  walk(els['print-area'], (n) => { if (n.tagName === 'a') sheetLinks.push(n.href); });
+  assert.ok(sheetLinks.every((h) => String(h).startsWith('https://')), sheetLinks.join(','));
+  assert.ok(!sheetLinks.some((h) => String(h).includes('Evil')));
+
+  // Rolling rows stay listed as rolling, never dated.
+  els.region.value = 'Gulf';
+  els.region.fire('change');
+  assert.match(api.printSummaryText(), /\+1 rolling, listed only/);
+  assert.match(api.printSummaryText(), /Rolling Saudi grant — Saudi Funder \(rolling\)/);
+
+  // Unknown region: the sheet is the honest empty state, no other rows leak.
+  const bad = boot(liveResponse(LIVE), '?region=Atlantis');
+  await bad.api.ready;
+  assert.match(bad.api.printSummaryText(), /Unknown region "Atlantis"/);
+  assert.ok(!bad.api.printSummaryText().includes('Live EU'),
+    'an unknown region must not print another region\'s grants');
+
+  // The Print button regenerates the sheet and calls window.print.
+  els.region.value = 'Nordics';
+  els.region.fire('change');
+  const before = window.printCalls || 0;
+  els['print-summary'].fire('click');
+  assert.strictEqual(window.printCalls, before + 1);
+  assert.match(textTree(els['print-area']), /Nordics/);
+});
+
+test('index.html ships the copy/print controls and the print stylesheet', () => {
+  const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  ['id="copy-link"', 'id="print-summary"', 'id="share-note"', 'id="print-area"',
+    'Copy share link', 'Print one-page summary', '@media print'].forEach((needle) => {
+    assert.ok(html.includes(needle), 'index.html must contain ' + needle);
+  });
 });

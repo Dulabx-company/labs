@@ -18,9 +18,24 @@ th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid #1a2133;verti
 th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
 td a{color:var(--accent)}
 .date{white-space:nowrap;font-variant-numeric:tabular-nums}
+.share-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0 0 1rem}
+.share-note{margin:0;font-size:.93rem;color:var(--muted)}
+button:disabled{background:#666;cursor:not-allowed}
 footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
 .feeds{color:var(--muted);font-size:.9rem}
 .feeds a{color:var(--accent)}
+#print-area{display:none}
+@media print{
+  body>*{display:none!important}
+  body>#top{display:block!important}
+  #top #calendar>*{display:none!important}
+  #top #calendar>#print-area{display:block!important;color:#000;font-family:Georgia,serif;font-size:11pt}
+  #top #print-area h2{font-size:16pt;margin:0 0 .4rem}
+  #top #print-area p{margin:.25rem 0}
+  #top #print-area table{border-collapse:collapse;width:100%;margin-top:.6rem}
+  #top #print-area th,#top #print-area td{border:1px solid #999;padding:.3rem .45rem;text-align:left;vertical-align:top}
+  #top #print-area .stats{color:#333;font-size:9.5pt;margin-top:.7rem}
+}
 </style>
 </head>
 <body>
@@ -41,6 +56,11 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <span id="count"></span>
       <span id="hint"></span>
     </div>
+    <div class="share-row">
+      <button id="copy-link" type="button">Copy share link</button>
+      <button id="print-summary" type="button">Print one-page summary</button>
+      <p id="share-note" class="share-note" aria-live="polite"></p>
+    </div>
     <p class="feeds">Subscribe instead of downloading (regenerated from the live
     GrantScout dataset):
     <a href="feeds/gulf.ics">Gulf</a> ·
@@ -53,6 +73,7 @@ footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
       <tbody id="rows"></tbody>
     </table>
     <p id="empty" hidden>No open deadlines in this region yet.</p>
+    <div id="print-area" aria-hidden="true"></div>
   </section>
 </main>
 <footer>
