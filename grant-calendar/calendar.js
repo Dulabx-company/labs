@@ -7,6 +7,14 @@
 // deep link (read by `regionFromURL`) pre-selects the matching bucket;
 // an unknown region value is rejected ("fail-closed") so a typo'd or
 // hostile link can never silently filter, or leak, a different bucket.
+// Shareable URL-hash state (#region=, parity with the other labs tools):
+// the current region rides live in the hash, so copying the address bar
+// at any moment shares exactly what is on screen, and a pasted link (or
+// back/forward) re-applies it. The legacy ?region= query still reads
+// (hash wins) and keeps syncing, so every published link keeps working;
+// the hash is never sent to a server. A printable one-page summary
+// mirrors the visible rows (https-only, fail-closed on an unknown
+// region like the page itself).
 //
 // Data source: the live GrantScout feed
 // (https://dulabx-company.github.io/grantscout/grants.json, ~740 grants) is
@@ -44,6 +52,10 @@ var count = document.getElementById('count');
 var empty = document.getElementById('empty');
 var download = document.getElementById('download');
 var hint = document.getElementById('hint');
+var shareBtn = document.getElementById('copy-link');
+var shareNote = document.getElementById('share-note');
+var printBtn = document.getElementById('print-summary');
+var printArea = document.getElementById('print-area');
 
 // Only absolute https:// URLs may become links (or ICS URL lines). The value
 // is assigned via the href property / escaped ICS text, never innerHTML, and
@@ -286,12 +298,172 @@ function sorted(data) {
 // ?region= deep link, read once. pendingRegion is the raw bucket value it
 // names (or null when there is no usable parameter); it is cleared as soon
 // as the reader picks a region in the select, so the deep link only ever
-// steers the first paint.
+// steers the first paint. The #region= hash is merged under the same rule
+// (hash wins per field), so a hash link and the legacy query link share
+// one fail-closed path; the hash is never sent to a server.
+var BAD_HASH_VALUE = '\u0001';
 var pendingRegion;
 try {
-  pendingRegion = regionFromURL((typeof location !== 'undefined' && location && location.search) || '');
+  pendingRegion = mergedRegion(
+    (typeof location !== 'undefined' && location && location.search) || '',
+    locHash());
 } catch (e) {
   pendingRegion = null;
+}
+
+function locHash() {
+  try {
+    if (typeof location !== 'undefined' && location && typeof location.hash === 'string') {
+      return location.hash;
+    }
+    if (typeof window !== 'undefined' && window.location && typeof window.location.hash === 'string') {
+      return window.location.hash;
+    }
+  } catch (e) { /* fall through */ }
+  return '';
+}
+
+// Raw region value from a '?'/'#' string (null when the key is absent).
+// Malformed encodings yield the BAD_HASH_VALUE sentinel so callers stay
+// fail-closed instead of widening to every region; control characters
+// are stripped and over-long values fail closed too.
+function rawRegion(s) {
+  if (typeof s !== 'string') return null;
+  var str = s;
+  if (str.charAt(0) === '?' || str.charAt(0) === '#') str = str.slice(1);
+  if (!str) return null;
+  var parts = str.split('&');
+  for (var i = 0; i < parts.length; i++) {
+    var kv = parts[i].split('=');
+    if (kv[0] !== 'region') continue;
+    var raw = '';
+    try {
+      raw = decodeURIComponent(kv.slice(1).join('='));
+    } catch (e) {
+      return BAD_HASH_VALUE;
+    }
+    var cleaned = raw.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+    return cleaned.length <= 80 ? cleaned : BAD_HASH_VALUE;
+  }
+  return null;
+}
+
+function canonicalRegion(value) {
+  if (value === BAD_HASH_VALUE) return BAD_HASH_VALUE;
+  // Reuse regionFromURL so hash and query share one canonicalisation
+  // (buckets case-insensitively, country -> Gulf/Nordics, EU, all -> '').
+  return regionFromURL('?region=' + encodeURIComponent(value));
+}
+
+// Merge query + hash (hash wins). Returns the legacy-style value: null
+// when neither carries a region, '' for all regions, or the bucket /
+// raw value to validate fail-closed.
+function mergedRegion(query, hash) {
+  var h = rawRegion(typeof hash === 'string' ? hash : locHash());
+  if (h !== null) return canonicalRegion(h);
+  var q = rawRegion(typeof query === 'string' ? query : '');
+  return q === null ? null : canonicalRegion(q);
+}
+
+function encodeHashState(region) {
+  if (typeof region !== 'string' || region === BAD_HASH_VALUE) return '';
+  var cleaned = region.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  if (cleaned.length > 80) return '';
+  return '#region=' + encodeURIComponent(cleaned);
+}
+
+function currentHashRegion() {
+  var bad = invalidRegionFor(DATA, pendingRegion);
+  return bad ? pendingRegion : regionSelect.value;
+}
+
+function shareQuery(region) {
+  return '?region=' + encodeURIComponent(typeof region === 'string' ? region : '');
+}
+
+function setHashState(region) {
+  var hash = encodeHashState(region);
+  var query = shareQuery(typeof region === 'string' && region !== BAD_HASH_VALUE ? region : '');
+  try {
+    var win = typeof window !== 'undefined' ? window : null;
+    var hist = win && win.history ? win.history : null;
+    var loc = (typeof location !== 'undefined' && location) ||
+      (win && win.location) || null;
+    if (hist && hist.replaceState && loc) {
+      var path = typeof loc.pathname === 'string' && loc.pathname
+        ? loc.pathname : '/labs/grant-calendar/';
+      hist.replaceState(hist.state || null, '', path + query + hash);
+      return true;
+    }
+  } catch (e) { /* fall through */ }
+  try {
+    if (typeof location !== 'undefined' && location) location.hash = hash;
+  } catch (e) { /* fall through */ }
+  return false;
+}
+
+function syncHashState() {
+  return setHashState(currentHashRegion());
+}
+
+function shareUrlFor(region) {
+  var hash = encodeHashState(typeof region === 'string' ? region : currentHashRegion());
+  var here = '';
+  try {
+    var wl = (typeof window !== 'undefined' && window.location) ||
+      (typeof location !== 'undefined' ? location : null);
+    if (wl && typeof wl.href === 'string' && wl.href) here = wl.href.split('#')[0];
+  } catch (e) { /* fall through */ }
+  return (here || 'https://dulabx-company.github.io/labs/grant-calendar/') + hash;
+}
+
+function copyShareLink() {
+  var url = shareUrlFor();
+  syncHashState();
+  function done(method) {
+    if (shareNote) shareNote.textContent = 'Share link copied (' + method + ').';
+    return { ok: true, url: url };
+  }
+  function fallback() {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = url;
+      if (ta.setAttribute) ta.setAttribute('readonly', '');
+      if (ta.style) { ta.style.position = 'fixed'; ta.style.opacity = '0'; }
+      if (document.body && document.body.appendChild) document.body.appendChild(ta);
+      if (ta.select) ta.select();
+      try { ok = !!(document.execCommand && document.execCommand('copy')); } catch (e) { ok = false; }
+      if (ta.remove) ta.remove();
+      else if (document.body && document.body.removeChild) document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    if (ok) return done('clipboard');
+    var win = typeof window !== 'undefined' ? window : null;
+    if (win && typeof win.prompt === 'function') win.prompt('Copy your share link:', url);
+    if (shareNote) shareNote.textContent = 'Copy the share link from the prompt.';
+    return { ok: false, url: url };
+  }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(url).then(function () { return done('clipboard'); }, fallback);
+    }
+  } catch (e) { /* fall through to the textarea fallback */ }
+  return Promise.resolve(fallback());
+}
+
+// Apply a new hash (pasted link / back-forward): hash wins, and the
+// legacy query keeps syncing. Returns false for a plain anchor (no
+// region key) so the page keeps its current state.
+function applyHashState(hash) {
+  var raw = rawRegion(typeof hash === 'string' ? hash : locHash());
+  if (raw === null) return false;
+  pendingRegion = canonicalRegion(raw);
+  if (regionSelect && typeof pendingRegion === 'string') {
+    var values = regionBuckets(DATA).map(function (b) { return b.value; });
+    if (values.indexOf(pendingRegion) !== -1) regionSelect.value = pendingRegion;
+  }
+  render();
+  return true;
 }
 
 // Fail-closed: a pending region the current data does not offer is invalid.
@@ -342,6 +514,137 @@ function render() {
       ' (' + datedCount + ' dated' + (rollingCount ? ', ' + rollingCount + ' rolling (list only)' : '') + ')';
   }
   empty.hidden = rows.length > 0 || !!badRegion;
+  renderPrintSummary();
+}
+
+// --- Printable one-page summary -------------------------------------------
+// Plain-text snapshot of the current view, and the sheet behind the print
+// stylesheet. Everything renders via textContent; the official link
+// appears only when it passes safeHref. Fail-closed like the page: an
+// unknown region prints the honest empty state, never another region's
+// grants. Rolling rows are listed as rolling (list only, never dated).
+
+function visibleRows() {
+  var bad = invalidRegionFor(DATA, pendingRegion);
+  if (bad) return { bad: bad, rows: [] };
+  return { bad: null, rows: sorted(grantsForRegion(DATA, regionSelect.value)) };
+}
+
+function printSummaryText() {
+  var v = visibleRows();
+  var region = regionSelect.value;
+  var lines = ['Grant Deadline Calendar', ''];
+  if (v.bad) {
+    lines.push('Unknown region "' + v.bad + '" — pick a region on the page.');
+    return lines.join('\n');
+  }
+  var dated = v.rows.filter(function (g) { return isISODate(g.deadline); }).length;
+  lines.push(dated + ' dated deadline' + (dated === 1 ? '' : 's') +
+    (region === 'closing-soon' ? ' closing in the next 90 days'
+      : region ? ' in ' + region : ' across all regions') +
+    (v.rows.length > dated ? ' (+' + (v.rows.length - dated) + ' rolling, listed only)' : '') + '.');
+  if (!v.rows.length) {
+    lines.push('');
+    lines.push(region
+      ? 'No open deadlines in ' + region + ' yet.'
+      : 'No open deadlines yet.');
+    return lines.join('\n');
+  }
+  lines.push('');
+  v.rows.forEach(function (g, i) {
+    lines.push((i + 1) + '. ' + g.deadline + ' — ' + g.title + ' — ' + g.funder +
+      (g.deadline === ROLLING ? ' (rolling)' : ''));
+    var href = safeHref(g.url);
+    if (href) lines.push('   Official page: ' + href);
+  });
+  return lines.join('\n');
+}
+
+function renderPrintSummary() {
+  var area = printArea;
+  if (!area) return;
+  area.textContent = '';
+  var h = document.createElement('h2');
+  h.textContent = 'Grant Deadline Calendar';
+  area.appendChild(h);
+  var v = visibleRows();
+  var region = regionSelect.value;
+  var meta = document.createElement('p');
+  meta.className = 'stats';
+  if (v.bad) {
+    meta.textContent = 'Unknown region "' + v.bad + '" — pick a region on the page.';
+    area.appendChild(meta);
+    return;
+  }
+  var dated = v.rows.filter(function (g) { return isISODate(g.deadline); }).length;
+  meta.textContent = dated + ' dated deadline' + (dated === 1 ? '' : 's') +
+    (region === 'closing-soon' ? ' closing in the next 90 days'
+      : region ? ' in ' + region : ' across all regions') +
+    (v.rows.length > dated ? ' (+' + (v.rows.length - dated) + ' rolling, listed only)' : '') +
+    ', soonest first.';
+  area.appendChild(meta);
+  if (!v.rows.length) {
+    var emptyP = document.createElement('p');
+    emptyP.textContent = region
+      ? 'No open deadlines in ' + region + ' yet.'
+      : 'No open deadlines yet.';
+    area.appendChild(emptyP);
+    return;
+  }
+  var table = document.createElement('table');
+  var thead = document.createElement('thead');
+  var headRow = document.createElement('tr');
+  ['Deadline', 'Grant', 'Funder'].forEach(function (label) {
+    var th = document.createElement('th');
+    th.textContent = label;
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  var tbody = document.createElement('tbody');
+  v.rows.forEach(function (g) {
+    var tr = document.createElement('tr');
+    var td1 = document.createElement('td');
+    td1.className = 'date';
+    td1.textContent = g.deadline;
+    var td2 = document.createElement('td');
+    var href = safeHref(g.url);
+    if (href) {
+      var a = document.createElement('a');
+      a.href = href;
+      a.textContent = g.title;
+      a.rel = 'noopener';
+      td2.appendChild(a);
+    } else {
+      td2.textContent = g.title;
+    }
+    var td3 = document.createElement('td');
+    td3.textContent = g.funder;
+    tr.appendChild(td1);
+    tr.appendChild(td2);
+    tr.appendChild(td3);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  area.appendChild(table);
+  var foot = document.createElement('p');
+  foot.className = 'stats';
+  foot.textContent = 'Generated at dulabx-company.github.io/labs/grant-calendar/. ' +
+    'Deadlines come from the GrantScout public dataset; confirm every date with the funder before you apply.';
+  area.appendChild(foot);
+}
+
+// Regenerate the sheet from the current screen, then print. The sheet
+// always reflects the visible rows (even when empty), so a print never
+// silently shows another region's grants.
+function printSummary() {
+  renderPrintSummary();
+  if (shareNote) shareNote.textContent = 'Opening the print view for your one-page calendar summary.';
+  try {
+    var win = typeof window !== 'undefined' ? window : null;
+    if (win && typeof win.print === 'function') win.print();
+  } catch (e) { /* print is best-effort */ }
+  return { ok: true };
 }
 
 // "All regions" is the first option so the select defaults to showing every
@@ -367,6 +670,7 @@ function populateRegions(data) {
   if (typeof pendingRegion === 'string' && values.indexOf(pendingRegion) !== -1) {
     regionSelect.value = pendingRegion;
   }
+  syncHashState();
 }
 
 // --- ICS -------------------------------------------------------------------
@@ -487,8 +791,16 @@ regionSelect.addEventListener('change', function () {
   // A manual pick supersedes any ?region= deep link.
   pendingRegion = null;
   render();
+  syncHashState();
 });
 download.addEventListener('click', downloadICS);
+if (shareBtn) shareBtn.addEventListener('click', function () { copyShareLink(); });
+if (printBtn) printBtn.addEventListener('click', function () { printSummary(); });
+try {
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('hashchange', function () { applyHashState(); });
+  }
+} catch (e) { /* hashchange is best-effort */ }
 render();
 var livePromise = loadLive();
 
@@ -513,4 +825,20 @@ window.GrantCalendar = {
   regionSlug: regionSlug,
   getData: function () { return DATA; },
   ready: livePromise,
+  BAD_HASH_VALUE: BAD_HASH_VALUE,
+  locHash: locHash,
+  rawRegion: rawRegion,
+  mergedRegion: mergedRegion,
+  encodeHashState: encodeHashState,
+  shareQuery: shareQuery,
+  currentHashRegion: currentHashRegion,
+  setHashState: setHashState,
+  syncHashState: syncHashState,
+  shareUrlFor: shareUrlFor,
+  copyShareLink: copyShareLink,
+  applyHashState: applyHashState,
+  visibleRows: visibleRows,
+  printSummaryText: printSummaryText,
+  renderPrintSummary: renderPrintSummary,
+  printSummary: printSummary,
 };
