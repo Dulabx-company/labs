@@ -9,6 +9,9 @@
 // `calendarNote`, not rewritten into a computed date), and no programme
 // budget/grant figure is added that the page does not state — the figure
 // kept is the page's own "Budget / Grant" line, quoted verbatim.
+// EIC links (2026-12-15 fix): the old eic.ec.europa.eu/eic-<slug> urls 404;
+// the official pages now live under /eic-funding-opportunities/<slug>_en
+// (verified HTTP 200 with the programme title on each).
 //
 // The page also states six eligibility patterns that repeat across
 // borders; those live in ELIGIBILITY_PATTERNS below (quoted verbatim) as a
@@ -22,22 +25,22 @@ window.LANDSCAPE_PROGRAMMES = [
     amount: 'Budget: \u20ac634M (2025) | Grant: below \u20ac2.5M + investment up to \u20ac10M',
     summary: 'Flagship EU programme for deep-tech SMEs. Open call (continuous short applications; full proposal cut-offs: 12 Mar 2025, 1 Oct 2025) plus five thematic Challenges (Generative AI, Advanced Materials, Space Robotics, Biotech Food, Future Mobility). Grant-only or blended finance. TRL 5\u20138.',
     calendarNote: '12 Mar 2025 and 01 Oct 2025 full-proposal cut-offs; short apps continuous (page calendar table)',
-    source: 'eic.ec.europa.eu/eic-accelerator',
-    url: 'https://eic.ec.europa.eu/eic-accelerator' },
+    source: 'eic.ec.europa.eu/eic-funding-opportunities/eic-accelerator_en',
+    url: 'https://eic.ec.europa.eu/eic-funding-opportunities/eic-accelerator_en' },
   { id: 'eic-pathfinder', name: 'EIC Pathfinder', region: 'EU',
     country: 'EU',
     amount: 'Budget: \u20ac262M (2025) | Grant: up to \u20ac4M',
     summary: 'Early-stage breakthrough research (TRL 1\u20134). Pathfinder Open (deadline 21 May 2025) and four Challenges (deadline 29 Oct 2025). For multi-disciplinary teams \u2014 universities, research orgs, and companies. 100% funding rate.',
     calendarNote: '21 May 2025 Pathfinder Open; 29 Oct 2025 Pathfinder Challenges (page calendar table)',
-    source: 'eic.ec.europa.eu/eic-pathfinder',
-    url: 'https://eic.ec.europa.eu/eic-pathfinder' },
+    source: 'eic.ec.europa.eu/eic-funding-opportunities/eic-pathfinder_en',
+    url: 'https://eic.ec.europa.eu/eic-funding-opportunities/eic-pathfinder_en' },
   { id: 'eic-transition', name: 'EIC Transition', region: 'EU',
     country: 'EU',
     amount: 'Budget: \u20ac98M (2025) | Grant: up to \u20ac2.5M',
     summary: 'Validates tech from Pathfinder/ERC PoC/H2020 projects and builds commercialisation plans. Open call deadline 17 Sep 2025. For spin-outs and SMEs ready to de-risk towards market.',
     calendarNote: '17 Sep 2025 open call deadline (page calendar table)',
-    source: 'eic.ec.europa.eu/eic-transition',
-    url: 'https://eic.ec.europa.eu/eic-transition' },
+    source: 'eic.ec.europa.eu/eic-funding-opportunities/eic-transition_en',
+    url: 'https://eic.ec.europa.eu/eic-funding-opportunities/eic-transition_en' },
   { id: 'women-techeu', name: 'Women TechEU', region: 'EU',
     country: 'EU',
     amount: 'Grant: \u20ac75k non-dilutive + 6-month programme',
