@@ -184,6 +184,36 @@ test('every bundled programme has an https official url and a checklist; ids mat
     'Tomoh Saudi-enterprise rule is a gate');
   assert.ok(byId['monshaat-tomoh-fast-growing-smes'].checklist.some((c) => c.gate && /Absher/.test(c.text)),
     'Tomoh Absher rule is a gate');
+  // 2026-12-15 v2 expansion seeded from the gcc-startup-eligibility
+  // research page (site PR150): eight more checklists whose official
+  // URLs were re-verified HTTP 200 that day; Khalifa tightened to the
+  // official funding-scheme page. Tamkeen (403) and the Kuwait
+  // National Fund (no published conditions) deliberately stay absent.
+  ['difc-innovation-hub', 'in5-innovation-centres', 'rdia-taqadam',
+   'rdia-sigp', 'qdb-startup-qatar-investment-program',
+   'kfas-applied-research-grant', 'nbk-foundher',
+   'oman-sme-fourth-financing-incubated'].forEach((id) => {
+    assert.ok(byId[id], 'v2 checklist is bundled: ' + id);
+    assert.ok(byId[id].url.startsWith('https://'), 'v2 url is https: ' + id);
+  });
+  assert.ok(byId['khalifa-fund'].checklist.some((c) => c.gate && /100% owned by UAE nationals/.test(c.text)),
+    'Khalifa 100% UAE-national ownership rule is a gate');
+  assert.ok(byId['khalifa-fund'].checklist.some((c) => c.gate && /Abu Dhabi/.test(c.text)),
+    'Khalifa Abu Dhabi establishment rule is a gate');
+  assert.ok(byId['khalifa-fund'].checklist.some((c) => c.gate && /18-65/.test(c.text)),
+    'Khalifa owner age rule is a gate');
+  assert.ok(byId['qf-innovation-coupon'].checklist.some((c) => /Tier 2: 25% matching/.test(c.text)),
+    'QF Tier 2 matching is the research-page 25% figure');
+  assert.ok(byId['rdia-taqadam'].checklist.some((c) => c.gate && /at least two founders/.test(c.text)),
+    'TAQADAM two-founder rule is a gate');
+  assert.ok(byId['rdia-taqadam'].checklist.some((c) => c.gate && /within one year/.test(c.text)),
+    'TAQADAM expansion-plan rule is a gate');
+  assert.ok(byId['nbk-foundher'].checklist.some((c) => c.gate && /at least 50% ownership/.test(c.text)),
+    'FoundHER female-ownership rule is a gate');
+  assert.ok(byId['kfas-applied-research-grant'].checklist.some((c) => c.gate && /not for standalone companies/.test(c.text)),
+    'KFAS institutional-applicant rule is a gate');
+  assert.ok(!byId['tamkeen-sme-fund'], 'Tamkeen stays absent (official page 403 on 2026-12-15)');
+  assert.ok(!byId['national-fund-sme'], 'National Fund stays absent (no published conditions)');
 });
 
 test('safeHref allows only absolute https urls without embedded credentials', () => {
@@ -349,10 +379,12 @@ test('shareable hash links: every tick writes the hash live and load reproduces 
   const rep = boot({ hash: '#' + hashValue });
   rep.api.render();
   const repBoxes = nodes(rep.els).filter((el) => el.type === 'checkbox');
+  // Filter to the Fundamental card only: the v2 KFAS Applied card
+  // shares 'priority domain'/'Kuwaiti institution' wording.
   const repKf = repBoxes.filter((b) =>
     b.value.includes('curiosity-driven')
-    || b.value.includes('priority domain')
-    || b.value.includes('Kuwaiti institution'));
+    || (b.value.includes('priority domain') && b.value.includes('STEAM'))
+    || (b.value.includes('Kuwaiti institution') && b.value.includes('International researchers apply through'))).slice(0, 3);
   assert.ok(repKf.length === 3 && repKf.every((b) => b.checked),
     'hash answers should pre-tick the three KFAS items on load');
   assert.match(scoreTextFor(rep.els, 'kfas-fundamental-research-grant'), /Likely eligible/);
@@ -366,8 +398,8 @@ test('legacy query share links still reproduce when no hash is present', () => {
   const repKf = nodes(rep.els).filter((el) => el.type === 'checkbox')
     .filter((b) =>
       b.value.includes('curiosity-driven')
-      || b.value.includes('priority domain')
-      || b.value.includes('Kuwaiti institution'));
+      || (b.value.includes('priority domain') && b.value.includes('STEAM'))
+      || (b.value.includes('Kuwaiti institution') && b.value.includes('International researchers apply through'))).slice(0, 3);
   assert.ok(repKf.length === 3 && repKf.every((b) => b.checked),
     'legacy query answers should still pre-tick on load');
   assert.match(scoreTextFor(rep.els, 'kfas-fundamental-research-grant'), /Likely eligible/);
@@ -381,8 +413,8 @@ test('legacy query share links still reproduce when no hash is present', () => {
   const bothKf = nodes(both.els).filter((el) => el.type === 'checkbox')
     .filter((b) =>
       b.value.includes('curiosity-driven')
-      || b.value.includes('priority domain')
-      || b.value.includes('Kuwaiti institution'));
+      || (b.value.includes('priority domain') && b.value.includes('STEAM'))
+      || (b.value.includes('Kuwaiti institution') && b.value.includes('International researchers apply through'))).slice(0, 3);
   assert.strictEqual(bothKf.filter((b) => b.checked).length, 1,
     'hash answers should win over legacy query answers');
 });
