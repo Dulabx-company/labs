@@ -69,7 +69,9 @@ function walk(el, fn) {
 // 'reject' = fetch fails, otherwise a (url) => Promise<response> stub.
 // search: the window.location.search string for ?region= deep-link tests;
 // the default '' means no deep link, as with a plain visit.
-function boot(fetchImpl, search) {
+// hash: a #region= share-link hash to re-apply on boot (default '');
+// clipboard: when true a navigator.clipboard stub records writeText calls.
+function boot(fetchImpl, search, hash, clipboard) {
   const window = {};
   const dataFiles = ['grants.js', 'grants-gcc.js'];
   const dataCtx = vm.createContext({ window, console });
@@ -78,9 +80,14 @@ function boot(fetchImpl, search) {
   });
 
   const els = {};
-  ['region', 'rows', 'count', 'empty', 'download', 'hint'].forEach((id) => {
+  ['region', 'rows', 'count', 'empty', 'download', 'hint',
+    'sharelink', 'share-note', 'print-area'].forEach((id) => {
     els[id] = makeElement(id === 'region' ? 'select' : 'div');
   });
+  // Test-side aliases for the camelCase element handles.
+  els.shareLink = els.sharelink;
+  els.shareNote = els['share-note'];
+  els.printArea = els['print-area'];
 
   let lastBlob = null;
   const URL = {
@@ -114,12 +121,48 @@ function boot(fetchImpl, search) {
   };
   if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
   else if (fetchImpl === 'reject') sandbox.fetch = () => Promise.reject(new Error('offline'));
+  // Share-link parity: a location carrying the optional #region= hash and a
+  // history that records replaceState, so tests can assert the synced URL.
+  const loc = {
+    pathname: '/labs/grant-calendar/',
+    search: typeof search === 'string' ? search : '',
+    hash: typeof hash === 'string' ? hash : '',
+    href: '',
+  };
+  const history = {
+    state: null,
+    replaced: [],
+    replaceState(state, _title, url) {
+      this.state = state;
+      this.replaced.push(url);
+    },
+  };
+  const winListeners = {};
+  window.addEventListener = function (ev, fn) {
+    (winListeners[ev] = winListeners[ev] || []).push(fn);
+  };
+  window.history = history;
+  window.location = loc;
+  window.prompt = function (msg) { window.promptCalls = window.promptCalls || []; window.promptCalls.push(msg); };
+  sandbox.location = loc;
+  sandbox.history = history;
+  if (clipboard) {
+    const written = [];
+    const nav = {
+      clipboard: {
+        writeText: async (s) => { written.push(s); return Promise.resolve(); },
+      },
+      written,
+    };
+    sandbox.navigator = nav;
+  }
   const appCtx = vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'calendar.js'), 'utf8'), appCtx, {
     filename: 'calendar.js',
   });
 
-  return { window, els, lastBlobRef: () => lastBlob, api: window.GrantCalendar };
+  return { window, els, lastBlobRef: () => lastBlob, api: window.GrantCalendar,
+    history, loc, winListeners, navigatorStub: clipboard ? sandbox.navigator : null };
 }
 
 function liveResponse(items) {
@@ -582,4 +625,121 @@ test('region buckets give every bucket a distinct download filename (no slug col
   assert.strictEqual(api.regionSlug('Nordics'), 'nordics');
   assert.strictEqual(api.regionSlug('closing-soon'), 'closing-soon');
   assert.strictEqual(api.regionSlug(''), 'all');
+});
+
+// --- URL-hash share state (#region=) and the printable one-page summary ---
+
+test('a #region= hash re-applies a shared view: select, table and download follow the hash', async () => {
+  const booted = boot(liveResponse(LIVE), '', '#region=Nordics');
+  await booted.api.ready;
+  const { els, api, history } = booted;
+  assert.strictEqual(els.region.value, 'Nordics');
+  assert.strictEqual(api.pendingRegion(), 'Nordics');
+  assert.match(els.count.textContent, /in Nordics \(2 dated\)$/);
+  const { blob } = downloadForRegion(booted, 'Nordics');
+  const lines = unfold(blob._parts);
+  assert.strictEqual(lines.filter((l) => l === 'BEGIN:VEVENT').length, 2,
+    'a pasted #region= hash downloads that region\'s ICS');
+  assert.ok(history.replaced.some((u) => u === '/labs/grant-calendar/?region=Nordics#region=Nordics'),
+    'the address-bar URL is synced in both the legacy query and the hash');
+});
+
+test('the hash wins over the legacy ?region= query on boot', async () => {
+  const booted = boot(liveResponse(LIVE), '?region=EU', '#region=Gulf');
+  await booted.api.ready;
+  assert.strictEqual(booted.els.region.value, 'Gulf');
+  assert.strictEqual(booted.api.pendingRegion(), 'Gulf');
+});
+
+test('an unknown #region= hash fails closed, exactly like an unknown deep link', async () => {
+  const booted = boot(liveResponse(LIVE), '', '#region=Atlantis');
+  await booted.api.ready;
+  const { els, api } = booted;
+  assert.strictEqual(els.region.value, '');
+  assert.match(els.count.textContent, /^Unknown region "Atlantis"/);
+  const rows = renderTree(els).filter((el) => el.tagName === 'td');
+  assert.strictEqual(rows.length, 0, 'an unknown hash region must not leak any grant rows');
+  // A pasted #region= hash that the reader then fixes in the select syncs again.
+  els.region.value = 'EU';
+  els.region.fire('change');
+  assert.strictEqual(api.pendingRegion(), null);
+  assert.match(els.count.textContent, /in EU \(2 dated\)$/);
+});
+
+test('a malformed or oversized #region= value cannot widen the view', async () => {
+  const booted = boot(liveResponse(LIVE), '', '#region=%zz');
+  await booted.api.ready;
+  const { els, api } = booted;
+  assert.match(els.count.textContent, /^Unknown region/);
+  assert.strictEqual(els.region.value, '');
+  const raw = api.rawParams('#region=%zz');
+  assert.ok(raw.region === '\u0001', 'a decode failure keeps the sentinel');
+  assert.strictEqual(api.cleanHashRegion('a'.repeat(81)), '\u0001',
+    'an oversized value keeps the sentinel, it is not truncated into a widening region');
+  assert.strictEqual(api.encodeHashState({ region: '\u0001' }), '',
+    'the sentinel is shared as "no region", never as a region');
+});
+
+test('copy share link writes the live URL to the clipboard and reports status', async () => {
+  const booted = boot(liveResponse(LIVE), '?region=EU', '', true);
+  await booted.api.ready;
+  const res = await booted.api.copyShareLink();
+  assert.strictEqual(res.ok, true);
+  assert.deepStrictEqual(booted.navigatorStub.written,
+    ['https://dulabx-company.github.io/labs/grant-calendar/#region=EU']);
+  assert.match(booted.els.shareNote.textContent, /Share link copied/);
+});
+
+test('copy share link falls back to a prompt when no clipboard exists', async () => {
+  const booted = boot(liveResponse(LIVE), '?region=EU');
+  await booted.api.ready;
+  const res = await booted.api.copyShareLink();
+  assert.strictEqual(res.ok, false, 'without a clipboard the link is not silently "copied"');
+  assert.ok(booted.window.promptCalls.some((m) => m.includes('Copy your share link')),
+    'the fallback prompt offers the link');
+});
+
+test('the printable summary mirrors the visible rows and keeps links https-only', async () => {
+  const booted = boot(liveResponse(LIVE), '', '#region=EU');
+  await booted.api.ready;
+  booted.api.printSummary();
+  const area = booted.els.printArea;
+  const texts = JSON.stringify(area.children);
+  assert.match(texts, /Grant Deadline Calendar — EU/);
+  assert.match(texts, /2 open deadlines in EU/);
+  const anchors = [];
+  (function walk(el) {
+    if (el.tagName === 'a') anchors.push(el);
+    (el.children || []).forEach(walk);
+  })(area);
+  assert.strictEqual(anchors.length, 1, 'the javascript: grant stays plain text');
+  assert.strictEqual(anchors[0].href, 'https://ec.europa.eu/live-1');
+  assert.match(texts, /dulabx-company\.github\.io\/labs\/grant-calendar\//,
+    'the sheet names where the data came from');
+  assert.ok(!/javascript:/.test(texts), 'no javascript: url may reach the print sheet');
+});
+
+test('the printable summary is fail-closed for an unknown region', async () => {
+  const booted = boot(liveResponse(LIVE), '', '#region=Atlantis');
+  await booted.api.ready;
+  booted.api.printSummary();
+  const texts = JSON.stringify(booted.els.printArea.children);
+  assert.match(texts, /Unknown region \\"Atlantis\\"/);
+  assert.ok(!/Live EU, grant/.test(texts),
+    'a bad region must not print another region\'s grants');
+  assert.ok(!/Live GCC/.test(texts));
+});
+
+test('the hashchange listener re-applies a pasted or back/forwarded link', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, loc, winListeners } = booted;
+  assert.strictEqual(loc.hash, '');
+  loc.hash = '#region=Gulf';
+  (winListeners.hashchange || []).forEach((fn) => fn());
+  assert.strictEqual(els.region.value, 'Gulf');
+  assert.strictEqual(booted.api.pendingRegion(), 'Gulf');
+  loc.hash = '#region=Nordics';
+  (winListeners.hashchange || []).forEach((fn) => fn());
+  assert.strictEqual(els.region.value, 'Nordics');
 });
