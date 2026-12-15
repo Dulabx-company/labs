@@ -169,6 +169,15 @@ test('seed: exactly the research page ten programmes with safe https official ur
   assert.strictEqual(api.filterByRegion(progs, 'Qatar').length, 2);
   assert.strictEqual(api.filterByRegion(progs, 'Saudi Arabia').length, 2);
   assert.strictEqual(api.filterByRegion(progs, 'Nope').length, 0);
+  // EIC links must point at the live funding-opportunities pages, not the
+  // dead eic.ec.europa.eu/eic-<slug> paths (Block 34 finding, 2026-12-15)
+  assert.strictEqual(byId['eic-accelerator'].url, 'https://eic.ec.europa.eu/eic-funding-opportunities/eic-accelerator_en');
+  assert.strictEqual(byId['eic-pathfinder'].url, 'https://eic.ec.europa.eu/eic-funding-opportunities/eic-pathfinder_en');
+  assert.strictEqual(byId['eic-transition'].url, 'https://eic.ec.europa.eu/eic-funding-opportunities/eic-transition_en');
+  for (const p of progs) {
+    assert.ok(!p.url.includes('/eic-pathfinder"') && !/\/eic-(accelerator|pathfinder|transition)$/.test(p.url),
+      p.id + ' must not use the dead short EIC path: ' + p.url);
+  }
 });
 
 test('seed: six eligibility patterns quoted verbatim from the research page', () => {
@@ -251,7 +260,7 @@ test('view changes re-render list, count and print summary; empty state honest',
   assert.ok(allText(els.printArea).includes('EIC Accelerator'));
   const text = api.printSummaryText();
   assert.ok(text.includes('10 programmes'));
-  assert.ok(text.includes('https://eic.ec.europa.eu/eic-accelerator'));
+  assert.ok(text.includes('https://eic.ec.europa.eu/eic-funding-opportunities/eic-accelerator_en'));
 });
 
 test('sharing: picks write the hash live; a hash link and hashchange reproduce the view', () => {
