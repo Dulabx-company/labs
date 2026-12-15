@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant Budget Checker — Dulabx Labs</title>
+<meta name="description" content="Pick a call type documented on the Dulabx grant-budget-rules research page, tick each quoted budget rule against your budget, and see a readiness / gap summary. Guidance only — the official call governs.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:auto;padding:1.5rem}
+  .rule-card{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:var(--surface)}
+  .rule-card h3{margin:0 0 .4rem;font-size:1rem}
+  .rule-card .meta{margin:.2rem 0;font-size:.85rem;color:#888}
+  .rule-card .verdict{display:inline-block;margin:.35rem 1rem .35rem 0}
+  .score{font-weight:600;margin:.6rem 0 .2rem}
+  .note{font-size:.8rem;color:var(--muted)}
+  #status,#share{color:var(--muted);font-size:.85rem}
+  #calltype-picker{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+  #printArea{border:1px solid #223;border-radius:8px;padding:1rem;margin:1rem 0;background:var(--surface)}
+  #printArea h2{margin-top:0}
+  #printArea .meta{margin:.2rem 0;font-size:.85rem;color:#888}
+  @media print{
+    body>*{display:none}
+    body>#top{display:block}
+    #budget-form,#status,#share,#print-summary,#calltype-picker{display:none}
+    #list{display:none}
+    #summary{display:none}
+    #printArea{border:none;padding:0;background:#fff;color:#000}
+    #printArea .meta{color:#000}
+    #printArea a{color:#000;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>Grant Budget Checker</h1>
+    <p class="tagline">The budget table is the step no tool checks — tick your budget against the funder's published rules before you submit.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+
+  <p>Funders publish real budget rules — caps, co-financing, eligible
+  cost categories — and a team applying to several calls must keep
+  each funder's ruleset by hand. This checker lists the rules quoted
+  verbatim on the Dulabx research page
+  <a href="https://dulabx-company.github.io/research/grant-budget-rules/">Grant Budgets: The Application Step No Tool Checks</a>
+  (funder pages read directly, links verified 15 Dec 2026): the EU
+  grant-agreement budget rules, Social Development Bank facility
+  ceilings, SME Bank's partner-bank co-financing, and Vinnova's
+  overhead cap. Pick a call type, mark each rule
+  <strong>pass</strong> or <strong>fail</strong> for your budget, and
+  read the readiness / gap summary. Rules marked
+  <strong>required by the funder</strong> block you outright when
+  they fail. Funders whose budget rules could not be verified (RDIA,
+  KISR, KD Fund) are deliberately absent. <strong>The official call
+  governs</strong> — confirm every rule on the official funder page
+  linked from each card, and in the current call text, before you
+  budget.</p>
+
+  <h2>Call type</h2>
+  <div id="calltype-picker" role="group" aria-label="Pick a call type"></div>
+
+  <form id="budget-form">
+    <p id="summary" class="score" aria-live="polite">Pick a call type and tick its rules to see readiness.</p>
+    <button type="submit">Update readiness</button>
+  </form>
+
+  <p id="status" aria-live="polite"></p>
+  <p id="share" class="note">Nothing picked yet — pick a call type and
+  tick its rules. Your pick and answers go into the address bar as a
+  <strong>URL hash</strong> with every tick; opening the link
+  reproduces your result. <strong>Print one-page summary</strong>
+  prints exactly the readiness summary below and hides the rest of
+  the page.</p>
+  <button id="print-summary" type="button" class="btn" disabled>Print one-page summary</button>
+  <div id="list"></div>
+  <section id="printArea" aria-label="Printable budget readiness summary"></section>
+</main>
+<footer>
+  <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open.
+  Budget rules quoted on the <a href="https://dulabx-company.github.io/research/grant-budget-rules/">grant-budget-rules research page</a>;
+  the official call governs — confirm each rule on the funder's official page before you budget.</p>
+</footer>
+<script src="rules.js"></script>
+<script src="checker.js"></script>
+</body>
+</html>
