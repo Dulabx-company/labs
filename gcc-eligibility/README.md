@@ -11,7 +11,17 @@ situation and see a readiness score, per programme.
   Qatar Foundation Innovation Coupon, QRDI SBIG and QDB Go Digital
   (Qatar), and the Kafalah Loan Guarantee Program, Monsha'at Tomoh and
   Saudi EXIM Pre-Export Financing (Saudi Arabia) — all already live in
-  the GrantScout dataset.
+  the GrantScout dataset. **v2 (2026-12-15):** DIFC Innovation Hub and
+  in5 Innovation Centres (UAE), RDIA TAQADAM and RDIA SIGP (Saudi
+  Arabia), Startup Qatar Investment Program (Qatar), KFAS Applied
+  Research Grants and NBK FoundHER (Kuwait), and Riyada Fourth
+  Financing for incubated companies (Oman), seeded from the [GCC
+  startup eligibility research page](https://dulabx-company.github.io/research/gcc-startup-eligibility/)
+  with every official URL re-verified HTTP 200 on 2026-12-15; the
+  Khalifa Fund checklist was tightened to its official funding-scheme
+  page (100% UAE-national ownership, Abu Dhabi establishment,
+  owner/partner aged 18–65) and the QF Innovation Coupon Tier 2
+  matching corrected to 25% per that research page.
 - **Criteria:** each checklist item is paraphrased from the official funder
   page linked on the card (pages verified HTTP 200 on 2026-12-09; the
   Riyadat, Export Bahrain export-financing, QDB Go Digital, Monsha'at
@@ -33,7 +43,11 @@ situation and see a readiness score, per programme.
 - **Honest scope:** programmes whose official pages could not be verified
   (Hub71, Dubai RDI, MBRIF returned 403/no response; MCIT CODE/Nine66 and
   AI Catalyst and MISA Startup Saudi return a bot-block/no response) are
-  not listed — an unverified checklist would be invented criteria. This
+  not listed — an unverified checklist would be invented criteria. The
+  Tamkeen SME Fund page returned 403 on 2026-12-15 and the Kuwait
+  National Fund homepage states no eligibility conditions, so both stay
+  out for the same reason; SIGP nationality/ownership/age rules are not
+  published on its page, so its checklist carries no invented gate. This
   tool is guidance only, not application advice; confirm on the official page.
 
 For founders and researchers in the Gulf weighing whether a programme is

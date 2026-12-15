@@ -19,6 +19,24 @@
 // AI Catalyst pages and the MISA Startup Saudi page return a bot-block
 // / no response to a plain fetch) are deliberately absent — an
 // unverified checklist would be invented criteria.
+//
+// 2026-12-15 v2 additions, seeded from the Dulabx research page
+// "Who Can Apply: GCC Startup Programmes"
+// https://dulabx-company.github.io/research/gcc-startup-eligibility/
+// (site PR150, verified 2026-12-11) and re-verified HTTP 200 on
+// 2026-12-15: DIFC Innovation Hub, in5 Innovation Centres, RDIA TAQADAM
+// (taqadam.kaust.edu.sa), RDIA SIGP (saudiminds.rdia.gov.sa),
+// Startup Qatar Investment Program, KFAS Applied Research Grants,
+// NBK FoundHER, and Riyada Fourth Financing (incubated companies).
+// The Khalifa Fund and QF Innovation Coupon checklists below were
+// tightened to the same research page / official pages (100% UAE-
+// national ownership, owner aged 18-65, Abu Dhabi establishment;
+// QF matching funds Tier 2 25% per the research page sourced from
+// the official page — the live QF page now shows only tier names).
+// Tamkeen SME Fund (https://tamkeen.bh/en/programs/sme-fund/) returns
+// 403 to a plain fetch and the Kuwait National Fund homepage states
+// no eligibility conditions, so neither is listed — an unverified or
+// unstated checklist would be invented criteria.
 window.GCC_PROGRAMMES = [
   {
     id: 'kfas-fundamental-research-grant',
@@ -51,10 +69,38 @@ window.GCC_PROGRAMMES = [
     funder: 'Khalifa Fund',
     region: 'UAE',
     deadline: 'rolling',
-    url: 'https://www.khalifafund.ae/',
+    url: 'https://www.khalifafund.ae/services/funding-scheme/',
     checklist: [
-      { text: 'The business is an Emirati-owned SME (Khalifa Fund funds eligible Emirati-owned SMEs)', gate: true },
-      { text: 'You are an Emirati entrepreneur, business owner or professional based in Abu Dhabi/UAE', gate: false },
+      { text: 'The business is 100% owned by UAE nationals', gate: true },
+      { text: 'The business is legally established and operating in the Emirate of Abu Dhabi', gate: true },
+      { text: 'An owner/partner is aged 18-65 with no open court cases', gate: true },
+      { text: 'The business operates in a sector approved under Khalifa Fund policy', gate: false },
+      { text: 'The business meets the programme business-age requirement (some programmes take startups, others require at least one year of operation)', gate: false },
+      { text: 'The business falls within the programme micro/small/medium enterprise (MSME) size classification', gate: false },
+    ],
+  },
+  {
+    id: 'difc-innovation-hub',
+    title: 'DIFC Innovation Hub',
+    funder: 'Dubai International Financial Centre (DIFC)',
+    region: 'UAE',
+    deadline: 'rolling',
+    url: 'https://www.difc.com/ecosystem/innovation-hub',
+    checklist: [
+      { text: 'The company is a startup setting up in Dubai in the DIFC Innovation Hub ecosystem', gate: false },
+      { text: 'The company is an innovation/AI startup interested in an Innovation or AI licence, accelerator programme or co-working', gate: false },
+    ],
+  },
+  {
+    id: 'in5-innovation-centres',
+    title: 'in5 Innovation Centres',
+    funder: 'TECOM Group (Dubai Holding)',
+    region: 'UAE',
+    deadline: 'rolling',
+    url: 'https://infive.ae/',
+    checklist: [
+      { text: 'The startup is setting up in Dubai at a TECOM in5 centre (Tech, Media, Design or Science)', gate: false },
+      { text: 'The startup wants subsidised business setup, prototyping labs or studio/workspace at in5', gate: false },
     ],
   },
   {
@@ -187,7 +233,7 @@ window.GCC_PROGRAMMES = [
       { text: 'As an SME you are a registered entity headquartered in Qatar', gate: false },
       { text: 'At least 20% of the company is owned by a Qatari individual or entity', gate: false },
       { text: 'The company has no more than 100 employees', gate: false },
-      { text: 'You have matched the tier funding requirement (Tier 2: 20% matching; Tier 3: 50% matching)', gate: false },
+      { text: 'You have matched the tier funding requirement (Tier 2: 25% matching; Tier 3: 50% matching)', gate: false },
       { text: 'No large or government shareholder holds 50% or more, and the company is not listed on Qatar Stock Exchange', gate: false },
     ],
   },
@@ -258,6 +304,86 @@ window.GCC_PROGRAMMES = [
       { text: 'The financing buys production inputs for manufacturing and executing the export order (disbursed directly to suppliers against purchase orders and supplier invoices)', gate: false },
       { text: 'You assign the export proceeds to Saudi EXIM (the buyer pays Saudi EXIM, which remits the balance to you)', gate: false },
       { text: 'The ask fits the limit: up to 90% of supplier invoice value, short-term facility', gate: false },
+    ],
+  },
+  // --- v2 additions seeded from the gcc-startup-eligibility research
+  // page (official URLs re-verified HTTP 200 on 2026-12-15). Items use
+  // only country/sector/stage/legal-form conditions that page quotes
+  // from each funder's own page; everything else stays unknown there.
+  {
+    id: 'rdia-taqadam',
+    title: 'RDIA TAQADAM Startup Accelerator',
+    funder: 'Research, Development and Innovation Authority (RDIA) / KAUST',
+    region: 'Saudi Arabia',
+    deadline: 'rolling',
+    url: 'https://taqadam.kaust.edu.sa/',
+    checklist: [
+      { text: 'The team has at least two founders', gate: true },
+      { text: 'International teams have a clear plan to expand to Saudi Arabia within one year of programme start', gate: true },
+      { text: 'The startup shows evidence of progress (applicants of all nationalities, including full-time employees, may apply)', gate: false },
+      { text: 'The team is not enrolled in another accelerator meanwhile', gate: false },
+    ],
+  },
+  {
+    id: 'rdia-sigp',
+    title: 'RDIA Saudi Innovation Grants Program (SIGP)',
+    funder: 'Research, Development and Innovation Authority (RDIA)',
+    region: 'Saudi Arabia',
+    deadline: 'rolling',
+    url: 'https://saudiminds.rdia.gov.sa/account/sigp-about',
+    checklist: [
+      { text: 'The applicant is a Saudi SME or entrepreneur working in a research centre or university', gate: false },
+      { text: 'The project is technology-driven innovation or applied research with commercial potential in Saudi Arabia (up to SAR 4,000,000 per project)', gate: false },
+    ],
+  },
+  {
+    id: 'qdb-startup-qatar-investment-program',
+    title: 'Startup Qatar Investment Program',
+    funder: 'Qatar Development Bank (QDB) / Invest Qatar',
+    region: 'Qatar',
+    deadline: 'rolling',
+    url: 'https://startupqatar.qa/en',
+    checklist: [
+      { text: 'The company is a tech startup establishing or expanding operations in Qatar', gate: true },
+      { text: 'The company fits a funding track: seed stage (up to USD 1.1M to start) or growth stage (up to USD 5.5M to grow)', gate: false },
+    ],
+  },
+  {
+    id: 'kfas-applied-research-grant',
+    title: 'KFAS Applied Research Grants',
+    funder: 'Kuwait Foundation for the Advancement of Sciences (KFAS)',
+    region: 'Kuwait',
+    deadline: '2026-12-15',
+    url: 'https://www.kfas.org.kw/research/grants/Applied-Research-Grants',
+    checklist: [
+      { text: 'The applicant is a researcher in academia, government or a not-for-profit — research grants are not for standalone companies', gate: true },
+      { text: 'International researchers apply through a Kuwaiti institution', gate: true },
+      { text: 'The proposal creates practical solutions for specific end-users (innovation in practice, products or procedures)', gate: false },
+      { text: 'The project sits in a priority domain: health, energy, environment, food & water security, STEAM education, or future economies', gate: false },
+    ],
+  },
+  {
+    id: 'nbk-foundher',
+    title: 'NBK FoundHER Program',
+    funder: 'National Bank of Kuwait (NBK)',
+    region: 'Kuwait',
+    deadline: 'rolling',
+    url: 'https://www.nbk.com/kuwait/personal/forms/nbk-foundher-program-application-form.html',
+    checklist: [
+      { text: 'A female founder/co-founder holds at least 50% ownership', gate: true },
+      { text: 'The business has a valid commercial registration or business licence', gate: true },
+      { text: 'The business has been operating for at least one year', gate: true },
+    ],
+  },
+  {
+    id: 'oman-sme-fourth-financing-incubated',
+    title: 'Fourth Financing Program - Incubated Companies and Accelerators (Riyada)',
+    funder: 'Small and Medium Enterprises Development Authority (Riyada)',
+    region: 'Oman',
+    deadline: 'rolling',
+    url: 'https://www.sme.gov.om/en/funding-programs-related-to-the-authority-desc/?ID=3',
+    checklist: [
+      { text: 'The project is in the incubation stage, or the applicant is an institution that runs a business incubator or accelerator', gate: false },
     ],
   },
 ];
