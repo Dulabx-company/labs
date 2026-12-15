@@ -65,7 +65,12 @@ function walk(el, fn) {
 
 function boot(options) {
   const opts = options || {};
-  const window = { print() {} };
+  const windowListeners = {};
+  const window = {
+    print() {},
+    addEventListener(ev, fn) { (windowListeners[ev] = windowListeners[ev] || []).push(fn); },
+    fireWindow(ev) { (windowListeners[ev] || []).slice().forEach((fn) => fn({ type: ev })); },
+  };
   const dataCtx = vm.createContext({ window, console });
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'rules.js'), 'utf8'), dataCtx, { filename: 'rules.js' });
 
@@ -96,7 +101,7 @@ function boot(options) {
   const appCtx = vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'checker.js'), 'utf8'), appCtx, { filename: 'checker.js' });
 
-  return { window, els, api: window.BudgetChecker, history, document };
+  return { window, els, api: window.BudgetChecker, history, document, location };
 }
 
 function nodes(els, root) {
@@ -411,3 +416,32 @@ test('legacy query share links still reproduce when no hash is present', () => {
   both.api.render();
   assert.strictEqual(both.api.getSelectedId(), 'vinnova');
 });
+
+test('hashchange applies a pasted shared link live and ignores empty hashes', () => {
+  const bootRes = boot();
+  const { els, api, window, location } = bootRes;
+  api.render();
+  pickCallType(els, 'vinnova');
+  tickRule(els, 'vinnova-overhead-cap', 'fail');
+  assert.match(els.summary.textContent, /Blocked:/);
+
+  // Pasting a different shared link into the same open page updates
+  // the pick, ticks, summary and print area without a reload.
+  location.hash = '#c=sdb-facility&a=sdb-it-cap:p';
+  window.fireWindow('hashchange');
+  assert.strictEqual(api.getSelectedId(), 'sdb-facility');
+  assert.strictEqual(api.getAnswers()['sdb-it-cap'], 'pass');
+  assert.strictEqual(api.getAnswers()['vinnova-overhead-cap'], undefined);
+  assert.match(allText(els), /8\.5 million SAR/);
+  // SDB has no gate rules, so its one passed check reads clear.
+  assert.match(els.summary.textContent, /Clear on these budget rules/);
+  api.renderPrintSummary();
+  assert.match(allText(els), /SDB|8\.5 million/);
+
+  // An empty / plain-anchor hash leaves the current state untouched.
+  location.hash = '#section';
+  window.fireWindow('hashchange');
+  assert.strictEqual(api.getSelectedId(), 'sdb-facility');
+  assert.strictEqual(api.getAnswers()['sdb-it-cap'], 'pass');
+});
+

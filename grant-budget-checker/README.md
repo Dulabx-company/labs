@@ -27,9 +27,10 @@ rules: caps, co-financing and eligible cost categories.
   The printable summary lists the gaps to fix.
 - Picking a call type or ticking a rule writes the pick and answers
   into the URL hash live (no server, no query string), so opening a
-  copied link reproduces the same result; a legacy query-string
-  link still works as fallback. Malformed or unknown ids in a
-  shared link fail closed.
+  copied link reproduces the same result; pasting a shared link into
+  an already-open page applies it live. A legacy query-string link
+  still works as fallback. Malformed or unknown ids in a shared link
+  fail closed.
 - Prints the summary alone (print stylesheet hides the rest of the
   page). Client-side only, no build, no secrets, no paid APIs, no
   tracking. Rendering is textContent-only; only absolute https://
@@ -49,7 +50,8 @@ before you budget.
 `node --test tests/` (DOM-stub regression suite: bundled-rule
 integrity, safeHref / allowlist, normalizeCallTypes failing closed,
 allowlist host spot-checks, unknown-id fallback, per-call-type
-summaries, hash sharing, printable gap summary).
+summaries, hash sharing (including live hashchange), printable gap
+summary).
 
 This project is registered in `projects.json` at the labs repo root
 (slug `grant-budget-checker`, status `alpha`).
