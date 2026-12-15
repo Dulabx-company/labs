@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant-Proposal Outline Generator — Dulabx Labs</title>
+<meta name="description" content="Pick a public call type documented on the Dulabx grant-proposal-outline research page (Horizon Europe, EIC Accelerator, Vinnova, SIDF, SME Bank) and get an outline structured only from sections and limits quoted there, each linked to its official source. The official call text governs.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:auto;padding:1.5rem}
+  .meta{margin:.2rem 0;font-size:.85rem;color:#888}
+  .note{font-size:.8rem;color:var(--muted)}
+  #status,#share{color:var(--muted);font-size:.85rem}
+  #template-picker{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+  #template-picker .is-selected{outline:2px solid currentColor;outline-offset:2px}
+  #export-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+  #list,#printArea{border:1px solid #223;border-radius:8px;padding:1rem;margin:1rem 0;background:var(--surface)}
+  #printArea h2{margin-top:0}
+  #printArea .meta{margin:.2rem 0;font-size:.85rem;color:#888}
+  @media print{
+    body>*{display:none}
+    body>#top{display:block}
+    #outline-form,#template-picker,#status,#share,#export-row{display:none}
+    #list{display:none}
+    #printArea{border:none;padding:0;background:#fff;color:#000}
+    #printArea .meta{color:#000}
+    #printArea a{color:#000;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>Grant-Proposal Outline Generator</h1>
+    <p class="tagline">Pick a call type and get the outline the funder actually asks for.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+
+  <p>Every section below comes only from the official funder documents
+  quoted on the Dulabx research page
+  <a href="https://dulabx-company.github.io/research/grant-proposal-outline/">Grant Proposal Outline: What Public Calls Actually Require</a>
+  (verified 15 Dec 2026): Horizon Europe (HE RI v8.0), the EIC
+  Accelerator short and full proposals, Vinnova's e-service form and
+  mandatory attachments, SIDF's Project Financing document list, and
+  SME Bank's partner-bank co-financing route. Each item links its
+  official source. <strong>The official call text governs</strong> —
+  confirm every section, page limit and attachment there before you
+  write; nothing here adds deadlines, amounts or eligibility, and
+  items marked “only if the current call asks” are conditional annexes,
+  not mandatory sections.</p>
+
+  <form id="outline-form">
+    <p id="summary" class="score" aria-live="polite">Pick a call type to see its outline.</p>
+    <div id="template-picker" role="group" aria-label="Call type"></div>
+    <button type="submit">Update share link</button>
+    <div id="export-row" role="group" aria-label="Export the selected outline">
+      <button type="button" id="copy-outline" class="btn">Copy outline as text</button>
+      <button type="button" id="download-outline" class="btn">Download outline (.txt)</button>
+    </div>
+  </form>
+
+  <p id="status" aria-live="polite"></p>
+  <p id="share" class="note">Pick a call type to share an outline. Your
+  choice goes into the address bar as a <strong>URL hash</strong> on
+  every pick; opening the link reproduces the same outline.</p>
+  <div id="list"></div>
+  <section id="printArea" aria-label="Printable proposal outline"></section>
+</main>
+<footer>
+  <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open.
+  Seeded from the <a href="https://dulabx-company.github.io/research/grant-proposal-outline/">grant-proposal-outline research page</a>;
+  confirm each section on the funder's official page before you write.</p>
+</footer>
+<script src="templates.js"></script>
+<script src="generator.js"></script>
+</body>
+</html>
