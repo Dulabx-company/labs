@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant Deadline Wall Calendar — Dulabx Labs</title>
+<meta name="description" content="A printable wall calendar of the next 30 days of grant deadlines from the live GrantScout dataset, filtered by region.">
+<link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+<style>
+.controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin:0 0 1rem}
+.controls label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:.25rem}
+select,button{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:.75rem;color:var(--muted);font-size:.9rem}
+.share-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0 0 1rem}
+.share-note{margin:0;font-size:.93rem;color:var(--muted)}
+button:disabled{background:#666;cursor:not-allowed}
+footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}
+table.wall{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.85rem}
+table.wall th,table.wall td{border:1px solid #1a2133;padding:.4rem .45rem;vertical-align:top;text-align:left}
+table.wall th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+table.wall td.day{min-height:4.5rem}
+table.wall td.pad{background:transparent;border-color:transparent}
+.day-head{font-weight:700;margin-bottom:.3rem}
+td.day ul{margin:0;padding-left:1rem}
+td.day li{margin:.15rem 0}
+td.day a{color:var(--accent)}
+.funder{color:var(--muted)}
+.none{margin:0;color:var(--muted);font-size:.8rem}
+#skipped,#range{color:var(--muted);font-size:.9rem}
+#print-area{display:none}
+@media print{
+  body>*{display:none!important}
+  body>#top{display:block!important}
+  #top #wall>*{display:none!important}
+  #top #wall>#print-area{display:block!important;color:#000;font-family:Georgia,serif;font-size:10pt}
+  #top #print-area h2{font-size:15pt;margin:0 0 .4rem}
+  #top #print-area p{margin:.25rem 0}
+  #top #print-area .stats{color:#333;font-size:9pt}
+  #top #print-area table.wall{border-collapse:collapse;width:100%;table-layout:fixed;margin-top:.6rem}
+  #top #print-area table.wall th,#top #print-area table.wall td{border:1px solid #999;padding:.3rem .4rem;text-align:left;vertical-align:top}
+  #top #print-area table.wall td.pad{border-color:transparent}
+  #top #print-area .day-head{font-weight:700}
+  @page{size:A3 landscape;margin:10mm}
+}
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>Grant Deadline Wall Calendar</h1>
+    <p class="tagline">Next 30 days of grant deadlines as a printable wall grid, soonest first.</p>
+    <a class="btn" href="https://dulabx-company.github.io/labs/">Dulabx Labs</a>
+  </section>
+  <section id="wall">
+    <div class="controls">
+      <label>Region
+        <select id="region"></select>
+      </label>
+      <button id="print-summary" type="button">Print wall calendar</button>
+    </div>
+    <div class="bar">
+      <span id="count"></span>
+      <span id="range"></span>
+      <span id="hint"></span>
+    </div>
+    <div class="share-row">
+      <button id="copy-link" type="button">Copy share link</button>
+      <p id="share-note" class="share-note" aria-live="polite"></p>
+    </div>
+    <p id="skipped"></p>
+    <div id="grid"></div>
+    <p id="empty" hidden>No grant deadlines in this window for this region yet. Confirm dates with the funder.</p>
+    <div id="print-area" aria-hidden="true"></div>
+  </section>
+</main>
+<footer>
+  <p>Built by <a href="https://dulabx-company.github.io/">Dulabx</a> in the open. Deadlines come from the
+  <a href="https://dulabx-company.github.io/grantscout/">GrantScout</a> public dataset; confirm every date with the funder before you apply.
+  Why it matters: <a href="https://dulabx-company.github.io/research/missed-grant-deadlines/">the cost of a missed grant deadline</a>, measured from the live dataset.</p>
+</footer>
+<script src="grants.js"></script>
+<script src="wall-calendar.js"></script>
+</body>
+</html>
