@@ -1,8 +1,8 @@
 // Generated from official CORDIS bulk data — https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip
-// Download snapshot: 2026-11-10 (downloaded 2026-12-10). 279 partners, one row per organisation.
+// Download snapshot: 2026-12-17 (downloaded from cordis.europa.eu). 279 partners, one row per organisation.
 // Every partner links to its official CORDIS project page.
 // Snapshot on this page is shown in the page header via window.EU_PARTNERS_SNAPSHOT.
-window.EU_PARTNERS_SNAPSHOT = {"downloaded": "2026-12-10", "source": "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip"};
+window.EU_PARTNERS_SNAPSHOT = {"downloaded": "2026-12-17", "source": "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip"};
 window.EU_PARTNERS = [
   {
     "id": "868163581",
@@ -37,8 +37,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "https://www.upt.al",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "SOLAR Photovoltaic to MOVE for Systems Integration",
-    "projectUrl": "https://cordis.europa.eu/project/id/101235635"
+    "projectTitle": "AI-informed Holistic EVs integration Approaches for Distribution grids",
+    "projectUrl": "https://cordis.europa.eu/project/id/101160665"
   },
   {
     "id": "926686882",
@@ -53,18 +53,6 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101308841"
   },
   {
-    "id": "908114389",
-    "name": "General Maritime Directorate",
-    "country": "Albania",
-    "isoCode": "AL",
-    "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
-    "sme": false,
-    "website": "",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "An advanced surveillance platform to improve the EURopean Multi Authority BordeR Security efficiency and cooperation",
-    "projectUrl": "https://cordis.europa.eu/project/id/101073985"
-  },
-  {
     "id": "921606313",
     "name": "PEOPLE IN FOCUS",
     "country": "Albania",
@@ -75,6 +63,18 @@ window.EU_PARTNERS = [
     "programme": "Horizon Europe (HORIZON)",
     "projectTitle": "Demonstrating innovative pathways addressing water and soil pollution in the Mediterranean Agro-Hydro-System",
     "projectUrl": "https://cordis.europa.eu/project/id/101156867"
+  },
+  {
+    "id": "984762334",
+    "name": "INSTITUTE OF PUBLIC HEALTH",
+    "country": "Albania",
+    "isoCode": "AL",
+    "activityType": "Research Organisations",
+    "sme": false,
+    "website": "http://www.ishp.gov.al",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "Accelerating Tobacco Cessation within Healthcare Systems of European LMICs: A Multi-Country Implementation-Effectiveness Trial",
+    "projectUrl": "https://cordis.europa.eu/project/id/101288379"
   },
   {
     "id": "984272387",
@@ -89,16 +89,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101159235"
   },
   {
-    "id": "999639903",
-    "name": "INSTITUTE FOR INFORMATICS AND AUTOMATION PROBLEMS OF THE NATIONAL ACADEMY OF SCIENCES OF THE REPUBLIC OF ARMENIA",
+    "id": "986554991",
+    "name": "INSTITUTE FOR PHYSICAL RESEARCH OF NATIONAL ACADEMY OF SCIENCES OF ARMENIA",
     "country": "Armenia",
     "isoCode": "AM",
     "activityType": "Research Organisations",
     "sme": false,
-    "website": "",
+    "website": "http://www.ipr.sci.am",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "GN5-2",
-    "projectUrl": "https://cordis.europa.eu/project/id/101194278"
+    "projectTitle": "Excellence in Quantum Science and Technology Advanced through Staff Exchange",
+    "projectUrl": "https://cordis.europa.eu/project/id/101345063"
   },
   {
     "id": "998298975",
@@ -157,8 +157,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "https://www.enveo.at",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Advancing Knowledge of North Atlantic Land ICE - LINKing Observations and Models",
-    "projectUrl": "https://cordis.europa.eu/project/id/101184621"
+    "projectTitle": "Artificial intelligence for Real-time Guidance of Onboard SAR applications",
+    "projectUrl": "https://cordis.europa.eu/project/id/101293423"
   },
   {
     "id": "955300330",
@@ -193,8 +193,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.lebensministerium.at",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Partnership for european research in radiation protection and detection of ionising radiation : towards a safer use and improved protection of the environment and human health.",
-    "projectUrl": "https://cordis.europa.eu/project/id/101061037"
+    "projectTitle": "Safeguarding Migratory Fish and their Habitats in the Danube River Basin and beyond",
+    "projectUrl": "https://cordis.europa.eu/project/id/101213836"
   },
   {
     "id": "961254287",
@@ -269,6 +269,18 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101289627"
   },
   {
+    "id": "917748332",
+    "name": "GRAD SARAJEVO",
+    "country": "Bosnia and Herzegovina",
+    "isoCode": "BA",
+    "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
+    "sme": false,
+    "website": "",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "Empowering walking, cycling and micro-mobility for cancer prevention and cleaner, healthier and better-connected cities",
+    "projectUrl": "https://cordis.europa.eu/project/id/101270042"
+  },
+  {
     "id": "894425943",
     "name": "ZEOS EKO-SISTEM, DRUSTVO ZA POSTUPANJE SA OTPADNOM ELEKTRICNOM I ELEKTRONSKOM OPREMOM D.O.O.",
     "country": "Bosnia and Herzegovina",
@@ -281,18 +293,6 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101291731"
   },
   {
-    "id": "899391179",
-    "name": "JAVNA ZDRAVSTVENA USTANOVA UNIVERZITETSKI KLINICKI CENTAR REPUBLIKE SRPSKE",
-    "country": "Bosnia and Herzegovina",
-    "isoCode": "BA",
-    "activityType": "Research Organisations",
-    "sme": false,
-    "website": "",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "e-health tools to promote Equality in Quality of Life for childhood to young adulthood cancer patients, survivors and their families - a PanEuropean project supported by PanCare and Harmonic consortia",
-    "projectUrl": "https://cordis.europa.eu/project/id/101136549"
-  },
-  {
     "id": "997544315",
     "name": "UNION INTERNATIONALE DES SOCIETES DE TRANSPORT COMBINE RAIL-ROUTE SCRL",
     "country": "Belgium",
@@ -301,8 +301,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "https://www.uirr.com",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Europe’s Rail Flagship Project 5 - Transforming Europe’s Rail Freight",
-    "projectUrl": "https://cordis.europa.eu/project/id/101102009"
+    "projectTitle": "Resilient Multimodal freight Transport Network",
+    "projectUrl": "https://cordis.europa.eu/project/id/101104072"
   },
   {
     "id": "999487322",
@@ -325,8 +325,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "https://www.sic.rma.ac.be",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Obtain flight mission readiness, enabling rapid intervention for healthcare and critical infrastructure, leveraging all value chain actors and U-Space services.",
-    "projectUrl": "https://cordis.europa.eu/project/id/101114855"
+    "projectTitle": "Marine Munition in Europe - Solutions with Economic and Ecological Profits for Efficient Remediation",
+    "projectUrl": "https://cordis.europa.eu/project/id/101167839"
   },
   {
     "id": "950831055",
@@ -353,16 +353,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101138742"
   },
   {
-    "id": "998308481",
-    "name": "EUROPEAN SUSTAINABLE USE GROUP",
+    "id": "887816460",
+    "name": "The Environment and Human Rights Academy",
     "country": "Belgium",
     "isoCode": "BE",
-    "activityType": "Research Organisations",
+    "activityType": "Other",
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "A PROactive approach for COmmunities to enAble Societal Transformation",
-    "projectUrl": "https://cordis.europa.eu/project/id/101082327"
+    "projectTitle": "understanding Plural values, intersectionality, Leverage points, Attitudes, Norms, behaviour and social lEarning in Transformation for Biodiversity decision making",
+    "projectUrl": "https://cordis.europa.eu/project/id/101082212"
   },
   {
     "id": "996695565",
@@ -373,8 +373,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "http://www.denkstatt.bg",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Science for Evidence-based and sustainabLe decIsions about NAtural capital",
-    "projectUrl": "https://cordis.europa.eu/project/id/101060415"
+    "projectTitle": "Optimising forest operations for sustainable forest management and high-value applications",
+    "projectUrl": "https://cordis.europa.eu/project/id/101157658"
   },
   {
     "id": "990238081",
@@ -413,12 +413,12 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101157942"
   },
   {
-    "id": "877081082",
-    "name": "AFSEA SEKTSIA SOFIA",
+    "id": "881165946",
+    "name": "OBSHTINA SANDANSKI",
     "country": "Bulgaria",
     "isoCode": "BG",
-    "activityType": "Other",
-    "sme": true,
+    "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
+    "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
     "projectTitle": "Adaptive Emergency Guidance and Interoperable Support advancing cross-border preparedness and response",
@@ -457,8 +457,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.csem.ch",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "effectIve advaNCements towaRds uptakE of PV integrAted in buildingS & infrastructurE",
-    "projectUrl": "https://cordis.europa.eu/project/id/101136112"
+    "projectTitle": "Hyper-Distributed Artificial Intelligence Platform for Network Resources Automation and Management Towards More Efficient Data Processing Applications",
+    "projectUrl": "https://cordis.europa.eu/project/id/101135982"
   },
   {
     "id": "973710445",
@@ -469,8 +469,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.graduateinstitute.ch",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Supporting Women-led Innovations in Farming and rural Territories",
-    "projectUrl": "https://cordis.europa.eu/project/id/101084561"
+    "projectTitle": "Contesting Colonial Borders: Spatial Ordering and Political Subjectivity in South Lebanese Borderlands",
+    "projectUrl": "https://cordis.europa.eu/project/id/101209730"
   },
   {
     "id": "983202283",
@@ -481,8 +481,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.vbs.admin.ch/internet/vbs/en/home/departement.html/",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Developing broad-spectrum antiviral drugs for pandemic preparedness",
-    "projectUrl": "https://cordis.europa.eu/project/id/101137229"
+    "projectTitle": "INTERnational Cooperation of high containment research infrastructures: from Epidemic Preparedness TO Response",
+    "projectUrl": "https://cordis.europa.eu/project/id/101132215"
   },
   {
     "id": "998851002",
@@ -541,8 +541,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.ouc.ac.cy",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "GREEN TALENT – Building Capacity and Partnerships for Systemic Solutions to the Climate and Biodiversity Crises",
-    "projectUrl": "https://cordis.europa.eu/project/id/101217375"
+    "projectTitle": "TRUstworthy huMAN-centric artificial intelligence",
+    "projectUrl": "https://cordis.europa.eu/project/id/101214000"
   },
   {
     "id": "999434845",
@@ -553,8 +553,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.moa.gov.cy",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Innovative concepts and technologies for ECOlogically sustainable NUTRIent management in agriculture aiming to prevent, mitigate and eliminate pollution in soils, water and air",
-    "projectUrl": "https://cordis.europa.eu/project/id/101081858"
+    "projectTitle": "New governance models to enhance nutrient pollution handling and nutrients recycling",
+    "projectUrl": "https://cordis.europa.eu/project/id/101082169"
   },
   {
     "id": "887766408",
@@ -569,16 +569,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101082327"
   },
   {
-    "id": "882272522",
-    "name": "ETAIREIA METAFORAS EPIBATON LEMESOU (E.M.E.L.) LIMITED",
+    "id": "903007630",
+    "name": "COLUMBIA SHIPMANAGEMENT LTD",
     "country": "Cyprus",
     "isoCode": "CY",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Flexibly adapted MetaInnovations, use cases, collaborative business and governance models to accelerate deployment of smart and shared Zero Emission mobility for passengers and freight",
-    "projectUrl": "https://cordis.europa.eu/project/id/101139678"
+    "projectTitle": "State-of-the-art sustainable energy efficiency technologies roadmap for waterborne transport towards the fit-for-55 guidance compliance",
+    "projectUrl": "https://cordis.europa.eu/project/id/101192661"
   },
   {
     "id": "998321382",
@@ -613,8 +613,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.biomed.cas.cz/fgu/en/index.php",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Preclinical in vitro Models for the Replacement, Reduction and Refinement of Mouse Models in Preclinical Studies (PRIM-TECH3R)",
-    "projectUrl": "https://cordis.europa.eu/project/id/101188158"
+    "projectTitle": "CorrelAtes of Protective immuniTy-driven Investigation of malaria VAccine combinaTion stratEgies",
+    "projectUrl": "https://cordis.europa.eu/project/id/101081028"
   },
   {
     "id": "997431989",
@@ -685,8 +685,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.med.uni-goettingen.de",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Asturias Talent Programme for Frontier Research at the University of Oviedo",
-    "projectUrl": "https://cordis.europa.eu/project/id/101338189"
+    "projectTitle": "A chromosome-wide in vitro reconstitution system to dissect human nucleosome positioning mechanisms",
+    "projectUrl": "https://cordis.europa.eu/project/id/101303028"
   },
   {
     "id": "950248376",
@@ -701,28 +701,28 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101082073"
   },
   {
-    "id": "999421168",
-    "name": "BALANCE TECHNOLOGY CONSULTING GMBH",
+    "id": "878089494",
+    "name": "HLM GERMANY GMBH",
     "country": "Germany",
     "isoCode": "DE",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": true,
-    "website": "https://www.bal.eu",
+    "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "High Efficiency Low Emission Nautical Solid Oxide Fuel Cell",
-    "projectUrl": "https://cordis.europa.eu/project/id/101056784"
+    "projectTitle": "Development and demonstration of zero-emission propulsion technology on board ships using green hydrogen from liquid organic hydrogen carrier in combination with fuel cells at MW-scale",
+    "projectUrl": "https://cordis.europa.eu/project/id/101056723"
   },
   {
-    "id": "999415445",
-    "name": "MOSAIQUES DIAGNOSTICS GMBH",
+    "id": "932617074",
+    "name": "CULTURE GOES EUROPE (CGE)- SOZIOKULTURELLE INITIATIVE ERFURT EV",
     "country": "Germany",
     "isoCode": "DE",
-    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": true,
-    "website": "http://www.mosaiques-diagnostics.com",
+    "activityType": "Other",
+    "sme": false,
+    "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "MULti-Tumour based prediction and manipulation of Immune Response",
-    "projectUrl": "https://cordis.europa.eu/project/id/101136926"
+    "projectTitle": "understanding Plural values, intersectionality, Leverage points, Attitudes, Norms, behaviour and social lEarning in Transformation for Biodiversity decision making",
+    "projectUrl": "https://cordis.europa.eu/project/id/101082212"
   },
   {
     "id": "954194433",
@@ -745,8 +745,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.nrcwe.dk",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Bridging the gaps in nanosafety for animal-free prediction of adverse outcomes",
-    "projectUrl": "https://cordis.europa.eu/project/id/101092741"
+    "projectTitle": "SUSTAIN Europe’s workforce. Actionable Knowledge and Training towards a Sustainable European Workforce for Future Health, Well-Being, and Prosperity",
+    "projectUrl": "https://cordis.europa.eu/project/id/101309754"
   },
   {
     "id": "990942010",
@@ -757,8 +757,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.karch.dk",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "BioValueAI: Digital Innovations for Circulair Bioeconomy",
-    "projectUrl": "https://cordis.europa.eu/project/id/101290181"
+    "projectTitle": "Enlisting synthetic fungal-bacterial consortia to produce multi-cellular mycelium-based ELMs with computational capability",
+    "projectUrl": "https://cordis.europa.eu/project/id/101071145"
   },
   {
     "id": "986599902",
@@ -769,20 +769,20 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.eurofish.dk/",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "A ground-breaking Framework for Integrated Data-Driven IntelligEnce in Fisheries Monitoring, ControL and Surveillance",
-    "projectUrl": "https://cordis.europa.eu/project/id/101286574"
+    "projectTitle": "DEMONSTRATING RENEWABLE ENERGY AND DIGITAL SOLUTIONS FOR A RESILIENT REGIONAL AQUACULTURE",
+    "projectUrl": "https://cordis.europa.eu/project/id/101295891"
   },
   {
-    "id": "908631884",
-    "name": "ELDAN RECYCLING AS",
+    "id": "878485254",
+    "name": "Samsø Landboforening",
     "country": "Denmark",
     "isoCode": "DK",
-    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": false,
+    "activityType": "Other",
+    "sme": true,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "RECYCLE, REPURPOSE AND REUSE END-OF-LIFE WIND BLADE COMPOSITES – A COUPLED PRE- AND CO-PROCESSING DEMONSTRATION PLANT",
-    "projectUrl": "https://cordis.europa.eu/project/id/101096437"
+    "projectTitle": "Demonstrating wetlands as Nature-Based Solutions on resilience development to extreme drought across European cities and landscapes.",
+    "projectUrl": "https://cordis.europa.eu/project/id/101181351"
   },
   {
     "id": "870653183",
@@ -798,7 +798,7 @@ window.EU_PARTNERS = [
   },
   {
     "id": "998243976",
-    "name": "BALTIC INNOVATION AGENCY OÜ",
+    "name": "BALTIC INNOVATION AGENCY OU",
     "country": "Estonia",
     "isoCode": "EE",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
@@ -817,8 +817,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.seit.ee",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Regions4Climate",
-    "projectUrl": "https://cordis.europa.eu/project/id/101093873"
+    "projectTitle": "Coastal Fishing Vessels Powered by Zero Emission Hydrogen Fuel Cell",
+    "projectUrl": "https://cordis.europa.eu/project/id/101157530"
   },
   {
     "id": "995737981",
@@ -841,8 +841,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.agri.ee",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "The European Biodiversity Partnership",
-    "projectUrl": "https://cordis.europa.eu/project/id/101052342"
+    "projectTitle": "A climate neutral, sustainable and productive blue economy Partnership",
+    "projectUrl": "https://cordis.europa.eu/project/id/101086379"
   },
   {
     "id": "868483293",
@@ -857,16 +857,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101309412"
   },
   {
-    "id": "912485306",
-    "name": "ETELATAR INNOVATION OU",
+    "id": "881126079",
+    "name": "BALTI VARA EHITUS OU",
     "country": "Estonia",
     "isoCode": "EE",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": true,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "BATTERY Management system and System design for stationary energy storage with 2nd LIFE batteries",
-    "projectUrl": "https://cordis.europa.eu/project/id/101137615"
+    "projectTitle": "Sustainable and Integrated people centRiC solUtions for buiLding decArbonisation and circularity",
+    "projectUrl": "https://cordis.europa.eu/project/id/101147412"
   },
   {
     "id": "987804060",
@@ -877,8 +877,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "https://www.satways.net",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "[INTEGRA-CBRN] INTEGRATED ALERT AND PROACTIVE DETECTION SYSTEM FOR CROSS-BORDER CBRN EMERGENCIES IN THE EU",
-    "projectUrl": "https://cordis.europa.eu/project/id/101309592"
+    "projectTitle": "6G-BRICKS: Building Reusable testbed Infrastructures for validating Cloud-to-device breaKthrough technologieS",
+    "projectUrl": "https://cordis.europa.eu/project/id/101096954"
   },
   {
     "id": "983524323",
@@ -901,8 +901,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.panteion.gr",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Growing Up in Digital Europe Preparation Phase (GUIDEPREP)",
-    "projectUrl": "https://cordis.europa.eu/project/id/101078945"
+    "projectTitle": "Social Aspects of the Green Transition (SoGreen)",
+    "projectUrl": "https://cordis.europa.eu/project/id/101188188"
   },
   {
     "id": "974262472",
@@ -929,16 +929,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101082327"
   },
   {
-    "id": "999938954",
-    "name": "DIMOSIA EPICHEIRISI ILEKTRISMOU ANONYMI ETAIREIA",
+    "id": "881414654",
+    "name": "PASECO EREVNES KAI MELETES PROSTASIAS & DIACHEIRISIS PERIVALLONTOS & ENERGEIAS MONOPROSOPI ETAIREIA PERIORISMENIS EFTHYNIS",
     "country": "Greece",
     "isoCode": "EL",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": false,
-    "website": "http://www.dei.gr",
+    "sme": true,
+    "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "BATTERY Management system and System design for stationary energy storage with 2nd LIFE batteries",
-    "projectUrl": "https://cordis.europa.eu/project/id/101137615"
+    "projectTitle": "Co-creating and Upscaling Sponge Landscapes by Working with Natural Water Retention and Sustainable Management",
+    "projectUrl": "https://cordis.europa.eu/project/id/101156116"
   },
   {
     "id": "983936476",
@@ -973,8 +973,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.iamz.ciheam.org",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "SUstainable strategies and Practices to Prevent Outbreaks and Reduce Threats of hemipteran-borne diseases of grapevine (Vitis spp.)",
-    "projectUrl": "https://cordis.europa.eu/project/id/101266535"
+    "projectTitle": "Facilitating Innovations for Resilient Livestock Farming Systems",
+    "projectUrl": "https://cordis.europa.eu/project/id/101059609"
   },
   {
     "id": "974644458",
@@ -985,32 +985,32 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.plocan.eu",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Marine Renewable Energy Distribute Research Infrastructure - Implementation Phase",
-    "projectUrl": "https://cordis.europa.eu/project/id/101264574"
+    "projectTitle": "Research Infrastructure Services for Renewable Energy",
+    "projectUrl": "https://cordis.europa.eu/project/id/101131793"
   },
   {
-    "id": "928036443",
-    "name": "PKF ATTEST INNCOME SL",
+    "id": "997636562",
+    "name": "LIBELIUM COMUNICACIONES DISTRIBUIDAS SL",
     "country": "Spain",
     "isoCode": "ES",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": false,
-    "website": "http://www.inncome.es/",
+    "sme": true,
+    "website": "http://www.libelium.com",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "[INTEGRA-CBRN] INTEGRATED ALERT AND PROACTIVE DETECTION SYSTEM FOR CROSS-BORDER CBRN EMERGENCIES IN THE EU",
-    "projectUrl": "https://cordis.europa.eu/project/id/101309592"
+    "projectTitle": "Empowering Africa's Point of Care with Cutting-edge Graphene Biosensing for Rapid Detection and Interconnected Surveillance of Bundibugyo Virus Disease",
+    "projectUrl": "https://cordis.europa.eu/project/id/101356079"
   },
   {
-    "id": "996515921",
-    "name": "CONSTRUCCIONES Y AUXILIAR DE FERROCARRILES INVESTIGACION Y DESARROLLO SL",
+    "id": "890637317",
+    "name": "ADELFAS - ASOCIACION POR ELDESARROLLO EDUCACION LEY FORMACION ARTE Y SEGURIDAD",
     "country": "Spain",
     "isoCode": "ES",
     "activityType": "Research Organisations",
-    "sme": false,
-    "website": "https://www.caf.net",
+    "sme": true,
+    "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "EUROpean 3C Networks for Secure Telco-Cloud-Edge",
-    "projectUrl": "https://cordis.europa.eu/project/id/101297599"
+    "projectTitle": "[INTEGRA-CBRN] INTEGRATED ALERT AND PROACTIVE DETECTION SYSTEM FOR CROSS-BORDER CBRN EMERGENCIES IN THE EU",
+    "projectUrl": "https://cordis.europa.eu/project/id/101309592"
   },
   {
     "id": "999680546",
@@ -1021,8 +1021,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "http://www.bcplatforms.com",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Biomarker Research and Evaluation for Clinical Implementation and Supporting Systems Enhancement",
-    "projectUrl": "https://cordis.europa.eu/project/id/101194784"
+    "projectTitle": "Implementing value-based oncology care at European cancer hospitals: An AI-based framework for assessing real-life effectiveness of novel cancer therapies in real-time",
+    "projectUrl": "https://cordis.europa.eu/project/id/101095245"
   },
   {
     "id": "999483636",
@@ -1033,8 +1033,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.cancerregistry.fi",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Establishing of Cancer Mission Hubs: Networks and Synergies",
-    "projectUrl": "https://cordis.europa.eu/project/id/101104587"
+    "projectTitle": "Establishing Cancer Mission Hubs: beyond Networks and Synergies",
+    "projectUrl": "https://cordis.europa.eu/project/id/101288304"
   },
   {
     "id": "949566466",
@@ -1045,8 +1045,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.oamk.fi",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "MICROORC: ORCHESTRATING FOOD SYSTEM MICROBIOMES TO MINIMIZE FOOD WASTE",
-    "projectUrl": "https://cordis.europa.eu/project/id/101136248"
+    "projectTitle": "Craft Revitalization Action for Futureproofing the Transition to Innovative Technologies for Sustainable Development",
+    "projectUrl": "https://cordis.europa.eu/project/id/101132596"
   },
   {
     "id": "999549111",
@@ -1057,32 +1057,32 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.tekes.fi",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "European Partnership for Personalised Medicine",
-    "projectUrl": "https://cordis.europa.eu/project/id/101137129"
+    "projectTitle": "Clean Energy Transition Partnership",
+    "projectUrl": "https://cordis.europa.eu/project/id/101069750"
   },
   {
-    "id": "923625077",
-    "name": "CUMUCORE OY",
+    "id": "999460744",
+    "name": "SATEILYTURVAKESKUS",
     "country": "Finland",
     "isoCode": "FI",
-    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": true,
-    "website": "",
+    "activityType": "Research Organisations",
+    "sme": false,
+    "website": "http://www.stuk.fi",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "UNIVERSAL NETWORK FOR INTEROPERABLE INFORMATION EXCHANGE AND OPERATIONAL RESILIENCE OF FIRST RESPONDERS",
-    "projectUrl": "https://cordis.europa.eu/project/id/101309412"
+    "projectTitle": "Adaptive Emergency Guidance and Interoperable Support advancing cross-border preparedness and response",
+    "projectUrl": "https://cordis.europa.eu/project/id/101309644"
   },
   {
-    "id": "882596405",
-    "name": "METSO METALS OY",
+    "id": "888067593",
+    "name": "SUOMEN ERILLISVERKOT OY",
     "country": "Finland",
     "isoCode": "FI",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Hydrogen Plasma Reduction for Steelmaking and Circular Economy",
-    "projectUrl": "https://cordis.europa.eu/project/id/101138228"
+    "projectTitle": "EUROpean 3C Networks for Secure Telco-Cloud-Edge",
+    "projectUrl": "https://cordis.europa.eu/project/id/101297599"
   },
   {
     "id": "919080530",
@@ -1093,8 +1093,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Seaweed based market applications",
-    "projectUrl": "https://cordis.europa.eu/project/id/101060379"
+    "projectTitle": "circUlar Low Trophic oFfshore Aquaculture in wind farms and Restoration of Marine Space",
+    "projectUrl": "https://cordis.europa.eu/project/id/101093888"
   },
   {
     "id": "999503327",
@@ -1105,8 +1105,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "The European Biodiversity Partnership",
-    "projectUrl": "https://cordis.europa.eu/project/id/101052342"
+    "projectTitle": "A climate neutral, sustainable and productive blue economy Partnership",
+    "projectUrl": "https://cordis.europa.eu/project/id/101086379"
   },
   {
     "id": "952987462",
@@ -1201,32 +1201,32 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.developpement-durable.gouv.fr/",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "The European Biodiversity Partnership",
-    "projectUrl": "https://cordis.europa.eu/project/id/101052342"
+    "projectTitle": "Fast-Tracking the National Narrative for Climate-Neutral Urban Futures",
+    "projectUrl": "https://cordis.europa.eu/project/id/101203247"
   },
   {
-    "id": "935451220",
-    "name": "FABENTECH",
+    "id": "989393987",
+    "name": "ENTENTE POUR LA FORÊT MÉDITERRANÉENNE",
+    "country": "France",
+    "isoCode": "FR",
+    "activityType": "Research Organisations",
+    "sme": false,
+    "website": "",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "Adaptive Emergency Guidance and Interoperable Support advancing cross-border preparedness and response",
+    "projectUrl": "https://cordis.europa.eu/project/id/101309644"
+  },
+  {
+    "id": "869357263",
+    "name": "Thales Cyber Solutions SAS",
     "country": "France",
     "isoCode": "FR",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": true,
+    "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "ADVANCING THE PREPAREDNESS TOOLBOX FOR ONE HEALTH SURVEILLANCE, RAPID DIAGNOSTICS AND MEDICAL COUNTERMEASURES AGAINST RECURRENT EBOLA OUTBREAKS",
-    "projectUrl": "https://cordis.europa.eu/project/id/101356044"
-  },
-  {
-    "id": "973770488",
-    "name": "SYSTEM@TIC PARIS REGION",
-    "country": "France",
-    "isoCode": "FR",
-    "activityType": "Other",
-    "sme": false,
-    "website": "https://www.systematic-paris-region.org",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "UNIVERSAL NETWORK FOR INTEROPERABLE INFORMATION EXCHANGE AND OPERATIONAL RESILIENCE OF FIRST RESPONDERS",
-    "projectUrl": "https://cordis.europa.eu/project/id/101309412"
+    "projectTitle": "EUROpean 3C Networks for Secure Telco-Cloud-Edge",
+    "projectUrl": "https://cordis.europa.eu/project/id/101297599"
   },
   {
     "id": "868463408",
@@ -1273,8 +1273,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.rustaveli.org.ge",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "The European Biodiversity Partnership",
-    "projectUrl": "https://cordis.europa.eu/project/id/101052342"
+    "projectTitle": "A climate neutral, sustainable and productive blue economy Partnership",
+    "projectUrl": "https://cordis.europa.eu/project/id/101086379"
   },
   {
     "id": "951529746",
@@ -1393,8 +1393,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.sdewes.org/",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Sustainable Water and Integrated Management of Fish Migration and their Habitats in the Danube River Basin and NW Black Sea",
-    "projectUrl": "https://cordis.europa.eu/project/id/101215230"
+    "projectTitle": "Concepts, tools and applications for community-driven bioeconomy development in European rural areas",
+    "projectUrl": "https://cordis.europa.eu/project/id/101060264"
   },
   {
     "id": "999807228",
@@ -1417,20 +1417,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "https://www.hamaginvest.hr",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Synergy for Healthy Longevity",
-    "projectUrl": "https://cordis.europa.eu/project/id/101159018"
-  },
-  {
-    "id": "952349008",
-    "name": "CROMARIS DIONICKO DRUSTVO ZA MARIKULTURU",
-    "country": "Croatia",
-    "isoCode": "HR",
-    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": false,
-    "website": "",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Earth-to-marine-to-earth virtuous cycle: Harnessing residual biomass of animal origin for terrestrial-marine integrated circular economy (ONE EARTH)",
-    "projectUrl": "https://cordis.europa.eu/project/id/101135559"
+    "projectTitle": "European Partnership on Innovative SMEs",
+    "projectUrl": "https://cordis.europa.eu/project/id/101055476"
   },
   {
     "id": "926110217",
@@ -1445,6 +1433,18 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101073911"
   },
   {
+    "id": "895377707",
+    "name": "ATOMIC INTELLIGENCE D.O.O.",
+    "country": "Croatia",
+    "isoCode": "HR",
+    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
+    "sme": true,
+    "website": "",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "MULti-Tumour based prediction and manipulation of Immune Response",
+    "projectUrl": "https://cordis.europa.eu/project/id/101136926"
+  },
+  {
     "id": "999745536",
     "name": "GEONARDO KORNYEZETVEDELMI TERINFORMATIKAI ES REGIONALIS PROJEKTFEJLESZTO KORLATOLT FELELOSSEGU TARSASAG",
     "country": "Hungary",
@@ -1453,8 +1453,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "https://www.geonardo.com",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "REWilding and Restoration of InterTidal sediment Ecosystems for carbon sequestration, climate adaptation and biodiversity support",
-    "projectUrl": "https://cordis.europa.eu/project/id/101081357"
+    "projectTitle": "AnalysinG of fossil-ENergy dependence in agriculture to increase RESilience against input price fluctuations",
+    "projectUrl": "https://cordis.europa.eu/project/id/101136474"
   },
   {
     "id": "999497604",
@@ -1465,8 +1465,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.kti.hu",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Transport Research Arena 2026: Budapest",
-    "projectUrl": "https://cordis.europa.eu/project/id/101147335"
+    "projectTitle": "Accelerating net-zero transformation by advancing Europe’s transport pathways and cross-sectoral synergies",
+    "projectUrl": "https://cordis.europa.eu/project/id/101184132"
   },
   {
     "id": "999904228",
@@ -1477,8 +1477,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.bme.hu",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Transport Research Arena 2026: Budapest",
-    "projectUrl": "https://cordis.europa.eu/project/id/101147335"
+    "projectTitle": "Flexibly adapted MetaInnovations, use cases, collaborative business and governance models to accelerate deployment of smart and shared Zero Emission mobility for passengers and freight",
+    "projectUrl": "https://cordis.europa.eu/project/id/101139678"
   },
   {
     "id": "999578696",
@@ -1489,8 +1489,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.nih.gov.hu",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "The European Biodiversity Partnership",
-    "projectUrl": "https://cordis.europa.eu/project/id/101052342"
+    "projectTitle": "Clean Energy Transition Partnership",
+    "projectUrl": "https://cordis.europa.eu/project/id/101069750"
   },
   {
     "id": "888185545",
@@ -1505,16 +1505,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101082212"
   },
   {
-    "id": "996375562",
-    "name": "NOKIA SOLUTIONS AND NETWORKS KFT",
+    "id": "959616442",
+    "name": "OMIKRON-DOKK MUANYAGIPARI KFT",
     "country": "Hungary",
     "isoCode": "HU",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": false,
-    "website": "",
+    "sme": true,
+    "website": "https://www.omikrondokk.hu",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "EUROpean 3C Networks for Secure Telco-Cloud-Edge",
-    "projectUrl": "https://cordis.europa.eu/project/id/101297599"
+    "projectTitle": "DigitAl and physical incrEmental renovation packaGes/systems enhancing envIronmental and energetic behaviour and use of Resources",
+    "projectUrl": "https://cordis.europa.eu/project/id/101079961"
   },
   {
     "id": "999789671",
@@ -1549,8 +1549,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.tcd.ie",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Circular Economy for the Sustainable Earth Spheres- Geosphere, Biosphere, Hydrosphere & Atmosphere",
-    "projectUrl": "https://cordis.europa.eu/project/id/101126655"
+    "projectTitle": "Co-designing a Home with Dementia",
+    "projectUrl": "https://cordis.europa.eu/project/id/101072827"
   },
   {
     "id": "996559280",
@@ -1561,20 +1561,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.dcenr.gov.ie",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Raw Materials Partnership for the Green and Digital Transition",
-    "projectUrl": "https://cordis.europa.eu/project/id/101286492"
-  },
-  {
-    "id": "904172891",
-    "name": "RESILIENCE ADVISORS (EUROPE) LIMITED",
-    "country": "Ireland",
-    "isoCode": "IE",
-    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": false,
-    "website": "",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "[INTEGRA-CBRN] INTEGRATED ALERT AND PROACTIVE DETECTION SYSTEM FOR CROSS-BORDER CBRN EMERGENCIES IN THE EU",
-    "projectUrl": "https://cordis.europa.eu/project/id/101309592"
+    "projectTitle": "Clean Energy Transition Partnership",
+    "projectUrl": "https://cordis.europa.eu/project/id/101069750"
   },
   {
     "id": "938487514",
@@ -1587,6 +1575,18 @@ window.EU_PARTNERS = [
     "programme": "Horizon Europe (HORIZON)",
     "projectTitle": "EUROpean 3C Networks for Secure Telco-Cloud-Edge",
     "projectUrl": "https://cordis.europa.eu/project/id/101297599"
+  },
+  {
+    "id": "881116185",
+    "name": "SERAPH CONSULTING LIMITED",
+    "country": "Ireland",
+    "isoCode": "IE",
+    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
+    "sme": true,
+    "website": "",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "BatterBattery Passport for Resilient Supply Chain and Implementation of Circular Economyy Passport for Resilient Supply Chain and Implementation of Circular Economy",
+    "projectUrl": "https://cordis.europa.eu/project/id/101157200"
   },
   {
     "id": "972701742",
@@ -1633,32 +1633,32 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.agri.gov.il",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "SUstainable strategies and Practices to Prevent Outbreaks and Reduce Threats of hemipteran-borne diseases of grapevine (Vitis spp.)",
-    "projectUrl": "https://cordis.europa.eu/project/id/101266535"
+    "projectTitle": "Accelerating genetic gain for perennial fruit crops",
+    "projectUrl": "https://cordis.europa.eu/project/id/101341328"
   },
   {
-    "id": "967306214",
-    "name": "THE HEALTH CORPORATION - RAMBAM",
+    "id": "888170607",
+    "name": "MESSINAS ELIAS",
     "country": "Israel",
     "isoCode": "IL",
-    "activityType": "Research Organisations",
+    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": false,
-    "website": "http://www.rambam.org.il/home+page/",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "The malignant Glioma immuno-oncology matchmaker: towards data-driven precision medicine using spatially resolved radio-multiomics",
-    "projectUrl": "https://cordis.europa.eu/project/id/101136670"
-  },
-  {
-    "id": "999846222",
-    "name": "BEN-GURION UNIVERSITY OF THE NEGEV",
-    "country": "Israel",
-    "isoCode": "IL",
-    "activityType": "Higher or Secondary Education Establishments",
-    "sme": false,
-    "website": "http://www.bgu.ac.il",
+    "website": "",
     "programme": "Horizon Europe (HORIZON)",
     "projectTitle": "The second life of modern period architecture: Resilient and adaptive renovation towards net-zero carbon heritage buildings",
     "projectUrl": "https://cordis.europa.eu/project/id/101123293"
+  },
+  {
+    "id": "951927155",
+    "name": "INTU-VIEW LTD",
+    "country": "Israel",
+    "isoCode": "IL",
+    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
+    "sme": true,
+    "website": "",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "DataSpace, DataShare 2.0",
+    "projectUrl": "https://cordis.europa.eu/project/id/101135967"
   },
   {
     "id": "996379248",
@@ -1705,8 +1705,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.rannis.is",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "The European Biodiversity Partnership",
-    "projectUrl": "https://cordis.europa.eu/project/id/101052342"
+    "projectTitle": "Clean Energy Transition Partnership",
+    "projectUrl": "https://cordis.europa.eu/project/id/101069750"
   },
   {
     "id": "892924189",
@@ -1753,8 +1753,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "https://www.poliedra.polimi.it",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "CROSS-disciplinary network for research excellence in Regenerative Economy Innovation eco-Systems",
-    "projectUrl": "https://cordis.europa.eu/project/id/101136834"
+    "projectTitle": "SMART community-led transition for Europe's Rural Areas",
+    "projectUrl": "https://cordis.europa.eu/project/id/101084160"
   },
   {
     "id": "998376866",
@@ -1782,7 +1782,7 @@ window.EU_PARTNERS = [
   },
   {
     "id": "874073694",
-    "name": "CENTRI ALTI STUDI DIFESA CASD",
+    "name": "CENTRO ALTI STUDI DIFESA CASD",
     "country": "Italy",
     "isoCode": "IT",
     "activityType": "Higher or Secondary Education Establishments",
@@ -1813,8 +1813,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Recycling of High Quality CRM Resources from Machining Tools for Re-use Applications",
-    "projectUrl": "https://cordis.europa.eu/project/id/101138144"
+    "projectTitle": "Accelerate the design and Insertion of nonCRM hard Materials for Next generation EXTreme applications (AIM-NEXT)",
+    "projectUrl": "https://cordis.europa.eu/project/id/101119897"
   },
   {
     "id": "940679035",
@@ -1849,8 +1849,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "https://www.smartcontinent.com",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Knowledge building and social innovation for a successful, more effective and CO-produce urban SECURity solutions",
-    "projectUrl": "https://cordis.europa.eu/project/id/101121325"
+    "projectTitle": "DevelopIng STratEgies by integrating mitigatioN, aDaptation and participation to climate changE Risks",
+    "projectUrl": "https://cordis.europa.eu/project/id/101056836"
   },
   {
     "id": "983800482",
@@ -1861,8 +1861,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.ftmc.lt",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Towards a terahertz short-range wireless communication system based on graphene devices",
-    "projectUrl": "https://cordis.europa.eu/project/id/101236439"
+    "projectTitle": "Machine Learning for Detection and Forecasting of Aerosol Events Using Long-Term Aerosol Measurements from Coastal, Rural and Urban Environments",
+    "projectUrl": "https://cordis.europa.eu/project/id/101284681"
   },
   {
     "id": "999647857",
@@ -1873,8 +1873,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "https://www.vgtu.lt",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Reforms and Empowerment for Agri-food Competitiveness and Open Excellence",
-    "projectUrl": "https://cordis.europa.eu/project/id/101311141"
+    "projectTitle": "EXTENDING THE RAIL NETWORK OF PHDS IN EUROPE’S RAIL JOINT UNDERTAKING",
+    "projectUrl": "https://cordis.europa.eu/project/id/101175856"
   },
   {
     "id": "999823330",
@@ -1885,8 +1885,20 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.zum.lt",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "European partnership for a sustainable Future of Food Systems",
-    "projectUrl": "https://cordis.europa.eu/project/id/101136361"
+    "projectTitle": "European partnership on accelerating farming systems transition – agroecology living labs and research infrastructures",
+    "projectUrl": "https://cordis.europa.eu/project/id/101132349"
+  },
+  {
+    "id": "898605382",
+    "name": "ADSCENSUS MB",
+    "country": "Lithuania",
+    "isoCode": "LT",
+    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
+    "sme": true,
+    "website": "",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "BatterBattery Passport for Resilient Supply Chain and Implementation of Circular Economyy Passport for Resilient Supply Chain and Implementation of Circular Economy",
+    "projectUrl": "https://cordis.europa.eu/project/id/101157200"
   },
   {
     "id": "870396133",
@@ -1899,18 +1911,6 @@ window.EU_PARTNERS = [
     "programme": "Horizon Europe (HORIZON)",
     "projectTitle": "Advanced Thermal Comfort and Energy Management for Personalized, Efficient and Weather-Aware Electric Vehicle Operation",
     "projectUrl": "https://cordis.europa.eu/project/id/101271390"
-  },
-  {
-    "id": "968661401",
-    "name": "UZDAROJI AKCINE BENDROVE TELEMED",
-    "country": "Lithuania",
-    "isoCode": "LT",
-    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": true,
-    "website": "",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "ThrombUS+: Wearable Continuous Point-of-Care Monitoring, Risk Estimation and Prevention for Deep Vein Thrombosis",
-    "projectUrl": "https://cordis.europa.eu/project/id/101137227"
   },
   {
     "id": "952669496",
@@ -1930,11 +1930,11 @@ window.EU_PARTNERS = [
     "country": "Luxembourg",
     "isoCode": "LU",
     "activityType": "Research Organisations",
-    "sme": true,
+    "sme": false,
     "website": "http://www.liser.lu",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Growing Up in Digital Europe Preparation Phase (GUIDEPREP)",
-    "projectUrl": "https://cordis.europa.eu/project/id/101078945"
+    "projectTitle": "REGENeration of neighbourhoods towards a low-carbon, inclusive and affordable built environment.",
+    "projectUrl": "https://cordis.europa.eu/project/id/101123325"
   },
   {
     "id": "999878620",
@@ -1945,8 +1945,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://wwwen.uni.lu",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Driving Sustainable Innovation to Minimise PFAS in European Healthcare",
-    "projectUrl": "https://cordis.europa.eu/project/id/101251281"
+    "projectTitle": "Extended zero-trust and intelligent security for resilient and quantum-safe 6G networks and services",
+    "projectUrl": "https://cordis.europa.eu/project/id/101192749"
   },
   {
     "id": "983408408",
@@ -1973,16 +1973,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101147113"
   },
   {
-    "id": "898745159",
-    "name": "USEFULRISK",
+    "id": "986798073",
+    "name": "TARKETT GDL SA",
     "country": "Luxembourg",
     "isoCode": "LU",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": true,
-    "website": "",
+    "sme": false,
+    "website": "https://www.tarkett.com",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Renewable and Environmental-Sustainable Kit for building INtegration",
-    "projectUrl": "https://cordis.europa.eu/project/id/101079957"
+    "projectTitle": "Building Up Industry Loops through Development, evaluation, and testing of an Extended producer Responsibility Scheme for construction products",
+    "projectUrl": "https://cordis.europa.eu/project/id/101290997"
   },
   {
     "id": "951014191",
@@ -2005,8 +2005,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.bior.gov.lv",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "UNDERSTANDING PERFORMANCE CHARACTERISTICS OF LIVE ATTENUATED VACCINES FOR THE PREVENTION AND CONTROL OF AFRICAN SWINE FEVER IN WILD BOAR AND DOMESTIC PIGS",
-    "projectUrl": "https://cordis.europa.eu/project/id/101136676"
+    "projectTitle": "Centre of Excellence in Integrative One Health Ecosystem",
+    "projectUrl": "https://cordis.europa.eu/project/id/101250228"
   },
   {
     "id": "995827900",
@@ -2033,6 +2033,18 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101313289"
   },
   {
+    "id": "994801543",
+    "name": "ZALA BRIVIBA BIEDRIBA",
+    "country": "Latvia",
+    "isoCode": "LV",
+    "activityType": "Other",
+    "sme": false,
+    "website": "http://www.zb-zeme.lv",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "Justice-Oriented Strategies for Social Adaptive Risk Management",
+    "projectUrl": "https://cordis.europa.eu/project/id/101215174"
+  },
+  {
     "id": "880650003",
     "name": "ZEMNIEKU SAIMNIECIBA ZUTINI 1",
     "country": "Latvia",
@@ -2043,18 +2055,6 @@ window.EU_PARTNERS = [
     "programme": "Horizon Europe (HORIZON)",
     "projectTitle": "Safe Wheat Agriculture Towards Sustainable Health: Innovative Sensing Techniques, and Holistic Spectroscopy Traceability for Improved Soil, plant Health and safe wheat grain",
     "projectUrl": "https://cordis.europa.eu/project/id/101156480"
-  },
-  {
-    "id": "917800421",
-    "name": "SMILTENES NOVADA PASVALDIBA",
-    "country": "Latvia",
-    "isoCode": "LV",
-    "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
-    "sme": false,
-    "website": "",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Justice-Oriented Strategies for Social Adaptive Risk Management",
-    "projectUrl": "https://cordis.europa.eu/project/id/101215174"
   },
   {
     "id": "878346932",
@@ -2101,8 +2101,20 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Innovating Secure and Efficient Border Management Through Vehicle-Integrated Technologies",
-    "projectUrl": "https://cordis.europa.eu/project/id/101225829"
+    "projectTitle": "Flexible system extending automated border surveillance by increased situational awareness adaptable to uncertain times with unforseen events",
+    "projectUrl": "https://cordis.europa.eu/project/id/101168316"
+  },
+  {
+    "id": "996760361",
+    "name": "UNIVERSITATEA DE STAT DIN MOLDOVA",
+    "country": "Moldova",
+    "isoCode": "MD",
+    "activityType": "Higher or Secondary Education Establishments",
+    "sme": false,
+    "website": "https://www.usm.md",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "Danube Wetlands and flood plains Restoration through systemic, community engaged and sustainable innovative actions",
+    "projectUrl": "https://cordis.europa.eu/project/id/101113015"
   },
   {
     "id": "882227320",
@@ -2115,18 +2127,6 @@ window.EU_PARTNERS = [
     "programme": "Horizon Europe (HORIZON)",
     "projectTitle": "A federated paradigm of real-world data sources utilization for the empowerment of diagnosis, prognosis and risk assessment of cardiovascular conditions",
     "projectUrl": "https://cordis.europa.eu/project/id/101137278"
-  },
-  {
-    "id": "880668821",
-    "name": "CENTRUL REPUBLICAN DE REABILITARE PENTRU COPII",
-    "country": "Moldova",
-    "isoCode": "MD",
-    "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
-    "sme": true,
-    "website": "",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Visually Impaired children and adolescents: bridging the gap with Personalized Prevention Strategies, Tools, Approaches, and Resources",
-    "projectUrl": "https://cordis.europa.eu/project/id/101156763"
   },
   {
     "id": "889392128",
@@ -2161,8 +2161,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "https://www.ucg.ac.me",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "ERA TALENT Platform for career development of researchers in Europe",
-    "projectUrl": "https://cordis.europa.eu/project/id/101103476"
+    "projectTitle": "Augmented Reality, operator‑centred tools, CAusal inference & Digital twins for Infrastructure Assessment",
+    "projectUrl": "https://cordis.europa.eu/project/id/101344314"
   },
   {
     "id": "998525858",
@@ -2189,16 +2189,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101082327"
   },
   {
-    "id": "909116884",
-    "name": "JAVNO PREDUZECE ZA NACIONALNE PARKOVE - PODGORICA",
+    "id": "885252556",
+    "name": "CRNOGORSKO UDRUZENJE MEDIKALNIH ONKOLOGA",
     "country": "Montenegro",
     "isoCode": "ME",
-    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
+    "activityType": "Other",
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Sustainable Water and Integrated Management of Fish Migration and their Habitats in the Danube River Basin and NW Black Sea",
-    "projectUrl": "https://cordis.europa.eu/project/id/101215230"
+    "projectTitle": "Personalized CANcer Primary Prevention research through Citizen Participation and digitally enabled social innovation",
+    "projectUrl": "https://cordis.europa.eu/project/id/101104432"
   },
   {
     "id": "878057775",
@@ -2233,8 +2233,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.ukim.edu.mk",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Mobilising Action, Knowledge and Exchange through Seasonal, Ethical, Nutritious, Supportive and Enjoyable food systems",
-    "projectUrl": "https://cordis.europa.eu/project/id/101342163"
+    "projectTitle": "Augmented Reality, operator‑centred tools, CAusal inference & Digital twins for Infrastructure Assessment",
+    "projectUrl": "https://cordis.europa.eu/project/id/101344314"
   },
   {
     "id": "999818965",
@@ -2249,18 +2249,6 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101305399"
   },
   {
-    "id": "922064832",
-    "name": "DIREKCIJA ZA ZASTITA I SPASUVANJE NA REPUBLIKA MAKEDONIJA",
-    "country": "North Macedonia",
-    "isoCode": "MK",
-    "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
-    "sme": false,
-    "website": "",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "HARMONY: Harmonised Protocols for Transnational Environmental Impact Assessment & Emergency Management",
-    "projectUrl": "https://cordis.europa.eu/project/id/101225967"
-  },
-  {
     "id": "939766847",
     "name": "MREZHA ZA RURALEN RAZVOJ NA SEVERNA MAKEDONIJA",
     "country": "North Macedonia",
@@ -2271,6 +2259,18 @@ window.EU_PARTNERS = [
     "programme": "Horizon Europe (HORIZON)",
     "projectTitle": "Next-Generation Skills and Knowledge Ecosystems for Competitive and Sustainable Farming",
     "projectUrl": "https://cordis.europa.eu/project/id/101295606"
+  },
+  {
+    "id": "998376672",
+    "name": "MACEDONIAN ACADEMY OF SCIENCES AND ARTS",
+    "country": "North Macedonia",
+    "isoCode": "MK",
+    "activityType": "Research Organisations",
+    "sme": false,
+    "website": "http://www.manu.edu.mk",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "European Lexicographic Infrastructure for Artificial Intelligence",
+    "projectUrl": "https://cordis.europa.eu/project/id/101293013"
   },
   {
     "id": "998506555",
@@ -2305,8 +2305,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.um.edu.mt",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "SCIENCE COMES TO TOWN – UNITED TOWNS IN SCIENCE",
-    "projectUrl": "https://cordis.europa.eu/project/id/101217127"
+    "projectTitle": "Flexibly adapted MetaInnovations, use cases, collaborative business and governance models to accelerate deployment of smart and shared Zero Emission mobility for passengers and freight",
+    "projectUrl": "https://cordis.europa.eu/project/id/101139678"
   },
   {
     "id": "940242632",
@@ -2317,8 +2317,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.sewcu.gov.mt",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Climate Adaptation and Resilience Demonstrated In the MEDiterranean region",
-    "projectUrl": "https://cordis.europa.eu/project/id/101112731"
+    "projectTitle": "REsilienT water gOvernance Under climate CHange within the WEFE NEXUS",
+    "projectUrl": "https://cordis.europa.eu/project/id/101086522"
   },
   {
     "id": "886633642",
@@ -2365,8 +2365,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.jive.eu",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Astrophysics Center for Multimessenger studies in Europe",
-    "projectUrl": "https://cordis.europa.eu/project/id/101131928"
+    "projectTitle": "ACCESS2ACCESS: Shaping the Future EU Access Pathways for Research Infrastructures",
+    "projectUrl": "https://cordis.europa.eu/project/id/101291041"
   },
   {
     "id": "999989103",
@@ -2377,8 +2377,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.vu.nl",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Doctoral training network TAu imMunE: strategies for innovative diagnosis and therapies in dementia",
-    "projectUrl": "https://cordis.europa.eu/project/id/101119596"
+    "projectTitle": "How CONspiracy theory beliefs affect the quality of romantic RElationships",
+    "projectUrl": "https://cordis.europa.eu/project/id/101278206"
   },
   {
     "id": "999814309",
@@ -2405,16 +2405,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101056784"
   },
   {
-    "id": "942970272",
-    "name": "Netherlands Police",
+    "id": "929737435",
+    "name": "EUROPEAN & DEVELOPING COUNTRIES CLINICAL TRIALS PARTNERSHIP",
     "country": "Netherlands",
     "isoCode": "NL",
-    "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
+    "activityType": "Other",
     "sme": false,
-    "website": "http://www.politie.nl",
+    "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "EUROpean 3C Networks for Secure Telco-Cloud-Edge",
-    "projectUrl": "https://cordis.europa.eu/project/id/101297599"
+    "projectTitle": "EBONET- Coordinated operational framework And Response to the Bundibugyo virus disease outbreak",
+    "projectUrl": "https://cordis.europa.eu/project/id/101356031"
   },
   {
     "id": "952099718",
@@ -2449,8 +2449,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://uit.no/",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Blueprint for Atlantic-Arctic Agora on cross-sectoral cooperation for restoration of marine and coastal ecosystems and increased climate resilience through transformative innovation",
-    "projectUrl": "https://cordis.europa.eu/project/id/101093956"
+    "projectTitle": "GREENHOUSE GAS FLUXES AND EARTH SYSTEM FEEDBACKS",
+    "projectUrl": "https://cordis.europa.eu/project/id/101056921"
   },
   {
     "id": "998180053",
@@ -2465,18 +2465,6 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101295797"
   },
   {
-    "id": "885865790",
-    "name": "OSLO OG OMLAND FRILUFTSRAD",
-    "country": "Norway",
-    "isoCode": "NO",
-    "activityType": "Other",
-    "sme": false,
-    "website": "",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "understanding Plural values, intersectionality, Leverage points, Attitudes, Norms, behaviour and social lEarning in Transformation for Biodiversity decision making",
-    "projectUrl": "https://cordis.europa.eu/project/id/101082212"
-  },
-  {
     "id": "973660490",
     "name": "CLARA VENTURE LABS AS",
     "country": "Norway",
@@ -2489,6 +2477,18 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101056784"
   },
   {
+    "id": "885865790",
+    "name": "OSLO OG OMLAND FRILUFTSRAD",
+    "country": "Norway",
+    "isoCode": "NO",
+    "activityType": "Other",
+    "sme": false,
+    "website": "",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "understanding Plural values, intersectionality, Leverage points, Attitudes, Norms, behaviour and social lEarning in Transformation for Biodiversity decision making",
+    "projectUrl": "https://cordis.europa.eu/project/id/101082212"
+  },
+  {
     "id": "974074486",
     "name": "PRZEDSIEBIORSTWO ROBOT ELEWACYJNYCHFASADA SP ZOO",
     "country": "Poland",
@@ -2497,8 +2497,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "http://www.prefasada.pl",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Digitalising Energy and Optimising Flexibility in Smart and Efficient Buildings",
-    "projectUrl": "https://cordis.europa.eu/project/id/101326603"
+    "projectTitle": "Driving Transformation on Energy-efficient and circular Renovation through BIM",
+    "projectUrl": "https://cordis.europa.eu/project/id/101235920"
   },
   {
     "id": "996614182",
@@ -2549,16 +2549,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101309412"
   },
   {
-    "id": "999951079",
-    "name": "ORANGE POLSKA SA",
+    "id": "890163666",
+    "name": "TEKNOTHERM MARINE HVAC SPOLKA Z OGRANICZONA ODPOWIEDZIALNOSCIA",
     "country": "Poland",
     "isoCode": "PL",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": false,
-    "website": "http://www.tp.pl",
+    "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "EUROpean 3C Networks for Secure Telco-Cloud-Edge",
-    "projectUrl": "https://cordis.europa.eu/project/id/101297599"
+    "projectTitle": "Development and demonstration of zero-emission propulsion technology on board ships using green hydrogen from liquid organic hydrogen carrier in combination with fuel cells at MW-scale",
+    "projectUrl": "https://cordis.europa.eu/project/id/101056723"
   },
   {
     "id": "999479368",
@@ -2569,8 +2569,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "http://www.spi.pt",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Innovative concepts and technologies for ECOlogically sustainable NUTRIent management in agriculture aiming to prevent, mitigate and eliminate pollution in soils, water and air",
-    "projectUrl": "https://cordis.europa.eu/project/id/101081858"
+    "projectTitle": "Multi-domain Open MALDI Spectra Archive for Identification of Microorganisms",
+    "projectUrl": "https://cordis.europa.eu/project/id/101188201"
   },
   {
     "id": "998133590",
@@ -2581,8 +2581,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.inesc-mn.pt",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "ULTRA-LOW POWER SUSTAINABLE SPIN CHIPS: THE MISSING BRICK FOR THE FUTURE OF EU MICRO-ELECTRONICS",
-    "projectUrl": "https://cordis.europa.eu/project/id/101253802"
+    "projectTitle": "Research Infrastructure Access in NAnoscience & nanotechnology",
+    "projectUrl": "https://cordis.europa.eu/project/id/101130652"
   },
   {
     "id": "986958026",
@@ -2593,8 +2593,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.igot.ul.pt",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "EuroMedMig PhD Network",
-    "projectUrl": "https://cordis.europa.eu/project/id/101169465"
+    "projectTitle": "Multi-site application of Open Science in the creAtion of healthy environments Involving local Communities",
+    "projectUrl": "https://cordis.europa.eu/project/id/101137398"
   },
   {
     "id": "954766345",
@@ -2609,28 +2609,28 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101186531"
   },
   {
-    "id": "895029089",
-    "name": "KPMG & ASSOCIADOS SOCIEDADE DE REVISORES OFICIAS DE CONTAS SA",
+    "id": "968722511",
+    "name": "MEO-SERVICOS DE COMUNICACOES E MULTIMEDIA SA",
     "country": "Portugal",
     "isoCode": "PT",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Sustainable Circular Economy Transition: From Industrial Symbiosis to Hubs for Circularity",
-    "projectUrl": "https://cordis.europa.eu/project/id/101138473"
+    "projectTitle": "EUROpean 3C Networks for Secure Telco-Cloud-Edge",
+    "projectUrl": "https://cordis.europa.eu/project/id/101297599"
   },
   {
-    "id": "885124322",
-    "name": "AVOS - ADDED VALUE OFFSHORE SYSTEMS",
+    "id": "881279727",
+    "name": "TUU BUILDING DESIGN MANAGEMENT SA",
     "country": "Portugal",
     "isoCode": "PT",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "INnovative oFfshore wInd techNologies In deep waTErs",
-    "projectUrl": "https://cordis.europa.eu/project/id/101084321"
+    "projectTitle": "Urban Adaptation and Alert Solutions for a TIMEly (re)Action",
+    "projectUrl": "https://cordis.europa.eu/project/id/101147113"
   },
   {
     "id": "999737679",
@@ -2653,8 +2653,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "https://uefiscdi.gov.ro",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "The European Biodiversity Partnership",
-    "projectUrl": "https://cordis.europa.eu/project/id/101052342"
+    "projectTitle": "Clean Energy Transition Partnership",
+    "projectUrl": "https://cordis.europa.eu/project/id/101069750"
   },
   {
     "id": "930012818",
@@ -2665,8 +2665,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.umftgm.ro",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Health virtual twins for the personalised management of stroke related to atrial fibrillation",
-    "projectUrl": "https://cordis.europa.eu/project/id/101136244"
+    "projectTitle": "Promoting Innovation Excellence in Transformation of Coal Regions to Climate-Neutral, Thriving Economies",
+    "projectUrl": "https://cordis.europa.eu/project/id/101087022"
   },
   {
     "id": "996259550",
@@ -2677,8 +2677,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.inhga.ro",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Sustainable Water and Integrated Management of Fish Migration and their Habitats in the Danube River Basin and NW Black Sea",
-    "projectUrl": "https://cordis.europa.eu/project/id/101215230"
+    "projectTitle": "Danube Region Water Lighthouse  Action",
+    "projectUrl": "https://cordis.europa.eu/project/id/101094070"
   },
   {
     "id": "887520028",
@@ -2725,8 +2725,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.vinca.rs",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "SOURCE CHARACTERIZATION, ANALYTICS, AND LOCAL EXPOSURE MAPPING OF ATMOSPHERIC AEROSOL POLLUTION",
-    "projectUrl": "https://cordis.europa.eu/project/id/101341280"
+    "projectTitle": "Boosting CBRNE Innovation in Southern CEE: Building a Resilient Ecosystem through Fostering Academy-Industry Collaboration",
+    "projectUrl": "https://cordis.europa.eu/project/id/101214954"
   },
   {
     "id": "999807907",
@@ -2749,32 +2749,32 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "https://www.cpn.rs",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Literacy boost through an Operational Educational Ecosystem of Societal actors on Soil health",
-    "projectUrl": "https://cordis.europa.eu/project/id/101112707"
+    "projectTitle": "OSIRIS-EU: Open Science inspiring Inclusive Research and Innovation towards Societal Impact in Europe",
+    "projectUrl": "https://cordis.europa.eu/project/id/101300127"
   },
   {
-    "id": "941063349",
-    "name": "INSTITUT ZA ZASTITU ZDRAVLJA SRBIJEDR MILAN JOVANOVIC BATUT",
+    "id": "986245076",
+    "name": "INSTITUT EKONOMSKIH NAUKA",
+    "country": "Serbia",
+    "isoCode": "RS",
+    "activityType": "Research Organisations",
+    "sme": false,
+    "website": "https://www.ien.bg.ac.rs",
+    "programme": "Horizon Europe (HORIZON)",
+    "projectTitle": "Accelerating Tobacco Cessation within Healthcare Systems of European LMICs: A Multi-Country Implementation-Effectiveness Trial",
+    "projectUrl": "https://cordis.europa.eu/project/id/101288379"
+  },
+  {
+    "id": "899388754",
+    "name": "UDRUZENJE ZA PREDUZETNISTVO I INOVACIJE FUTURE SYSTEMS HUB",
     "country": "Serbia",
     "isoCode": "RS",
     "activityType": "Other",
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Accelerating Tobacco Cessation within Healthcare Systems of European LMICs: A Multi-Country Implementation-Effectiveness Trial",
-    "projectUrl": "https://cordis.europa.eu/project/id/101288379"
-  },
-  {
-    "id": "996740573",
-    "name": "University of Belgrade - Faculty of Mechanical Engineering",
-    "country": "Serbia",
-    "isoCode": "RS",
-    "activityType": "Higher or Secondary Education Establishments",
-    "sme": false,
-    "website": "http://www.mas.bg.ac.rs/",
-    "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Advancing the Digitization and Analysis of Dynamic Cultural Heritage Objects",
-    "projectUrl": "https://cordis.europa.eu/project/id/101233379"
+    "projectTitle": "A tool for turning climate data into actionable advice, for every field, every future",
+    "projectUrl": "https://cordis.europa.eu/project/id/101286597"
   },
   {
     "id": "951566606",
@@ -2821,8 +2821,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.formas.se",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "The European Biodiversity Partnership",
-    "projectUrl": "https://cordis.europa.eu/project/id/101052342"
+    "projectTitle": "A climate neutral, sustainable and productive blue economy Partnership",
+    "projectUrl": "https://cordis.europa.eu/project/id/101086379"
   },
   {
     "id": "891091859",
@@ -2881,8 +2881,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.fis.unm.si/en/",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Slovenian AI Factory",
-    "projectUrl": "https://cordis.europa.eu/project/id/101254461"
+    "projectTitle": "Trustworthy Unified Robust Intelligent Generative Systems",
+    "projectUrl": "https://cordis.europa.eu/project/id/101215032"
   },
   {
     "id": "996013849",
@@ -2897,28 +2897,28 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101080288"
   },
   {
-    "id": "920448812",
-    "name": "MINISTRSTVO ZA OKOLJE IN PROSTOR AGENCIJA REPUBLIKE SLOVENIJE ZA OKOLJE",
+    "id": "887794635",
+    "name": "IMZI-INSTITUT ZA MODRO-ZELENO INFRASTRUKTURO",
     "country": "Slovenia",
     "isoCode": "SI",
-    "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
+    "activityType": "Research Organisations",
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "AleRT and impact-forecast standards for Emergency Management",
-    "projectUrl": "https://cordis.europa.eu/project/id/101225852"
+    "projectTitle": "LEADERSHIP FOR CLIMATE RESILIENT BUILDINGS",
+    "projectUrl": "https://cordis.europa.eu/project/id/101147777"
   },
   {
-    "id": "889771689",
-    "name": "SNEP D.O.O.",
+    "id": "998261339",
+    "name": "INSTITUT ZA RAZISKAVE IN RAZVOJ UTRIP ZAVOD",
     "country": "Slovenia",
     "isoCode": "SI",
-    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
-    "sme": true,
-    "website": "",
+    "activityType": "Research Organisations",
+    "sme": false,
+    "website": "http://www.institut-utrip.si",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Common European Data Spaces and Robust AI for Transparent Public Governance",
-    "projectUrl": "https://cordis.europa.eu/project/id/101135577"
+    "projectTitle": "Preventing drug market and traffic-Related violence through Innovative Solutions at the Municipal level",
+    "projectUrl": "https://cordis.europa.eu/project/id/101308492"
   },
   {
     "id": "998175106",
@@ -2953,8 +2953,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.uke.sav.sk/en/",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Restoration of wetland complexes as life supporting systems in the Danube Basin",
-    "projectUrl": "https://cordis.europa.eu/project/id/101112736"
+    "projectTitle": "Biodiversity And Landscape restoration through Agricultural systems for Nature Conservation and resilient farm Economies",
+    "projectUrl": "https://cordis.europa.eu/project/id/101290168"
   },
   {
     "id": "956042477",
@@ -2965,8 +2965,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.land.gov.sk",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "European partnership for a sustainable Future of Food Systems",
-    "projectUrl": "https://cordis.europa.eu/project/id/101136361"
+    "projectTitle": "REsilienT water gOvernance Under climate CHange within the WEFE NEXUS",
+    "projectUrl": "https://cordis.europa.eu/project/id/101086522"
   },
   {
     "id": "918950744",
@@ -2981,16 +2981,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101309592"
   },
   {
-    "id": "899842035",
-    "name": "MESTO TRENCIN",
+    "id": "878606310",
+    "name": "IOMOBILITY SOLUTIONS SRO",
     "country": "Slovakia",
     "isoCode": "SK",
-    "activityType": "Public bodies (excluding Research Organisations and Secondary or Higher Education Establishments)",
-    "sme": false,
+    "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
+    "sme": true,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "New MOBility solutions for clImate neutraLity in EU cITIES",
-    "projectUrl": "https://cordis.europa.eu/project/id/101139666"
+    "projectTitle": "MobilitY Leveraging Interventions For Empowering Physical Activity Towards Healthier lifestyles",
+    "projectUrl": "https://cordis.europa.eu/project/id/101270730"
   },
   {
     "id": "884421557",
@@ -3013,8 +3013,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.iresa.agrinet.tn",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Digital tools and technology systems for the sustainable management of Mediterranean forest resources",
-    "projectUrl": "https://cordis.europa.eu/project/id/101081928"
+    "projectTitle": "Novel WEFE Nexus-based approaches towards agroforestry management in the Greater North African Region",
+    "projectUrl": "https://cordis.europa.eu/project/id/101182176"
   },
   {
     "id": "990906023",
@@ -3053,16 +3053,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101264984"
   },
   {
-    "id": "887049772",
-    "name": "INSTITUT SUPERIEUR DES SCIENCES BIOLOGIQUES APPLIQUEES DE TUNIS",
+    "id": "998933937",
+    "name": "INSTITUT PASTEUR DE TUNIS",
     "country": "Tunisia",
     "isoCode": "TN",
-    "activityType": "Higher or Secondary Education Establishments",
+    "activityType": "Research Organisations",
     "sme": false,
-    "website": "",
+    "website": "http://www.pasteur.tn",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "PREVENTING GROUNDWATER CONTAMINATION RELATED TO GLOBAL AND CLIMATE CHANGE THROUGH A HOLISTIC APPROACH BASED ON MANAGED AQUIFER RECHARGE",
-    "projectUrl": "https://cordis.europa.eu/project/id/101082048"
+    "projectTitle": "Development of a global diagnostic ecosystem for detecting and monitoring emergency-prone pathogens across species and in a unified way",
+    "projectUrl": "https://cordis.europa.eu/project/id/101137092"
   },
   {
     "id": "996470040",
@@ -3073,8 +3073,8 @@ window.EU_PARTNERS = [
     "sme": true,
     "website": "http://www.tages.biz",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Deep scans of existing buildings for rapid BIM and Digital Twin creation at low cost to unlock renovation wave through pre-commercial procurement (PCP)",
-    "projectUrl": "https://cordis.europa.eu/project/id/101319247"
+    "projectTitle": "CircularPSP – Public Service Platforms for Circular, Innovative and Resilient Municipalities through PCP",
+    "projectUrl": "https://cordis.europa.eu/project/id/101092208"
   },
   {
     "id": "999587135",
@@ -3085,8 +3085,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.tubitak.gov.tr",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Circular Economy for the Sustainable Earth Spheres- Geosphere, Biosphere, Hydrosphere & Atmosphere",
-    "projectUrl": "https://cordis.europa.eu/project/id/101126655"
+    "projectTitle": "Ensuring European ECS Value Chain Sovereignty through Shaping the Future of ECS for Automotive Applications",
+    "projectUrl": "https://cordis.europa.eu/project/id/101139996"
   },
   {
     "id": "996485851",
@@ -3109,8 +3109,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.tarim.gov.tr/TAGEM",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "The European Biodiversity Partnership",
-    "projectUrl": "https://cordis.europa.eu/project/id/101052342"
+    "projectTitle": "Strengthening the Capacity of Excellence Hubs of Türkiye, Greece, and Ukraine to Support Innovation Ecosystem of Novel Foods Based on Plant Proteins",
+    "projectUrl": "https://cordis.europa.eu/project/id/101186662"
   },
   {
     "id": "999456573",
@@ -3125,16 +3125,16 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101309412"
   },
   {
-    "id": "886378823",
-    "name": "ASPILSAN ENERJI SANAYI VE TICARET AS",
+    "id": "914180478",
+    "name": "FEV TR OTOMOTIV VE ENERJI ARASTIRMAVE MUHENDISLIK LIMITED SIRKETI",
     "country": "Türkiye",
     "isoCode": "TR",
     "activityType": "Private for-profit entities (excluding Higher or Secondary Education Establishments)",
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "BatterBattery Passport for Resilient Supply Chain and Implementation of Circular Economyy Passport for Resilient Supply Chain and Implementation of Circular Economy",
-    "projectUrl": "https://cordis.europa.eu/project/id/101157200"
+    "projectTitle": "CONTEXT-AWARE, ENERGY-EFFICIENT, AND TRUSTWORTHY PERCEPTION SYSTEMS FOR CCAM WITH DISTRIBUTED AI AND NEXT-GENERATION SENSORS",
+    "projectUrl": "https://cordis.europa.eu/project/id/101318911"
   },
   {
     "id": "953485266",
@@ -3169,8 +3169,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "https://www.isp.kiev.ua",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Advanced quantum avalanche detectors for aquatic monitoring",
-    "projectUrl": "https://cordis.europa.eu/project/id/101298573"
+    "projectTitle": "Innovative high-sensitivity avalanche field-effect transistors designed for cancer diagnosis",
+    "projectUrl": "https://cordis.europa.eu/project/id/101232577"
   },
   {
     "id": "900546740",
@@ -3241,8 +3241,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.cam.ac.uk",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Quantum Theory of the Periodic Tables Under Extreme Conditions",
-    "projectUrl": "https://cordis.europa.eu/project/id/101302207"
+    "projectTitle": "SMR aircraft architecture and technology integration project",
+    "projectUrl": "https://cordis.europa.eu/project/id/101101955"
   },
   {
     "id": "999904713",
@@ -3253,8 +3253,8 @@ window.EU_PARTNERS = [
     "sme": false,
     "website": "http://www.defra.gov.uk",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "Management of Coastal Networks Nurtured through Ecosystem assessment, Collaboration and Technology",
-    "projectUrl": "https://cordis.europa.eu/project/id/101291488"
+    "projectTitle": "MARine Biodiversity and Ecosystem Functioning leading to Ecosystem Services",
+    "projectUrl": "https://cordis.europa.eu/project/id/101060937"
   },
   {
     "id": "999426018",
@@ -3341,15 +3341,15 @@ window.EU_PARTNERS = [
     "projectUrl": "https://cordis.europa.eu/project/id/101225967"
   },
   {
-    "id": "939170200",
-    "name": "YOUTH INITIATIVE FOR HUMAN RIGHTS - KOSOVO",
+    "id": "887515954",
+    "name": "PER MENDJE TE SHENDOSHE",
     "country": "Kosovo",
     "isoCode": "XK",
-    "activityType": "Other",
+    "activityType": "Research Organisations",
     "sme": false,
     "website": "",
     "programme": "Horizon Europe (HORIZON)",
-    "projectTitle": "ArtPeace: Investigating and Strengthening Grassroots Cultural and Creative Practices for Conflict Transformation in Europe and Beyond",
-    "projectUrl": "https://cordis.europa.eu/project/id/101287381"
+    "projectTitle": "Promoting Positive Mental and Physical Health at Work in a Changing Environment: A Multi-level Approach",
+    "projectUrl": "https://cordis.europa.eu/project/id/101137256"
   }
 ];
