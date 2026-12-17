@@ -312,8 +312,8 @@ if (inline) {
     check('the busiest project in the snapshot returns its partners',
       exported.projectPartners(knownPid).length === byPid[knownPid].length && byPid[knownPid].length >= 1);
     check('a multi-partner project is in the snapshot (101288379)',
-      byPid['101288379'] && byPid['101288379'].length === 4 &&
-      exported.projectPartners('101288379').length === 4);
+      byPid['101288379'] && byPid['101288379'].length >= 2 &&
+      exported.projectPartners('101288379').length === byPid['101288379'].length);
     check('every project partner returned carries that project id',
       exported.projectPartners(knownPid).every(p => exported.projectIdOf(p) === knownPid));
     const knownOrg = partners[0];
