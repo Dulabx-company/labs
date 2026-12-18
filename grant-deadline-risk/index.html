@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grant Deadline Risk Dashboard — Dulabx Labs</title>
+  <meta name="description" content="Region-over-time risk table for grant deadlines: calls closing within 7/14/30 days, grants with no closing date, and the busiest deadline week per region. Built from the live GrantScout dataset.">
+  <link rel="stylesheet" href="risk-dashboard.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+</head>
+<body>
+  <header>
+    <a href="https://dulabx-company.github.io/"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Dulabx</a>
+    <h1>Grant Deadline Risk Dashboard</h1>
+    <p class="subtitle">Region-over-time risk table from the live GrantScout dataset. Measured at load time.</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <label for="region">Region</label>
+      <select id="region" aria-label="Filter risk table by region">
+        <option value="">Loading…</option>
+      </select>
+      <div class="links">
+        <button id="copy-link" class="btn" type="button" aria-label="Copy shareable link">Copy link</button>
+        <button id="print-summary" class="btn" type="button" aria-label="Print one-page risk summary">Print summary</button>
+      </div>
+      <p id="hint" class="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="table-wrap" aria-live="polite">
+      <table class="risk" id="risk-table">
+        <thead>
+          <tr>
+            <th scope="col">Region</th>
+            <th scope="col">Within 7 days</th>
+            <th scope="col">Within 14 days</th>
+            <th scope="col">Within 30 days</th>
+            <th scope="col">No closing date</th>
+            <th scope="col">Busiest deadline week</th>
+            <th scope="col">Total in window</th>
+          </tr>
+        </thead>
+        <tbody id="risk-body">
+          <tr><td colspan="7" class="loading">Loading risk metrics…</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <p id="count" class="count" aria-live="polite"></p>
+    <p id="skipped" class="skipped" aria-live="polite"></p>
+
+    <section id="print-area" class="print-area" aria-hidden="true">
+      <!-- Printable summary rendered by JS -->
+    </section>
+  </main>
+
+  <footer>
+    <section id="early-access" class="early-access">
+      <h2>Early access / feedback</h2>
+      <p>This is an <strong>alpha</strong> tool built for paying design partners. Numbers are measured live from the public GrantScout dataset at load time — no backend, no tracking, no invented figures.</p>
+      <p>Found a gap in this risk dashboard, or want it tuned to your funder? <a href="https://github.com/Dulabx-company/dulabx-company.github.io/issues/new?title=Feedback%3A%20Grant%20Deadline%20Risk%20Dashboard&amp;labels=feedback">leave feedback on GitHub</a>.</p>
+    </section>
+    <p class="site-links">
+      <a href="https://dulabx-company.github.io/">Dulabx</a> ·
+      <a href="https://dulabx-company.github.io/grantscout/">GrantScout</a> ·
+      <a href="https://dulabx-company.github.io/labs/">Labs</a> ·
+      <a href="https://dulabx-company.github.io/security/">Security</a>
+    </p>
+    <p class="copyright">&copy; 2026 Dulabx. All tools are free, open-source, and run on public data.</p>
+  </footer>
+
+  <p id="share-note" class="share-note" aria-live="polite"></p>
+
+  <script src="grants.js"></script>
+  <script src="risk-dashboard.js"></script>
+</body>
+</html>
