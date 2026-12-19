@@ -6,52 +6,8 @@ METHOD:PUBLISH
 X-WR-CALNAME:Dulabx Grant Deadlines — Gulf
 NAME:Dulabx Grant Deadlines — Gulf
 BEGIN:VEVENT
-UID:kfas-applied-research-grant@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:KFAS Applied Research Grants — deadline
-DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
- kfas.org.kw/research/grants/Applied-Research-Grants\nSource dataset: Grant
- Scout (Dulabx)
-URL:https://www.kfas.org.kw/research/grants/Applied-Research-Grants
-END:VEVENT
-BEGIN:VEVENT
-UID:kfas-fundamental-research-grant@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:KFAS Fundamental Research Grants — deadline
-DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
- kfas.org.kw/research/grants/Fundamental-Research-Grants\nSource dataset: G
- rantScout (Dulabx)
-URL:https://www.kfas.org.kw/research/grants/Fundamental-Research-Grants
-END:VEVENT
-BEGIN:VEVENT
-UID:kfas-policy-research-grant@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:KFAS Policy Research Grants — deadline
-DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
- kfas.org.kw/research/grants/Policy-Research-Grants\nSource dataset: GrantS
- cout (Dulabx)
-URL:https://www.kfas.org.kw/research/grants/Policy-Research-Grants
-END:VEVENT
-BEGIN:VEVENT
-UID:kfas-young-researcher-grant@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:KFAS Young Researcher Grants — deadline
-DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
- kfas.org.kw/research/grants/Young-Researcher-Grants\nSource dataset: Grant
- Scout (Dulabx)
-URL:https://www.kfas.org.kw/research/grants/Young-Researcher-Grants
-END:VEVENT
-BEGIN:VEVENT
 UID:kaust-kgfp@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270115
 DTEND;VALUE=DATE:20270116
 SUMMARY:KAUST Global Fellowship Program (KGFP) — deadline
@@ -61,7 +17,7 @@ URL:https://kgfp.kaust.edu.sa/
 END:VEVENT
 BEGIN:VEVENT
 UID:uaerep-research-grant@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270312
 DTEND;VALUE=DATE:20270313
 SUMMARY:UAEREP Research Grant — Rain Enhancement Science — deadline

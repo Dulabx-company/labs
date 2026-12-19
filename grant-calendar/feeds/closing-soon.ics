@@ -6,246 +6,8 @@ METHOD:PUBLISH
 X-WR-CALNAME:Dulabx Grant Deadlines — Closing soon (next 30 days)
 NAME:Dulabx Grant Deadlines — Closing soon (next 30 days)
 BEGIN:VEVENT
-UID:eu-horizon-eit-2025-kic-iba-entreduskills@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261214
-DTEND;VALUE=DATE:20261215
-SUMMARY:Cross-KIC EIT Entrepreneurial Education & Skills Business Plan 2026
-  — deadline
-DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
- opportunities/portal/screen/opportunities/competitive-calls-cs/48939712\nS
- ource dataset: GrantScout (Dulabx)
-URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
- pportunities/competitive-calls-cs/48939712
-END:VEVENT
-BEGIN:VEVENT
-UID:eu-horizon-widera-2025-06-era-01@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261214
-DTEND;VALUE=DATE:20261215
-SUMMARY:Rolling out the ERA Policy Agenda results — deadline
-DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
- opportunities/portal/screen/opportunities/competitive-calls-cs/48351491\nS
- ource dataset: GrantScout (Dulabx)
-URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
- pportunities/competitive-calls-cs/48351491
-END:VEVENT
-BEGIN:VEVENT
-UID:eu-digital-2022-skills-03-specialised-edu@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261214
-DTEND;VALUE=DATE:20261215
-SUMMARY:Specialised education programmes or modules in key capacity areas 
- — deadline
-DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
- opportunities/portal/screen/opportunities/competitive-calls-cs/45114064\nS
- ource dataset: GrantScout (Dulabx)
-URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
- pportunities/competitive-calls-cs/45114064
-END:VEVENT
-BEGIN:VEVENT
-UID:eu-horizon-cl6-2024-climate-01-5@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:Climate-smart use of wood in the construction sector to support the
-  New European Bauhaus — deadline
-DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
- opportunities/portal/screen/opportunities/competitive-calls-cs/45656490\nS
- ource dataset: GrantScout (Dulabx)
-URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
- pportunities/competitive-calls-cs/45656490
-END:VEVENT
-BEGIN:VEVENT
-UID:eu-isf-2026-tf2-ag-cyber-digital@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:Digital Investigations — deadline
-DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
- opportunities/portal/screen/opportunities/topic-details/ISF-2026-TF2-AG-CY
- BER-DIGITAL\nSource dataset: GrantScout (Dulabx)
-URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
- pportunities/topic-details/ISF-2026-TF2-AG-CYBER-DIGITAL
-END:VEVENT
-BEGIN:VEVENT
-UID:anr-pepr-traccs-2026@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:France 2030 PEPR Climat TRACCS 2026: climate modelling for climate 
- services (ANR) — deadline
-DESCRIPTION:French National Research Agency (ANR)\, France 2030 PEPR Climat
-  TRACCS\nhttps://anr.fr/fr/detail/call/france-2030-pepr-climat-traccs-tran
- sformer-la-modelisation-du-climat-pour-les-services-climatique/\nSource da
- taset: GrantScout (Dulabx)
-URL:https://anr.fr/fr/detail/call/france-2030-pepr-climat-traccs-transforme
- r-la-modelisation-du-climat-pour-les-services-climatique/
-END:VEVENT
-BEGIN:VEVENT
-UID:kfas-applied-research-grant@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:KFAS Applied Research Grants — deadline
-DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
- kfas.org.kw/research/grants/Applied-Research-Grants\nSource dataset: Grant
- Scout (Dulabx)
-URL:https://www.kfas.org.kw/research/grants/Applied-Research-Grants
-END:VEVENT
-BEGIN:VEVENT
-UID:kfas-fundamental-research-grant@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:KFAS Fundamental Research Grants — deadline
-DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
- kfas.org.kw/research/grants/Fundamental-Research-Grants\nSource dataset: G
- rantScout (Dulabx)
-URL:https://www.kfas.org.kw/research/grants/Fundamental-Research-Grants
-END:VEVENT
-BEGIN:VEVENT
-UID:kfas-policy-research-grant@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:KFAS Policy Research Grants — deadline
-DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
- kfas.org.kw/research/grants/Policy-Research-Grants\nSource dataset: GrantS
- cout (Dulabx)
-URL:https://www.kfas.org.kw/research/grants/Policy-Research-Grants
-END:VEVENT
-BEGIN:VEVENT
-UID:kfas-young-researcher-grant@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:KFAS Young Researcher Grants — deadline
-DESCRIPTION:Kuwait Foundation for the Advancement of Sciences\nhttps://www.
- kfas.org.kw/research/grants/Young-Researcher-Grants\nSource dataset: Grant
- Scout (Dulabx)
-URL:https://www.kfas.org.kw/research/grants/Young-Researcher-Grants
-END:VEVENT
-BEGIN:VEVENT
-UID:eu-edf-edip-p-2026-fnlc-csa-prep@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:Maturing projects for possible future European Defence Projects of 
- Common Interest and preparing their implementation roadmap — deadline
-DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
- opportunities/portal/screen/opportunities/topic-details/EDF-EDIP-P-2026-FN
- LC-CSA-PREP\nSource dataset: GrantScout (Dulabx)
-URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
- pportunities/topic-details/EDF-EDIP-P-2026-FNLC-CSA-PREP
-END:VEVENT
-BEGIN:VEVENT
-UID:ncn-opus-32-2026@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:OPUS 32 2026: NCN research projects\, including LAP/Weave cooperati
- on — deadline
-DESCRIPTION:National Science Centre (NCN)\, Poland\nhttps://www.ncn.gov.pl/
- en/ogloszenia/konkursy/opus32\nSource dataset: GrantScout (Dulabx)
-URL:https://www.ncn.gov.pl/en/ogloszenia/konkursy/opus32
-END:VEVENT
-BEGIN:VEVENT
-UID:ncn-sonata-22-2026@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:SONATA 22 2026: NCN grants for researchers 2 to 7 years after PhD 
- — deadline
-DESCRIPTION:National Science Centre (NCN)\, Poland\nhttps://www.ncn.gov.pl/
- en/ogloszenia/konkursy/sonata22\nSource dataset: GrantScout (Dulabx)
-URL:https://www.ncn.gov.pl/en/ogloszenia/konkursy/sonata22
-END:VEVENT
-BEGIN:VEVENT
-UID:nl-rvo-sopv-plastic-processors-2026@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:SOPV: Subsidy for Plastic Processors Switching to Circular Plastics
-  2026 — deadline
-DESCRIPTION:RVO.nl (Netherlands Enterprise Agency)\nhttps://www.rvo.nl/subs
- idies-financiering/sopv\nSource dataset: GrantScout (Dulabx)
-URL:https://www.rvo.nl/subsidies-financiering/sopv
-END:VEVENT
-BEGIN:VEVENT
-UID:eu-isf-2026-tf2-ag-cyber-standard@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261215
-DTEND;VALUE=DATE:20261216
-SUMMARY:Standardisation — deadline
-DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
- opportunities/portal/screen/opportunities/topic-details/ISF-2026-TF2-AG-CY
- BER-STANDARD\nSource dataset: GrantScout (Dulabx)
-URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
- pportunities/topic-details/ISF-2026-TF2-AG-CYBER-STANDARD
-END:VEVENT
-BEGIN:VEVENT
-UID:innovate-uk-uk-singapore-crd-2026@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:UK-Singapore CRD 2026 — deadline
-DESCRIPTION:Innovate UK\nhttps://www.ukri.org/opportunity/uk-singapore-crd-
- 2026/\nSource dataset: GrantScout (Dulabx)
-URL:https://www.ukri.org/opportunity/uk-singapore-crd-2026/
-END:VEVENT
-BEGIN:VEVENT
-UID:ptj-international-hydrogen-module1@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261217
-DTEND;VALUE=DATE:20261218
-SUMMARY:International hydrogen projects - Module 1 (project outlines) — d
- eadline
-DESCRIPTION:Federal Ministry of Economic Affairs and Energy (BMWE)\, via Pr
- ojekttraeger Juulich (PtJ)\nhttps://www.ptj.de/en/project-funding/internat
- ional-hydrogen-projects-bmwk-module-1\nSource dataset: GrantScout (Dulabx)
-URL:https://www.ptj.de/en/project-funding/international-hydrogen-projects-b
- mwk-module-1
-END:VEVENT
-BEGIN:VEVENT
-UID:fi-business-finland-cooperation-research-smes-2026@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261218
-DTEND;VALUE=DATE:20261219
-SUMMARY:Cooperation between research organizations and SMEs — deadline
-DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
- nding/calls/2026/call-research-organizations-and-smes/\nSource dataset: Gr
- antScout (Dulabx)
-URL:https://www.businessfinland.fi/en/services/funding/calls/2026/call-rese
- arch-organizations-and-smes/
-END:VEVENT
-BEGIN:VEVENT
-UID:fi-business-finland-china-most-joint-innovation-2026@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261218
-DTEND;VALUE=DATE:20261219
-SUMMARY:Finland-China (MOST) Joint Innovation Call 2026 — deadline
-DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
- nding/calls/2026/finland-china-call-2026/\nSource dataset: GrantScout (Dul
- abx)
-URL:https://www.businessfinland.fi/en/services/funding/calls/2026/finland-c
- hina-call-2026/
-END:VEVENT
-BEGIN:VEVENT
-UID:eu-europeaid-187897-dd-act-kg@dulabx-labs
-DTSTAMP:20261212T090628Z
-DTSTART;VALUE=DATE:20261218
-DTEND;VALUE=DATE:20261219
-SUMMARY:Support to Civil Society initiatives in the Kyrgyz Republic — dea
- dline
-DESCRIPTION:European Commission\nhttps://webgate.ec.europa.eu/prospect/exte
- rnal/publishedcalls.htm?callId=187897\nSource dataset: GrantScout (Dulabx)
-URL:https://webgate.ec.europa.eu/prospect/external/publishedcalls.htm?callI
- d=187897
-END:VEVENT
-BEGIN:VEVENT
 UID:eu-life-2025-cet-eucf@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20261221
 DTEND;VALUE=DATE:20261222
 SUMMARY:European City Facility — deadline
@@ -256,8 +18,21 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
  pportunities/competitive-calls-cs/48256791
 END:VEVENT
 BEGIN:VEVENT
+UID:it-invitalia-sviluppo-competenze-specialistiche-pmi@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:Sviluppo competenze specialistiche delle Pmi - 50% grants for speci
+ alist staff training in Southern Italy — deadline
+DESCRIPTION:Invitalia (Ministry of Enterprises and Made in Italy)\nhttps://
+ www.invitalia.it/incentivi-e-strumenti/sviluppo-competenze-specialistiche-
+ delle-pmi\nSource dataset: GrantScout (Dulabx)
+URL:https://www.invitalia.it/incentivi-e-strumenti/sviluppo-competenze-spec
+ ialistiche-delle-pmi
+END:VEVENT
+BEGIN:VEVENT
 UID:eu-euba-efsa-2026-plants-02@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20261222
 DTEND;VALUE=DATE:20261223
 SUMMARY:Database on alternatives to pesticides (emergency authorisations) 
@@ -269,8 +44,43 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
  pportunities/topic-details/EUBA-EFSA-2026-PLANTS-02
 END:VEVENT
 BEGIN:VEVENT
+UID:cz-gacr-ncn-lead-agency-2028@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261222
+DTEND;VALUE=DATE:20261223
+SUMMARY:GA CR / NCN Lead Agency call 2028: Polish-Czech projects under Weav
+ e — deadline
+DESCRIPTION:Czech Science Foundation (GA CR) with the National Science Cent
+ re Poland (NCN)\, Weave Lead Agency\nhttps://gacr.cz/vyzva-pro-podavani-po
+ lsko-ceskych-projektu-6/\nSource dataset: GrantScout (Dulabx)
+URL:https://gacr.cz/vyzva-pro-podavani-polsko-ceskych-projektu-6/
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-europeaid-187897-dd-act-kg@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261222
+DTEND;VALUE=DATE:20261223
+SUMMARY:Support to Civil Society initiatives in the Kyrgyz Republic — dea
+ dline
+DESCRIPTION:European Commission\nhttps://webgate.ec.europa.eu/prospect/publ
+ ishedcalls.htm?callId=187897\nSource dataset: GrantScout (Dulabx)
+URL:https://webgate.ec.europa.eu/prospect/publishedcalls.htm?callId=187897
+END:VEVENT
+BEGIN:VEVENT
+UID:es-cdti-innteconecta-step-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261223
+DTEND;VALUE=DATE:20261224
+SUMMARY:INNTERCONECTA STEP 2026 - cooperative company R&D in STEP technolog
+ ies — deadline
+DESCRIPTION:CDTI (Centro para el Desarrollo Tecnológico y la Innovación)\
+ , Spain\nhttps://www.cdti.es/ayudas/innterconecta-step-2026\nSource datase
+ t: GrantScout (Dulabx)
+URL:https://www.cdti.es/ayudas/innterconecta-step-2026
+END:VEVENT
+BEGIN:VEVENT
 UID:eu-crea-cult-2025-coop-ua-2@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20261228
 DTEND;VALUE=DATE:20261229
 SUMMARY:Fostering Ukrainians’ access to culture and cultural heritage —
@@ -282,8 +92,149 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
  pportunities/competitive-calls-cs/47365875
 END:VEVENT
 BEGIN:VEVENT
+UID:pt-compete2030-siid-demonstradores-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:SIID - I&D Empresarial - Demonstradores Individuais e em Copromocao
+  — deadline
+DESCRIPTION:COMPETE 2030 (Portugal 2030)\nhttps://compete2030.gov.pt/avisos
+ /siid-id-empresarial-demonstradores-individuais_mpr-2026-7/\nSource datase
+ t: GrantScout (Dulabx)
+URL:https://compete2030.gov.pt/avisos/siid-id-empresarial-demonstradores-in
+ dividuais_mpr-2026-7/
+END:VEVENT
+BEGIN:VEVENT
+UID:pl-parp-sciezka-smart-br-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:SMART Path R&D call 2026 (Sciezka SMART - nabor projektow B+R) — 
+ deadline
+DESCRIPTION:Polish Agency for Enterprise Development (PARP)\nhttps://www.pa
+ rp.gov.pl/component/grants/grants/sciezka-smart\nSource dataset: GrantScou
+ t (Dulabx)
+URL:https://www.parp.gov.pl/component/grants/grants/sciezka-smart
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-crete-innovate-startup-support@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:Support for new innovative enterprises in Crete — Innovate in Cre
+ te (ESPA Crete) — deadline
+DESCRIPTION:Region of Crete\, ESPA Programme Crete 2021-2027\nhttps://www.p
+ epkritis.gr/prosklisi/crete_1-1-2-1-%ce%b4%cf%81%ce%ac%cf%83%ce%b7-1-1-2-1
+ -%cf%85%cf%80%ce%bf%cf%83%cf%84%ce%ae%cf%81%ce%b9%ce%be%ce%b7-%ce%bd%ce%ad
+ %cf%89%ce%bd-%ce%ba%ce%b1%ce%b9%ce%bd%ce%bf%cf%84/\nSource dataset: GrantS
+ cout (Dulabx)
+URL:https://www.pepkritis.gr/prosklisi/crete_1-1-2-1-%ce%b4%cf%81%ce%ac%cf%
+ 83%ce%b7-1-1-2-1-%cf%85%cf%80%ce%bf%cf%83%cf%84%ce%ae%cf%81%ce%b9%ce%be%ce
+ %b7-%ce%bd%ce%ad%cf%89%ce%bd-%ce%ba%ce%b1%ce%b9%ce%bd%ce%bf%cf%84/
+END:VEVENT
+BEGIN:VEVENT
+UID:at-ffg-basisprogramm-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Basisprogramm 2026 (General Programme) — deadline
+DESCRIPTION:FFG — Austrian Research Promotion Agency\nhttps://www.ffg.at/
+ ausschreibung/basisprogramm-2026\nSource dataset: GrantScout (Dulabx)
+URL:https://www.ffg.at/ausschreibung/basisprogramm-2026
+END:VEVENT
+BEGIN:VEVENT
+UID:at-ffg-basisprogramm-kleinprojekt-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Basisprogramm Kleinprojekt 2026 (Small Project) — deadline
+DESCRIPTION:FFG — Austrian Research Promotion Agency\nhttps://www.ffg.at/
+ ausschreibung/basisprogramm-kleinprojekt-2026\nSource dataset: GrantScout 
+ (Dulabx)
+URL:https://www.ffg.at/ausschreibung/basisprogramm-kleinprojekt-2026
+END:VEVENT
+BEGIN:VEVENT
+UID:si-spirit-foreign-market-partnerships-2025-2028@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Partnerships for entering foreign markets 2025-2028 (JR Partnerstva
+ ) — deadline
+DESCRIPTION:SPIRIT Slovenia public agency\, under the Ministry of Economic 
+ Development and Labour (gov.si)\nhttps://www.gov.si/zbirke/javne-objave/ja
+ vni-razpis-za-spodbujanje-partnerstev-za-nastop-na-tujih-trgih-2025-2028/\
+ nSource dataset: GrantScout (Dulabx)
+URL:https://www.gov.si/zbirke/javne-objave/javni-razpis-za-spodbujanje-part
+ nerstev-za-nastop-na-tujih-trgih-2025-2028/
+END:VEVENT
+BEGIN:VEVENT
+UID:pt-compete2030-sice-inovacao-produtiva-fornecedores-inovadores@dulabx-l
+ abs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:SICE Productive Innovation — Innovative Suppliers Network (MPr-20
+ 26-8) — deadline
+DESCRIPTION:COMPETE 2030 (Portugal 2030)\nhttps://compete2030.gov.pt/avisos
+ /sice-inovacao-produtiva-rede-de-fornecedores-inovadores_mpr-2026-8/\nSour
+ ce dataset: GrantScout (Dulabx)
+URL:https://compete2030.gov.pt/avisos/sice-inovacao-produtiva-rede-de-forne
+ cedores-inovadores_mpr-2026-8/
+END:VEVENT
+BEGIN:VEVENT
+UID:pt-compete2030-sitce-descarbonizacao-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:SITCE Decarbonisation and Energy Efficiency (MPR-2026-01) — deadl
+ ine
+DESCRIPTION:COMPETE 2030 (Portugal 2030)\nhttps://compete2030.gov.pt/avisos
+ /sitce-descarbonizacao-e-eficiencia-energetica-mpr-2026-01/\nSource datase
+ t: GrantScout (Dulabx)
+URL:https://compete2030.gov.pt/avisos/sitce-descarbonizacao-e-eficiencia-en
+ ergetica-mpr-2026-01/
+END:VEVENT
+BEGIN:VEVENT
+UID:bg-bnsf-cost-cofinancing-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:BNSF-1.009: National co-financing for Bulgarian teams in COST Actio
+ ns — deadline
+DESCRIPTION:Bulgarian National Science Fund (BNSF)\, European COST Programm
+ e\nhttps://eumis2020.government.bg/en/4b47590d/ProcedureNims/Info/7e51d174
+ -a9cf-4efe-a639-c8c1d8142fde\nSource dataset: GrantScout (Dulabx)
+URL:https://eumis2020.government.bg/en/4b47590d/ProcedureNims/Info/7e51d174
+ -a9cf-4efe-a639-c8c1d8142fde
+END:VEVENT
+BEGIN:VEVENT
+UID:bg-bnsf-scientific-forums-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:BNSF-1.010: Support for international scientific forums in Bulgaria
+  — deadline
+DESCRIPTION:Bulgarian National Science Fund (BNSF)\nhttps://eumis2020.gover
+ nment.bg/en/4b47590d/ProcedureNims/Info/b04ffcf8-5acb-4813-9cf5-5c0406dc82
+ 56\nSource dataset: GrantScout (Dulabx)
+URL:https://eumis2020.government.bg/en/4b47590d/ProcedureNims/Info/b04ffcf8
+ -5acb-4813-9cf5-5c0406dc8256
+END:VEVENT
+BEGIN:VEVENT
+UID:sk-sba-company-audit-voucher-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Company audit voucher for SMEs (NPC/SBA) — deadline
+DESCRIPTION:Slovak Business Agency (SBA) via National Business Centre (NPC)
+ \nhttps://www.npc.sk/aktuality/rozvinte-svoj-biznis-s-podnikatelskym-vouch
+ erom-na-firemny-audit-0\nSource dataset: GrantScout (Dulabx)
+URL:https://www.npc.sk/aktuality/rozvinte-svoj-biznis-s-podnikatelskym-vouc
+ herom-na-firemny-audit-0
+END:VEVENT
+BEGIN:VEVENT
 UID:nl-rvo-dhi-subsidy-2026@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:DHI Subsidy Scheme (demonstration projects\, feasibility studies an
@@ -294,7 +245,7 @@ URL:https://www.rvo.nl/onderwerpen/dhi-subsidieregeling
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-euratom-2021-adhoc-iba@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Euratom-Adhoc-2021-2027 — deadline
@@ -305,8 +256,47 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
  pportunities/competitive-calls-cs/43549596
 END:VEVENT
 BEGIN:VEVENT
+UID:hr-hamagbicro-eurostars-call12-vouchers@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Expert vouchers up to 3\,350 EUR for preparing a Eurostars 3 (Call 
+ 12) application — deadline
+DESCRIPTION:HAMAG-BICRO\, Eurostars programme\nhttps://hamagbicro.hr/vaucer
+ i-do-3-350-eur-za-pripremu-eurostars-projektne-prijave-2/\nSource dataset:
+  GrantScout (Dulabx)
+URL:https://hamagbicro.hr/vauceri-do-3-350-eur-za-pripremu-eurostars-projek
+ tne-prijave-2/
+END:VEVENT
+BEGIN:VEVENT
+UID:lv-liaa-export-action-plan@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Export aid action plan (LIAA) — deadline
+DESCRIPTION:Investment and Development Agency of Latvia (LIAA)\nhttps://lia
+ a.business.gov.lv/en/support-opportunities/export-aid-action-plan\nSource 
+ dataset: GrantScout (Dulabx)
+URL:https://liaa.business.gov.lv/en/support-opportunities/export-aid-action
+ -plan
+END:VEVENT
+BEGIN:VEVENT
+UID:gr-step-defence-inhouse-training-100-plus@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:In-house Training for Employees in STEP Strategic Technologies and 
+ Defence & Security (100+ Employees) — deadline
+DESCRIPTION:GSRI\, Competitiveness Programme 2021-2027 (EKT+ co-funded)\nht
+ tps://21-27.antagonistikotita.gr/endoepicheirisiaki-katartisi-ergazomenon-
+ se-stratigikes-technologies-step-kai-tomeis-amynas-asfaleias-defence/\nSou
+ rce dataset: GrantScout (Dulabx)
+URL:https://21-27.antagonistikotita.gr/endoepicheirisiaki-katartisi-ergazom
+ enon-se-stratigikes-technologies-step-kai-tomeis-amynas-asfaleias-defence/
+END:VEVENT
+BEGIN:VEVENT
 UID:nl-rvo-innovation-credit@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Innovation Credit (Innovatiekrediet) — deadline
@@ -316,8 +306,93 @@ DESCRIPTION:Netherlands Enterprise Agency (RVO)\, Netherlands\nhttps://engl
 URL:https://english.rvo.nl/subsidies-financing/innovation-credit
 END:VEVENT
 BEGIN:VEVENT
+UID:hr-mingo-innovation-vouchers-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Innovation vouchers for SMEs worth 4.87 million EUR (apply by 31 De
+ cember 2026) — deadline
+DESCRIPTION:Ministry of Economy (MINGO)\, EU Competitiveness and Cohesion P
+ rogramme 2021-2027\nhttps://mingo.gov.hr/otvoreni-pozivi-9725/9725\nSource
+  dataset: GrantScout (Dulabx)
+URL:https://mingo.gov.hr/otvoreni-pozivi-9725/9725
+END:VEVENT
+BEGIN:VEVENT
+UID:hr-mingo-integrator-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Integrator: supply-chain integration support worth 13.87 million EU
+ R (apply by 31 December 2026) — deadline
+DESCRIPTION:Ministry of Economy (MINGO)\, EU Competitiveness and Cohesion P
+ rogramme 2021-2027\nhttps://mingo.gov.hr/otvoreni-pozivi-9725/9725\nSource
+  dataset: GrantScout (Dulabx)
+URL:https://mingo.gov.hr/otvoreni-pozivi-9725/9725
+END:VEVENT
+BEGIN:VEVENT
+UID:de-invest-wagniskapital@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:INVEST – Zuschuss für Wagniskapital (venture capital grant for b
+ usiness angels) — deadline
+DESCRIPTION:German Federal Ministry for Economic Affairs and Energy (BMWE) 
+ — INVEST via BAFA\nhttps://www.foerderdatenbank.de/FDB/Content/DE/Foerde
+ rprogramm/Bund/BAFA/invest-zuschuss-fuer-wagniskapital.html\nSource datase
+ t: GrantScout (Dulabx)
+URL:https://www.foerderdatenbank.de/FDB/Content/DE/Foerderprogramm/Bund/BAF
+ A/invest-zuschuss-fuer-wagniskapital.html
+END:VEVENT
+BEGIN:VEVENT
+UID:lt-liaa-invest-rd-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:INVEST R&D 2026 (No. 02-130-K) — deadline
+DESCRIPTION:Innovation Agency under the Ministry of the Economy and Innovat
+ ion (Inovacijų agentūra)\nhttps://esinvesticijos.lt/kvietimai/invest-rd-
+ 2026\nSource dataset: GrantScout (Dulabx)
+URL:https://esinvesticijos.lt/kvietimai/invest-rd-2026
+END:VEVENT
+BEGIN:VEVENT
+UID:hr-hrzz-ipde-2026-12-weave-germany@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:IPDE-2026-12: German-Croatian bilateral research projects (Weave) 
+ — deadline
+DESCRIPTION:Croatian Science Foundation (HRZZ) with the German Research Fou
+ ndation (DFG)\, Weave instrument\nhttps://hrzz.hr/prijava/otvoreni-natjeca
+ ji/\nSource dataset: GrantScout (Dulabx)
+URL:https://hrzz.hr/prijava/otvoreni-natjecaji/
+END:VEVENT
+BEGIN:VEVENT
+UID:lt-mokslo-debesis-eosc-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Mokslo debesis (Science Cloud / EOSC-LT) — deadline
+DESCRIPTION:Research Council of Lithuania (Lietuvos mokslo taryba) via the 
+ Central Project Management Agency\nhttps://esinvesticijos.lt/kvietimai/mok
+ slo-debesis-1\nSource dataset: GrantScout (Dulabx)
+URL:https://esinvesticijos.lt/kvietimai/mokslo-debesis-1
+END:VEVENT
+BEGIN:VEVENT
+UID:hu-ginop-plusz-145-25-national-champions-combined-loan@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:National Champions combined loan (GINOP Plusz-1.4.5-25) — deadlin
+ e
+DESCRIPTION:Hungarian Development Bank (MFB)\, Széchenyi Plan Plus\nhttps:
+ //www.mfb.hu/backend/documents/MFB_Nemzeti_Bajnokok_termeklap_A4_20260409_
+ 2.pdf\nSource dataset: GrantScout (Dulabx)
+URL:https://www.mfb.hu/backend/documents/MFB_Nemzeti_Bajnokok_termeklap_A4_
+ 20260409_2.pdf
+END:VEVENT
+BEGIN:VEVENT
 UID:eu-horizon-ju-cbe-2024-csa-01@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:New forms of cooperation in agriculture and the forest-based sector
@@ -329,8 +404,21 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
  pportunities/competitive-calls-cs/46908840
 END:VEVENT
 BEGIN:VEVENT
+UID:lv-liaa-international-sports-events-exhibitions@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Organisation of international sports events and exhibitions in Latv
+ ia (LIAA) — deadline
+DESCRIPTION:Investment and Development Agency of Latvia (LIAA)\nhttps://lia
+ a.business.gov.lv/en/support-opportunities/organisation-international-spor
+ ts-events-exhibitions\nSource dataset: GrantScout (Dulabx)
+URL:https://liaa.business.gov.lv/en/support-opportunities/organisation-inte
+ rnational-sports-events-exhibitions
+END:VEVENT
+BEGIN:VEVENT
 UID:nl-rvo-proof-of-concept-funding@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:Proof-of-concept Funding (VFF) — deadline
@@ -340,8 +428,34 @@ DESCRIPTION:Netherlands Enterprise Agency (RVO)\, Netherlands\nhttps://engl
 URL:https://english.rvo.nl/subsidies-financing/proof-concept-funding
 END:VEVENT
 BEGIN:VEVENT
+UID:se-tillvaxtverket-regional-investment-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:Regionalt investeringsstöd (Regional investment support) — deadl
+ ine
+DESCRIPTION:Tillväxtverket (Swedish Agency for Economic and Regional Growt
+ h)\nhttps://tillvaxtverket.se/tillvaxtverket/sokfinansiering/utlysningar/f
+ astautlysningar/regionaltinvesteringsstod.3519.html\nSource dataset: Grant
+ Scout (Dulabx)
+URL:https://tillvaxtverket.se/tillvaxtverket/sokfinansiering/utlysningar/fa
+ stautlysningar/regionaltinvesteringsstod.3519.html
+END:VEVENT
+BEGIN:VEVENT
+UID:hr-mingo-s3-process-innovation-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:S3 process innovation support for manufacturing SMEs worth 17.19 mi
+ llion EUR (apply by 31 December 2026) — deadline
+DESCRIPTION:Ministry of Economy (MINGO)\, EU Competitiveness and Cohesion P
+ rogramme 2021-2027\nhttps://mingo.gov.hr/otvoreni-pozivi-9725/9725\nSource
+  dataset: GrantScout (Dulabx)
+URL:https://mingo.gov.hr/otvoreni-pozivi-9725/9725
+END:VEVENT
+BEGIN:VEVENT
 UID:anr-srsei-2026@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:SRSEI 2026: Setting up European or International Scientific Network
@@ -354,7 +468,7 @@ URL:https://anr.fr/en/call-for-proposals-details/call/setting-up-european-o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-cl4-2025-03-data-11@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270103
 DTEND;VALUE=DATE:20270104
 SUMMARY:Open Internet Stack: development of technological commons/open-sour
@@ -366,8 +480,58 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
  pportunities/competitive-calls-cs/48400841
 END:VEVENT
 BEGIN:VEVENT
+UID:pt-compete2030-step-idi-digital-biotech-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:STEP - I&D&I Empresarial | Digital e Biotecnologia — deadline
+DESCRIPTION:COMPETE 2030 (Portugal 2030)\nhttps://compete2030.gov.pt/avisos
+ /step-idi-empresarial-digital-e-biotecnologia_mpr-2026-9/\nSource dataset:
+  GrantScout (Dulabx)
+URL:https://compete2030.gov.pt/avisos/step-idi-empresarial-digital-e-biotec
+ nologia_mpr-2026-9/
+END:VEVENT
+BEGIN:VEVENT
+UID:pt-compete2030-step-idi-energia-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:STEP - I&D&I Empresarial | Energia — deadline
+DESCRIPTION:COMPETE 2030 (Portugal 2030)\nhttps://compete2030.gov.pt/avisos
+ /step-idi-empresarial-energia_compete2030-2026-11/\nSource dataset: GrantS
+ cout (Dulabx)
+URL:https://compete2030.gov.pt/avisos/step-idi-empresarial-energia_compete2
+ 030-2026-11/
+END:VEVENT
+BEGIN:VEVENT
+UID:pt-compete2030-step-inovprod-energia-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:STEP - Inovacao Produtiva - Energia — deadline
+DESCRIPTION:COMPETE 2030 (Portugal 2030)\nhttps://compete2030.gov.pt/avisos
+ /step-inovacao-produtiva_energia_compete2030-2026-12/\nSource dataset: Gra
+ ntScout (Dulabx)
+URL:https://compete2030.gov.pt/avisos/step-inovacao-produtiva_energia_compe
+ te2030-2026-12/
+END:VEVENT
+BEGIN:VEVENT
+UID:pt-compete2030-step-inovacao-produtiva-digital-biotecnologia@dulabx-lab
+ s
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:STEP Productive Innovation — Digital and Biotechnology (MPr-2026-
+ 10) — deadline
+DESCRIPTION:COMPETE 2030 (Portugal 2030)\nhttps://compete2030.gov.pt/avisos
+ /step-inovacao-produtiva-digital-e-biotecnologia_mpr-2026-10/\nSource data
+ set: GrantScout (Dulabx)
+URL:https://compete2030.gov.pt/avisos/step-inovacao-produtiva-digital-e-bio
+ tecnologia_mpr-2026-10/
+END:VEVENT
+BEGIN:VEVENT
 UID:eu-horizon-eit-2025-kic-iba-f@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
 SUMMARY:EITFOOD Business Plan 2026 — deadline
@@ -379,7 +543,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-eie-2027-02-connect-01@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
 SUMMARY:European Startup and Scaleup Hubs pilot — deadline
@@ -391,7 +555,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:dk-innofond-european-startup-scaleup-hubs-pilot@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
 SUMMARY:European Startup and Scaleup Hubs Pilot — deadline
@@ -402,8 +566,56 @@ URL:https://danmarksinnovationsfond.dk/en/calls/european-startup-and-scaleu
  p-hubs-pilot/
 END:VEVENT
 BEGIN:VEVENT
+UID:pl-parp-start-ups-are-us-it-ict-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Start-ups Are Us - IT/ICT sector bilateral programmes for startups 
+ — deadline
+DESCRIPTION:Polish Agency for Enterprise Development (PARP)\nhttps://www.pa
+ rp.gov.pl/component/grants/grants/start-ups-are-us---branza-it-ict\nSource
+  dataset: GrantScout (Dulabx)
+URL:https://www.parp.gov.pl/component/grants/grants/start-ups-are-us---bran
+ za-it-ict
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-ucpm-2027-response-iba@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:UCPM response emergency actions — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/UCPM-2027-RESPONSE
+ -IBA\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/UCPM-2027-RESPONSE-IBA
+END:VEVENT
+BEGIN:VEVENT
+UID:sk-sba-circular-diagnostics-voucher-2027@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:Circular economy individual consultancy and diagnostics voucher (NP
+ C/SBA) — deadline
+DESCRIPTION:Slovak Business Agency (NPC)\nhttps://www.npc.sk/media/Vyzva_Vo
+ ucher_IPDOH.pdf\nSource dataset: GrantScout (Dulabx)
+URL:https://www.npc.sk/media/Vyzva_Voucher_IPDOH.pdf
+END:VEVENT
+BEGIN:VEVENT
+UID:sk-sba-circular-economy-voucher-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:Circular economy voucher for SMEs (NPC/SBA) — deadline
+DESCRIPTION:Slovak Business Agency (SBA) via National Business Centre (NPC)
+ \nhttps://www.npc.sk/aktuality/vyzva-prejdite-na-obehove-hospodarstvo-vo-s
+ vojom-podniku-1\nSource dataset: GrantScout (Dulabx)
+URL:https://www.npc.sk/aktuality/vyzva-prejdite-na-obehove-hospodarstvo-vo-
+ svojom-podniku-1
+END:VEVENT
+BEGIN:VEVENT
 UID:eu-digital-eccc-2024-deploy-cyber-07-largeoper@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 SUMMARY:Preparedness Support and Mutual Assistance\, Targeting Larger Indus
@@ -416,7 +628,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-ed-2026-czechia-fpa@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:Selection of partners to carry out EUROPE DIRECT activities in CZEC
@@ -429,7 +641,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-pppa-sport-2026-emergency-youth@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:Sport Supports - emergency sport actions for youth — deadline
@@ -441,7 +653,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:fi-rcf-nih-joint-call-2027@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:2026 RCF–NIH joint call 2027: thematic areas of Finnish Research 
@@ -455,8 +667,22 @@ URL:https://www.aka.fi/en/research-funding/apply-for-funding/calls-for-appl
  -finnish-research-flagships/
 END:VEVENT
 BEGIN:VEVENT
+UID:pt-restore-centro2030-2026-29@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Centro 2030 RESTORE: productive capacity recovery after rural fires
+  (CENTRO2030-2026-29) — deadline
+DESCRIPTION:Centro 2030 (CCDR Centro) / Portugal 2030\nhttps://portugal2030
+ .pt/2026/12/11/apoio-a-reposicao-das-capacidades-produtivas-e-competitivid
+ ade-das-empresas-nas-regioes-norte-e-centro/\nSource dataset: GrantScout (
+ Dulabx)
+URL:https://portugal2030.pt/2026/12/11/apoio-a-reposicao-das-capacidades-pr
+ odutivas-e-competitividade-das-empresas-nas-regioes-norte-e-centro/
+END:VEVENT
+BEGIN:VEVENT
 UID:eu-horizon-cl4-2024-human-03-04@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Facilitate the engagement in global ICT standardisation development
@@ -468,8 +694,48 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
  pportunities/competitive-calls-cs/46950864
 END:VEVENT
 BEGIN:VEVENT
+UID:lv-liaa-xponential-miami-stand-2027@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:Latvia's national stand at XPONENTIAL 2027 (Miami Beach) — deadli
+ ne
+DESCRIPTION:Latvian Investment and Development Agency (LIAA)\nhttps://liaa.
+ business.gov.lv/en/event/latvias-national-stand-xponential-2027-exhibition
+ \nSource dataset: GrantScout (Dulabx)
+URL:https://liaa.business.gov.lv/en/event/latvias-national-stand-xponential
+ -2027-exhibition
+END:VEVENT
+BEGIN:VEVENT
+UID:pt-compete2030-siac-descarbonizacao-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:SIAC Decarbonisation — collective actions (COMPETE2030-2026-15) 
+ — deadline
+DESCRIPTION:COMPETE 2030 (Portugal 2030)\nhttps://compete2030.gov.pt/avisos
+ /siac-descarbonizacao_compete2030-2026-15/\nSource dataset: GrantScout (Du
+ labx)
+URL:https://compete2030.gov.pt/avisos/siac-descarbonizacao_compete2030-2026
+ -15/
+END:VEVENT
+BEGIN:VEVENT
+UID:bg-bnsf-rch-call-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:BNSF-1.030: Resilient Cultural Heritage partnership Call 2026 — d
+ eadline
+DESCRIPTION:Bulgarian National Science Fund (BNSF)\, European Partnership f
+ or Resilient Cultural Heritage\nhttps://eumis2020.government.bg/en/4b47590
+ d/ProcedureNims/Info/a056f689-3d67-4d06-a989-1c86789ebf37\nSource dataset:
+  GrantScout (Dulabx)
+URL:https://eumis2020.government.bg/en/4b47590d/ProcedureNims/Info/a056f689
+ -3d67-4d06-a989-1c86789ebf37
+END:VEVENT
+BEGIN:VEVENT
 UID:eu-horizon-cl2-2025-03-heritage-01@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Co-funded European partnership for Resilient Cultural Heritage — 
@@ -482,7 +748,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-edf-2025-da-si-ground-damm@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Drone-based affordable mass munitions — deadline
@@ -494,7 +760,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:fi-rcf-cultural-heritage-jtc-2027@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:European Partnership for Resilient Cultural Heritage – Joint Tran
@@ -511,9 +777,33 @@ URL:https://www.aka.fi/en/research-funding/apply-for-funding/calls-for-appl
  l-heritage
 END:VEVENT
 BEGIN:VEVENT
+UID:lv-liaa-filming-foreign-films@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Filming of Foreign Films in Latvia (LIAA) — deadline
+DESCRIPTION:Investment and Development Agency of Latvia (LIAA)\nhttps://lia
+ a.business.gov.lv/en/support-opportunities/filming-foreign-films-latvia\nS
+ ource dataset: GrantScout (Dulabx)
+URL:https://liaa.business.gov.lv/en/support-opportunities/filming-foreign-f
+ ilms-latvia
+END:VEVENT
+BEGIN:VEVENT
+UID:lv-liaa-major-event-2027@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Organisation of a major event in Latvia (LIAA) — deadline
+DESCRIPTION:Investment and Development Agency of Latvia (LIAA)\nhttps://lia
+ a.business.gov.lv/en/support-opportunities/organisation-major-event-latvia
+ \nSource dataset: GrantScout (Dulabx)
+URL:https://liaa.business.gov.lv/en/support-opportunities/organisation-majo
+ r-event-latvia
+END:VEVENT
+BEGIN:VEVENT
 UID:research-ireland-resilient-cultural-heritage-partnership-2027@dulabx-la
  bs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Resilient Cultural Heritage Partnership Joint Transnational Call 20
@@ -524,8 +814,22 @@ DESCRIPTION:Research Ireland (with the EU Heritage Research Hub)\nhttps://w
 URL:https://www.researchireland.ie/funding/resilient-cultural-heritage/
 END:VEVENT
 BEGIN:VEVENT
+UID:ee-etag-rch-2027@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:Resilient Cultural Heritage Partnership: first joint transnational 
+ call 2027 (ETAG) — deadline
+DESCRIPTION:Estonian Research Council (ETAG)\, European Partnership for Res
+ ilient Cultural Heritage (RCH)\nhttps://etag.ee/en/news/the-resilient-cult
+ ural-heritage-partnership-has-launched-its-first-joint-transnational-call/
+ \nSource dataset: GrantScout (Dulabx)
+URL:https://etag.ee/en/news/the-resilient-cultural-heritage-partnership-has
+ -launched-its-first-joint-transnational-call/
+END:VEVENT
+BEGIN:VEVENT
 UID:eu-europeaid-187968-dd-act-me@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Support to the regulation of the financial services — deadline
@@ -537,7 +841,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-europeaid-187909-dd-act-cg@dulabx-labs
-DTSTAMP:20261212T090628Z
+DTSTAMP:20261219T105350Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Une société civile engagée pour des villes résilientes et inclu
@@ -546,5 +850,641 @@ SUMMARY:Une société civile engagée pour des villes résilientes et inclu
 DESCRIPTION:European Commission\nhttps://webgate.ec.europa.eu/prospect/publ
  ishedcalls.htm?callId=187909\nSource dataset: GrantScout (Dulabx)
 URL:https://webgate.ec.europa.eu/prospect/publishedcalls.htm?callId=187909
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-chips-ju-eurocdp-chip-design-smes@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Chips JU/EuroCDP – Chip Design and Prototyping Support for SMEs 
+ — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/chips-ju-eurocdp-support-for-chip-design-and-prototypes-for-smes/\nS
+ ource dataset: GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/chips-ju-eurocdp-support-fo
+ r-chip-design-and-prototypes-for-smes/
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-erc-2027-cog@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:ERC Consolidator Grant — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/ERC-2027-COG\nSour
+ ce dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/ERC-2027-COG
+END:VEVENT
+BEGIN:VEVENT
+UID:erc-consolidator-grant-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:ERC Consolidator Grant 2026–2027 — deadline
+DESCRIPTION:European Research Council\nhttps://erc.europa.eu/apply-grant/co
+ nsolidator-grant\nSource dataset: GrantScout (Dulabx)
+URL:https://erc.europa.eu/apply-grant/consolidator-grant
+END:VEVENT
+BEGIN:VEVENT
+UID:be-fnrs-cq-2027@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:FNRS Research Associate (Chercheuse qualifiée/Chercheur qualifié 
+ - CQ) 2027 — deadline
+DESCRIPTION:Fonds de la Recherche Scientifique - FNRS (F.R.S.-FNRS)\nhttps:
+ //www.frs-fnrs.be/en/fundings/research-associate-chercheuse-qualifieecherc
+ heur-qualifie-cq-2027\nSource dataset: GrantScout (Dulabx)
+URL:https://www.frs-fnrs.be/en/fundings/research-associate-chercheuse-quali
+ fieechercheur-qualifie-cq-2027
+END:VEVENT
+BEGIN:VEVENT
+UID:se-vinnova-innovative-startups-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Innovative Startups 2026 — deadline
+DESCRIPTION:Vinnova (Swedish Innovation Agency)\nhttps://www.vinnova.se/en/
+ calls-for-proposals/innovative-startups/innovative-startups-2026\nSource d
+ ataset: GrantScout (Dulabx)
+URL:https://www.vinnova.se/en/calls-for-proposals/innovative-startups/innov
+ ative-startups-2026
+END:VEVENT
+BEGIN:VEVENT
+UID:dk-innofond-small-green-tdu-facilities-2027@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:Small-scale green test\, demonstration and development facilities 
+ — deadline
+DESCRIPTION:Innovation Fund Denmark\nhttps://danmarksinnovationsfond.dk/en/
+ calls/small-scale-green-test-demonstration-and-development-facilities/\nSo
+ urce dataset: GrantScout (Dulabx)
+URL:https://danmarksinnovationsfond.dk/en/calls/small-scale-green-test-demo
+ nstration-and-development-facilities/
+END:VEVENT
+BEGIN:VEVENT
+UID:ukri-compute-roadmap-community-centres@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270113
+SUMMARY:UK Compute Roadmap — Community Centres of Excellence — deadline
+DESCRIPTION:UK Research and Innovation\nhttps://www.ukri.org/opportunity/uk
+ -compute-roadmap-community-centres-of-excellence\nSource dataset: GrantSco
+ ut (Dulabx)
+URL:https://www.ukri.org/opportunity/uk-compute-roadmap-community-centres-o
+ f-excellence
+END:VEVENT
+BEGIN:VEVENT
+UID:bg-bnsf-futurefoods-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:BNSF-1.029: FutureFoodS Call 2026 - sustainable food systems — de
+ adline
+DESCRIPTION:Bulgarian National Science Fund (BNSF)\, European Partnership F
+ utureFoodS\nhttps://eumis2020.government.bg/en/4b47590d/ProcedureNims/Info
+ /28d4c929-4d7f-422c-9bc7-00b9b98daa48\nSource dataset: GrantScout (Dulabx)
+URL:https://eumis2020.government.bg/en/4b47590d/ProcedureNims/Info/28d4c929
+ -4d7f-422c-9bc7-00b9b98daa48
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-miss-2026-07-cross-04@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:Demonstrating place-based experimentation and innovation spaces as 
+ enabling environments for scaling EU Missions — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/HORIZON-MISS-2026-
+ 07-CROSS-04\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/HORIZON-MISS-2026-07-CROSS-04
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-eit-2025-kic-iba-h@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:EITHEALTH Business Plan 2026 — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/competitive-calls-cs/48939726\nS
+ ource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/competitive-calls-cs/48939726
+END:VEVENT
+BEGIN:VEVENT
+UID:se-vinnova-futurefoods-call-3-2027@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:European collaborations for sustainable food systems — FutureFood
+ S call 3 — deadline
+DESCRIPTION:Vinnova (Swedish Innovation Agency)\nhttps://www.vinnova.se/en/
+ calls-for-proposals/partnership-futurefoods/european-collaborations-for-su
+ stainable-2026-03975\nSource dataset: GrantScout (Dulabx)
+URL:https://www.vinnova.se/en/calls-for-proposals/partnership-futurefoods/e
+ uropean-collaborations-for-sustainable-2026-03975
+END:VEVENT
+BEGIN:VEVENT
+UID:fi-business-finland-futurefoods-call-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:European Partnership for a Sustainable Future of Food Systems – C
+ all for Proposals 2026 (FutureFoodS) — deadline
+DESCRIPTION:Business Finland\nhttps://www.businessfinland.fi/en/services/fu
+ nding/calls/2026/european-partnership-for-a-sustainable-future-of-food-sys
+ tems-funding-call-2026/\nSource dataset: GrantScout (Dulabx)
+URL:https://www.businessfinland.fi/en/services/funding/calls/2026/european-
+ partnership-for-a-sustainable-future-of-food-systems-funding-call-2026/
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-cl6-2023-farm2fork-01-9@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:European partnership on sustainable food systems for people\, plane
+ t and climate — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/competitive-calls-cs/45652931\nS
+ ource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/competitive-calls-cs/45652931
+END:VEVENT
+BEGIN:VEVENT
+UID:pt-futurefoods-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:FutureFoodS 2026 call — sustainable food systems (GETS) — deadl
+ ine
+DESCRIPTION:FCT as FutureFoodS partner (European Partnership for a Sustaina
+ ble Future of Food Systems)\nhttps://www.fct.pt/concursos/concurso-2026-da
+ -parceria-europeia-futurefoods\nSource dataset: GrantScout (Dulabx)
+URL:https://www.fct.pt/concursos/concurso-2026-da-parceria-europeia-futuref
+ oods
+END:VEVENT
+BEGIN:VEVENT
+UID:es-cdti-futurefoods-3rd@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:FutureFoodS European Partnership - 3rd call GETS (sustainable food 
+ systems) — deadline
+DESCRIPTION:FutureFoodS European Partnership (Horizon Europe)\; CDTI funds 
+ Spanish companies\nhttps://www.cdti.es/noticias/abierta-tercera-convocator
+ ia-partenariado-europeo-futurefoods-sistemas-alimentarios-sostenibles-cdti
+ -innovacion\nSource dataset: GrantScout (Dulabx)
+URL:https://www.cdti.es/noticias/abierta-tercera-convocatoria-partenariado-
+ europeo-futurefoods-sistemas-alimentarios-sostenibles-cdti-innovacion
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-eit-2025-kic-iba-hei@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:Higher Education Initiative Business Plan 2026 — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/competitive-calls-cs/48939733\nS
+ ource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/competitive-calls-cs/48939733
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-imreg-2026-infome@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270113
+DTEND;VALUE=DATE:20270114
+SUMMARY:Information measures for the EU Cohesion policy for 2026 — deadli
+ ne
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/IMREG-2026-INFOME\
+ nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/IMREG-2026-INFOME
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-nature-2027-02-01@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Assessing direct and indirect drivers of biodiversity decline of in
+ vertebrates — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/HORIZON-NATURE-202
+ 7-02-01\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/HORIZON-NATURE-2027-02-01
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-nature-2027-01-02@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Better understanding\, anticipating and addressing the biod
+ iversity benefits and impacts of the clean and digital industries — dead
+ line
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/HORIZON-NATURE-202
+ 7-01-02\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/HORIZON-NATURE-2027-01-02
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-digital-eccc-2027-deploy-cyber-11-coordprep@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Coordinated preparedness testing and other preparedness actions —
+  deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/DIGITAL-ECCC-2027-
+ DEPLOY-CYBER-11-COORDPREP\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/DIGITAL-ECCC-2027-DEPLOY-CYBER-11-COORDPREP
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-nature-2027-02-05@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Cost-effective biodiversity monitoring for EU policies — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/HORIZON-NATURE-202
+ 7-02-05\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/HORIZON-NATURE-2027-02-05
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-digital-eccc-2027-deploy-cyber-11-cyberai@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Cybersecure tools\, technologies and services relying on AI — dea
+ dline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/DIGITAL-ECCC-2027-
+ DEPLOY-CYBER-11-CYBERAI\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/DIGITAL-ECCC-2027-DEPLOY-CYBER-11-CYBERAI
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-digital-eccc-2027-deploy-cyber-11-dualuse@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Dual-use technologies — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/DIGITAL-ECCC-2027-
+ DEPLOY-CYBER-11-DUALUSE\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/DIGITAL-ECCC-2027-DEPLOY-CYBER-11-DUALUSE
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-digital-eccc-2027-deploy-cyber-11-ncc@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Enhancing the NCC Network — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/DIGITAL-ECCC-2027-
+ DEPLOY-CYBER-11-NCC\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/DIGITAL-ECCC-2027-DEPLOY-CYBER-11-NCC
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-hlth-2022-disease-03-01@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:European partnership fostering a European Research Area (ERA) for h
+ ealth research — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/competitive-calls-cs/43971674\nS
+ ource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/competitive-calls-cs/43971674
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-nature-2027-02-04@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Innovative solutions to fight wildlife trafficking and to reduce in
+ vasion of invasive alien species — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/HORIZON-NATURE-202
+ 7-02-04\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/HORIZON-NATURE-2027-02-04
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-crea-media-2027-innovbusmod@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Innovative tools and business models — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/CREA-MEDIA-2027-IN
+ NOVBUSMOD\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/CREA-MEDIA-2027-INNOVBUSMOD
+END:VEVENT
+BEGIN:VEVENT
+UID:dfg-jst-2026-energy@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:JST-DFG 2026: Japan-Germany joint call on next-generation energy te
+ chnologies — deadline
+DESCRIPTION:Deutsche Forschungsgemeinschaft (DFG) and Japan Science and Tec
+ hnology Agency (JST)\nhttps://www.dfg.de/de/aktuelles/neuigkeiten-themen/i
+ nfo-wissenschaft/2026/ifw-26-86\nSource dataset: GrantScout (Dulabx)
+URL:https://www.dfg.de/de/aktuelles/neuigkeiten-themen/info-wissenschaft/20
+ 26/ifw-26-86
+END:VEVENT
+BEGIN:VEVENT
+UID:lv-liaa-money2020-europe-stand-2027@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Latvia's national stand at Money20/20 Europe 2027 (Amsterdam) — d
+ eadline
+DESCRIPTION:Latvian Investment and Development Agency (LIAA)\nhttps://liaa.
+ business.gov.lv/en/event/latvias-national-stand-money2020-europe-exhibitio
+ n\nSource dataset: GrantScout (Dulabx)
+URL:https://liaa.business.gov.lv/en/event/latvias-national-stand-money2020-
+ europe-exhibition
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-nature-2027-02-02@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Living labs co-creating solutions for the restoration of ecosystems
+  addressing implementation bottlenecks and improving resilience to risks 
+ — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/HORIZON-NATURE-202
+ 7-02-02\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/HORIZON-NATURE-2027-02-02
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-nature-2027-02-03@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Networking to scale up living labs for nature restoration solutions
+  and to address bottlenecks to implementation — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/HORIZON-NATURE-202
+ 7-02-03\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/HORIZON-NATURE-2027-02-03
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-cl4-2024-data-01-03@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Piloting emerging Smart IoT Platforms and decentralized intelligenc
+ e (IA) — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/competitive-calls-cs/45703720\nS
+ ource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/competitive-calls-cs/45703720
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-digital-eccc-2027-deploy-cyber-11-regcabh@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Regional Cable Hubs — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/DIGITAL-ECCC-2027-
+ DEPLOY-CYBER-11-REGCABH\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/DIGITAL-ECCC-2027-DEPLOY-CYBER-11-REGCABH
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-digital-eccc-2027-deploy-cyber-11-ai4sme@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Strengthening cybersecurity capacities of European SMEs  with cyber
+ secure AI-powered solutions — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/DIGITAL-ECCC-2027-
+ DEPLOY-CYBER-11-AI4SME\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/DIGITAL-ECCC-2027-DEPLOY-CYBER-11-AI4SME
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-digital-eccc-2027-deploy-cyber-11-euleg@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Strengthening EU cybersecurity capacities & capabilities in line wi
+ th legislative requirements — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/DIGITAL-ECCC-2027-
+ DEPLOY-CYBER-11-EULEG\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/DIGITAL-ECCC-2027-DEPLOY-CYBER-11-EULEG
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-nature-2027-01-03@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Systemic approaches to accelerate transformative change for biodive
+ rsity — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/HORIZON-NATURE-202
+ 7-01-03\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/HORIZON-NATURE-2027-01-03
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-nature-2027-01-01@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Understanding the nature and the extent of the effects of PFAS on b
+ iodiversity and ecosystem services — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/topic-details/HORIZON-NATURE-202
+ 7-01-01\nSource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/topic-details/HORIZON-NATURE-2027-01-01
+END:VEVENT
+BEGIN:VEVENT
+UID:es-cdti-chineka-8th@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:8th CHINEKA Spain-China call for bilateral industrial R&D projects 
+ — deadline
+DESCRIPTION:CDTI\, Spain & MOST (DIC)\, China\nhttps://www.cdti.es/8a-llama
+ da-espana-china-para-proyectos-bilaterales-de-id\nSource dataset: GrantSco
+ ut (Dulabx)
+URL:https://www.cdti.es/8a-llamada-espana-china-para-proyectos-bilaterales-
+ de-id
+END:VEVENT
+BEGIN:VEVENT
+UID:hu-2026-122-tet-bilateral-st-cooperation@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:Bilateral science and technology cooperation 2026 (2026-1.2.2-TÉT)
+  — deadline
+DESCRIPTION:National Research\, Development and Innovation Office (NKFIH)\,
+  NRDI Fund\nhttps://nkfih.gov.hu/english/nrdi-fund/bilateral-science-and-t
+ echnology-cooperation-2026-122-tet/call-for-proposals\nSource dataset: Gra
+ ntScout (Dulabx)
+URL:https://nkfih.gov.hu/english/nrdi-fund/bilateral-science-and-technology
+ -cooperation-2026-122-tet/call-for-proposals
+END:VEVENT
+BEGIN:VEVENT
+UID:es-cdti-chineka-plus-pilot@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:CHINEKA+ pilot line - strategic Spain-China flagship R&D projects 
+ — deadline
+DESCRIPTION:CDTI\, Spain & MOST (DIC)\, China\nhttps://www.cdti.es/llamada-
+ piloto-espana-china-para-proyectos-estrategicos-de-id-chineka\nSource data
+ set: GrantScout (Dulabx)
+URL:https://www.cdti.es/llamada-piloto-espana-china-para-proyectos-estrateg
+ icos-de-id-chineka
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-europeaid-187670-dd-act-multi@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:Cross-border Programme North Macedonia - Albania under the Instrume
+ nt of Pre-accession Assistance (IPA III) allocations for 2024 — deadline
+DESCRIPTION:European Commission\nhttps://webgate.ec.europa.eu/prospect/exte
+ rnal/publishedcalls.htm?callId=187670\nSource dataset: GrantScout (Dulabx)
+URL:https://webgate.ec.europa.eu/prospect/external/publishedcalls.htm?callI
+ d=187670
+END:VEVENT
+BEGIN:VEVENT
+UID:fr-france2030-6g-standardisation-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:France 2030 — 6G standardisation ecosystem call — deadline
+DESCRIPTION:Direction générale des Entreprises and Secrétariat général
+  pour l'investissement (France 2030)\, operated by Bpifrance\nhttps://pres
+ se.economie.gouv.fr/france-2030-le-gouvernement-lance-un-appel-a-projets-p
+ our-lecosysteme-francais-autour-de-la-standardisation-6g/\nSource dataset:
+  GrantScout (Dulabx)
+URL:https://presse.economie.gouv.fr/france-2030-le-gouvernement-lance-un-ap
+ pel-a-projets-pour-lecosysteme-francais-autour-de-la-standardisation-6g/
+END:VEVENT
+BEGIN:VEVENT
+UID:innovate-uk-icure-exploit-2027-2029@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:ICURe Exploit 2027–2029 — deadline
+DESCRIPTION:Innovate UK\nhttps://www.ukri.org/opportunity/icure-exploit-202
+ 7-to-2029/\nSource dataset: GrantScout (Dulabx)
+URL:https://www.ukri.org/opportunity/icure-exploit-2027-to-2029/
+END:VEVENT
+BEGIN:VEVENT
+UID:kaust-kgfp@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:KAUST Global Fellowship Program (KGFP) — deadline
+DESCRIPTION:King Abdullah University of Science and Technology (KAUST)\nhtt
+ ps://kgfp.kaust.edu.sa/\nSource dataset: GrantScout (Dulabx)
+URL:https://kgfp.kaust.edu.sa/
+END:VEVENT
+BEGIN:VEVENT
+UID:sk-mh-step-industrial-research-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:STEP industrial research and experimental development (PSK-MH-013-2
+ 026-DV-EFRR) — deadline
+DESCRIPTION:Ministry of Economy of the Slovak Republic (MH SR)\, Programme 
+ Slovakia\nhttps://www.mhsr.sk/eu-a-fondy/eurofondy/programove-obdobie-2021
+ -2027/vyzvy/vyhlasene-vyzvy/vyzva-step-psk-13-vyskum-vyvoj\nSource dataset
+ : GrantScout (Dulabx)
+URL:https://www.mhsr.sk/eu-a-fondy/eurofondy/programove-obdobie-2021-2027/v
+ yzvy/vyhlasene-vyzvy/vyzva-step-psk-13-vyskum-vyvoj
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-horizon-eit-2025-kic-iba-inbc@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:Cross KIC EIT Innovation & Business Creation Business Plan 2026 —
+  deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/competitive-calls-cs/48939740\nS
+ ource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/competitive-calls-cs/48939740
+END:VEVENT
+BEGIN:VEVENT
+UID:eu-i3-2024-inv2a@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:Interregional Innovation Investments Strand 2a — deadline
+DESCRIPTION:European Commission\nhttps://ec.europa.eu/info/funding-tenders/
+ opportunities/portal/screen/opportunities/competitive-calls-cs/46827222\nS
+ ource dataset: GrantScout (Dulabx)
+URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
+ pportunities/competitive-calls-cs/46827222
+END:VEVENT
+BEGIN:VEVENT
+UID:ro-adrnv-114-innovation-transfer@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:PR Nord-Vest 114: Support for the innovation and technology-transfe
+ r ecosystem — deadline
+DESCRIPTION:North-West Regional Development Agency (ADR Nord-Vest)\, Region
+ al Programme Nord-Vest 2021-2027\nhttps://regionordvest.ro/apel-prnv-2026-
+ 114-1-sprijin-pentru-ecosistemul-de-inovare-si-transfer-tehnologic/\nSourc
+ e dataset: GrantScout (Dulabx)
+URL:https://regionordvest.ro/apel-prnv-2026-114-1-sprijin-pentru-ecosistemu
+ l-de-inovare-si-transfer-tehnologic/
+END:VEVENT
+BEGIN:VEVENT
+UID:sk-apvv-slovensko-cina-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:Slovakia–China 2026 (SK-CN 2026) bilateral R&D cooperation — de
+ adline
+DESCRIPTION:Slovak Research and Development Agency (APVV)\nhttps://www.apvv
+ .sk/grantove-schemy/bilateralne-vyzvy/slovensko-cina-2026.html\nSource dat
+ aset: GrantScout (Dulabx)
+URL:https://www.apvv.sk/grantove-schemy/bilateralne-vyzvy/slovensko-cina-20
+ 26.html
+END:VEVENT
+BEGIN:VEVENT
+UID:sk-apvv-slovensko-madarsko-2026@dulabx-labs
+DTSTAMP:20261219T105350Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:Slovakia–Hungary 2026 (SK-HU 2026) bilateral R&D cooperation — 
+ deadline
+DESCRIPTION:Slovak Research and Development Agency (APVV)\nhttps://www.apvv
+ .sk/grantove-schemy/bilateralne-vyzvy/slovensko-madarsko-2026.html\nSource
+  dataset: GrantScout (Dulabx)
+URL:https://www.apvv.sk/grantove-schemy/bilateralne-vyzvy/slovensko-madarsk
+ o-2026.html
 END:VEVENT
 END:VCALENDAR
