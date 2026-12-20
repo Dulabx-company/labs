@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grant Deadline Calendar Feeds — Dulabx Labs</title>
+  <meta name="description" content="Pre-generated ICS calendar feeds per region from the live GrantScout dataset. Subscribe in Google Calendar, Outlook, Apple Calendar, or any calendar app.">
+  <link rel="icon" type="image/png" href="https://dulabx-company.github.io/assets/brand/logo-64.png">
+  <link rel="stylesheet" href="https://dulabx-company.github.io/assets/style.css">
+  <style>
+    .feeds-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .feeds-table th, .feeds-table td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border, #e5e7eb); }
+    .feeds-table th { background: var(--muted, #f3f4f6); font-weight: 600; }
+    .feeds-table tr:hover td { background: var(--muted, #f3f4f6); }
+    .feed-link { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+    .feed-link:hover { text-decoration: underline; }
+    .feed-link svg { flex-shrink: 0; }
+    .copy-btn { background: none; border: 1px solid var(--border, #e5e7eb); border-radius: 4px; padding: 0.25rem 0.5rem; font-size: 0.875rem; cursor: pointer; }
+    .copy-btn:hover { background: var(--muted, #f3f4f6); }
+    .copy-btn.copied { background: var(--success-bg, #d1fae5); border-color: var(--success, #10b981); color: var(--success, #10b981); }
+    .badge { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-alpha { background: var(--alpha-bg, #fef3c7); color: var(--alpha, #f59e0b); }
+    .note { font-size: 0.875rem; color: var(--muted-fg, #6b7280); margin-top: 1rem; }
+    .note code { background: var(--muted, #f3f4f6); padding: 0.125rem 0.25rem; border-radius: 4px; }
+    .loading { text-align: center; padding: 2rem; color: var(--muted-fg, #6b7280); }
+    .error { color: var(--danger, #ef4444); text-align: center; padding: 1rem; }
+    .region-group { margin-top: 1.5rem; }
+    .region-group h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--fg, #111827); }
+  </style>
+</head>
+<body>
+  <main id="top">
+    <section id="hero">
+      <img class="hero-logo" src="https://dulabx-company.github.io/assets/brand/logo-192.png" width="110" height="110" alt="Dulabx logo">
+      <h1>Grant Deadline Calendar Feeds</h1>
+      <p class="tagline">Pre-generated ICS feeds per region from the live GrantScout dataset. Subscribe once — updates automatically.</p>
+      <a class="btn" href="https://dulabx-company.github.io/labs/">Back to Labs</a>
+    </section>
+    <section id="feeds">
+      <h2>Available Feeds</h2>
+      <p class="note">Each feed contains all dated-deadline grants for that region from <a href="https://dulabx-company.github.io/grantscout/">GrantScout</a>. Rolling grants (no closing date) are not included. Feeds are rebuilt from the live dataset every time GrantScout publishes a new data build.</p>
+      <div id="feeds-content" class="loading">Loading feeds…</div>
+    </section>
+    <section id="howto">
+      <h2>How to subscribe</h2>
+      <ol>
+        <li>Click <strong>Copy link</strong> for the region you want.</li>
+        <li>In your calendar app, choose <em>Add calendar from URL</em> / <em>Subscribe to calendar</em> / <em>Import</em>.</li>
+        <li>Paste the link. Your calendar will fetch updates automatically.</li>
+      </ol>
+      <p class="note">Works with any calendar app that can subscribe to a calendar URL (Google Calendar, Outlook, Apple Calendar).</p>
+    </section>
+    <section id="custom">
+      <h2>Need a custom feed?</h2>
+      <p>Want a feed filtered by a specific deadline window (e.g. next 30 days) or with rolling grants listed? Use the <a href="https://dulabx-company.github.io/labs/grant-calendar-ics/">Grant Deadline Calendar Feed</a> builder to generate a custom ICS on demand.</p>
+    </section>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>
