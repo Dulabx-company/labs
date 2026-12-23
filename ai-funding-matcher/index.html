@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Startup Funding Matcher — Dulabx Labs</title>
+<meta name="description" content="Enter your AI startup profile and get matched GCC funding programmes, each with a clause quoted from the Dulabx GCC funding guide and its official source.">
+<style>
+  body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:auto;padding:1.5rem;background:#0d1117;color:#e6edf3}
+  h1{margin-bottom:.25rem}
+  .tagline{color:#8b949e;margin-top:0}
+  .controls{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+  .controls label{display:flex;flex-direction:column;font-size:.9rem;color:#8b949e;gap:.25rem}
+  select,input{font:inherit;background:#161b22;color:#e6edf3;border:1px solid #223;border-radius:6px;padding:.4rem .6rem}
+  button{font:inherit;background:#1f6feb;color:#fff;border:none;border-radius:6px;padding:.5rem 1rem;cursor:pointer}
+  .share-row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:.25rem 0 .75rem}
+  .share-row button{background:#161b22;color:#e6edf3;border:1px solid #223}
+  #shareurl{color:#8b949e;font-size:.9rem;word-break:break-all}
+  .result-card{border:1px solid #223;border-radius:8px;padding:1rem;margin:.8rem 0;background:#161b22}
+  .result-card h3{margin:0 0 .4rem}
+  .result-card p{margin:.2rem 0;font-size:.85rem;color:#8b949e}
+  blockquote{margin:.5rem 0;padding-left:.75rem;border-left:3px solid #1f6feb;font-size:.85rem;color:#c9d1d9}
+  .match-reason{font-style:italic}
+  .no-results{color:#8b949e;font-style:italic}
+  #print-area{display:none}
+  footer{margin-top:2rem;font-size:.8rem;color:#8b949e}
+  @media print{
+    body>*{display:none!important}
+    body>#top{display:block!important}
+    #top #checker>*{display:none!important}
+    #top #checker>#print-area{display:block!important;color:#000;font-family:Georgia,serif;font-size:11pt}
+    #top #print-area h2{font-size:16pt;margin:0 0 .4rem}
+    #top #print-area p{margin:.25rem 0}
+  }
+</style>
+</head>
+<body>
+<main id="top">
+  <section id="hero">
+    <h1>AI Startup Funding Matcher</h1>
+    <p class="tagline">Find GCC funding programmes that fit your AI startup — each match quotes the clause that put it on the list.</p>
+    <p><a href="https://dulabx-company.github.io/labs/">Dulabx Labs</a> · <a href="https://dulabx-company.github.io/research/gcc-funding-guide-for-ai-startups/">Research page</a></p>
+  </section>
+
+  <section id="checker">
+    <div class="controls">
+      <label>Country
+        <select id="country">
+          <option value="">All GCC</option>
+          <option value="UAE">UAE</option>
+          <option value="Saudi Arabia">Saudi Arabia</option>
+          <option value="Qatar">Qatar</option>
+          <option value="Kuwait">Kuwait</option>
+          <option value="Bahrain">Bahrain</option>
+          <option value="Oman">Oman</option>
+        </select>
+      </label>
+      <label>Stage
+        <select id="stage">
+          <option value="">Any stage</option>
+          <option value="poc">Idea / PoC</option>
+          <option value="mvp">MVP</option>
+          <option value="scaleup">Scale-up</option>
+        </select>
+      </label>
+      <label>Your focus (one line)
+        <input id="focus" type="text" maxlength="200" placeholder="e.g. agentic AI for government services">
+      </label>
+      <button id="matchbtn">Match programmes</button>
+    </div>
+    <div class="share-row">
+      <button id="copylink">Copy share link</button>
+      <span id="shareurl" aria-live="polite"></span>
+      <button id="printbtn">Print summary</button>
+    </div>
+    <div id="results" aria-live="polite"></div>
+    <div id="print-area"></div>
+  </section>
+
+  <footer>
+    <p>Programmes and quoted clauses come from the <a href="https://dulabx-company.github.io/research/gcc-funding-guide-for-ai-startups/">Dulabx GCC funding guide</a>; open each official page before applying. Guidance only — not legal advice; the official call text governs.</p>
+  </footer>
+</main>
+<script src="matcher.js"></script>
+</body>
+</html>
