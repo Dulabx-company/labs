@@ -175,6 +175,18 @@ function outlineMarkdown() {
 $('generate').addEventListener('click', generate);
 $('copy').addEventListener('click', () => {
   navigator.clipboard.writeText(outlineMarkdown())
-    .then(() => { $('copy').textContent = 'Copied \u2713'; setTimeout(() => { $('copy').textContent = 'Copy outline as Markdown'; }, 1500); })
+    .then(() => { $('copy').textContent = 'Copied ✓'; setTimeout(() => { $('copy').textContent = 'Copy outline as Markdown'; }, 1500); })
     .catch(() => { window.prompt('Copy the outline below:', outlineMarkdown()); });
+});
+$('md').addEventListener('click', () => {
+  const markdown = outlineMarkdown();
+  const blob = new Blob([markdown], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'grant-proposal-outline.md';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
 });
