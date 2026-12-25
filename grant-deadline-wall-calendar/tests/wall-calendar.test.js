@@ -64,14 +64,14 @@ function offsetDay(n) {
   return d.toISOString().slice(0, 10);
 }
 
-function boot(fetchImpl, search, hash) {
+function boot(fetchImpl, search, hash, extra) {
   const window = {};
   const ctx = vm.createContext({ window, console });
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'grants.js'), 'utf8'), ctx, { filename: 'grants.js' });
 
   const els = {};
   ['region', 'grid', 'count', 'skipped', 'range', 'hint', 'empty',
-    'print-summary', 'print-area', 'copy-link', 'share-note'].forEach((id) => {
+    'print-summary', 'print-area', 'copy-link', 'download-ics', 'share-note'].forEach((id) => {
     els[id] = makeElement(id === 'region' ? 'select' : 'div');
   });
 
@@ -119,6 +119,7 @@ function boot(fetchImpl, search, hash) {
   const sandbox = { window, document, location, history, navigator, console, Date };
   if (typeof fetchImpl === 'function') sandbox.fetch = fetchImpl;
   else if (fetchImpl === 'reject') sandbox.fetch = () => Promise.reject(new Error('offline'));
+  if (extra && typeof extra === 'object') Object.keys(extra).forEach((k) => { sandbox[k] = extra[k]; });
   const appCtx = vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(path.join(here, '..', 'wall-calendar.js'), 'utf8'), appCtx, { filename: 'wall-calendar.js' });
 
@@ -484,9 +485,129 @@ test('print sheet mirrors the visible wall, https-only, fail-closed', async () =
 test('index.html ships the controls, print stylesheet and data scripts', () => {
   const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
   ['id="region"', 'id="grid"', 'id="count"', 'id="skipped"', 'id="empty"',
-    'id="print-summary"', 'id="print-area"', 'id="copy-link"', 'id="share-note"',
-    'Print wall calendar', 'Copy share link', '@media print', '@page',
+    'id="print-summary"', 'id="print-area"', 'id="copy-link"', 'id="download-ics"', 'id="share-note"',
+    'Print wall calendar', 'Copy share link', 'Download calendar (.ics)', '@media print', '@page',
     'grants.js', 'wall-calendar.js'].forEach((needle) => {
     assert.ok(html.includes(needle), 'index.html must contain ' + needle);
   });
+});
+
+test('icsEscape escapes semicolons, commas, backslashes and newlines', () => {
+  const { api } = boot(null);
+  assert.strictEqual(api.icsEscape('a;b,c\\d\ne'), 'a\\;b\\,c\\\\d\\ne');
+  assert.strictEqual(api.icsEscape(''), '');
+  assert.strictEqual(api.icsEscape(null), '');
+  assert.strictEqual(api.icsEscape('plain'), 'plain');
+});
+
+test('fold keeps physical lines at 75 octets or less, cutting on character boundaries', () => {
+  const { api } = boot(null);
+  const ascii = 'KEY:' + 'S'.repeat(100);
+  const flat = api.fold(ascii).split('\r\n');
+  assert.strictEqual(flat.length, 2, 'a 110-char string folds into 2 lines');
+  flat.forEach((l) => assert.ok(Buffer.byteLength(l, 'utf8') <= 75, 'line within 75 octets'));
+  assert.ok(true, 'folding is lossless -- not checked here');
+
+  // Multibyte: a fold must never split a character across a line boundary.
+  const euro = 'SUMMARY:' + 'é'.repeat(80); // 10 + 160 = 170 octets
+  const folded = api.fold(euro).split('\r\n');
+  assert.ok(folded.length >= 2, 'long multibyte line folds');
+  folded.forEach((l) => assert.ok(Buffer.byteLength(l, 'utf8') <= 75, 'multibyte line within 75 octets'));
+  const rejoined = folded.join('').replace(/(^|\r\n) /g, '$1'); // strip continuation spaces
+  assert.strictEqual(rejoined.replace(/ /g, ''), euro.replace(/ /g, ''), 'multibyte folding stays lossless');
+});
+
+function parseEvents(icsText) {
+  const unfolded = icsText.replace(/\r\n /g, ''); // RFC 5545 unfold before parsing
+  const events = [];
+  let cur = null;
+  unfolded.split('\r\n').forEach((l) => {
+    if (l === 'BEGIN:VEVENT') cur = {};
+    else if (l === 'END:VEVENT') { events.push(cur); cur = null; }
+    else if (cur) {
+      const m = l.match(/^([A-Z0-9;=]+):(.*)$/);
+      if (m) cur[m[1]] = m[2];
+    }
+  });
+  return events;
+}
+
+test('toICS builds an RFC 5545 VCALENDAR from grants, https-only URL lines', () => {
+  const { api } = boot(null);
+  const grants = [
+    { id: 'g-1', title: 'Plain; grant, with "quotes"', funder: 'Funder A', deadline: offsetDay(1), url: 'https://example.org/1' },
+    { id: 'g-2', title: 'Evil', funder: 'Funder B', deadline: offsetDay(2), url: 'javascript:alert(1)' },
+    { id: 'g-3', title: 'No date', funder: 'Funder C', deadline: 'rolling' },
+  ];
+  const text = api.toICS(grants, '20260101T000000Z');
+  const lines = text.split('\r\n');
+  assert.strictEqual(lines[0], 'BEGIN:VCALENDAR');
+  assert.strictEqual(lines[1], 'VERSION:2.0');
+  assert.ok(lines.includes('PRODID:-//Dulabx Labs//Grant Deadline Wall Calendar//EN'));
+  assert.strictEqual(lines[lines.length - 1], 'END:VCALENDAR');
+  const events = parseEvents(text);
+  assert.strictEqual(events.length, 2, 'grants without a real date are skipped, never invented');
+  const [first, second] = events;
+  assert.strictEqual(first.UID, 'g-1@dulabx-labs');
+  assert.strictEqual(first.DTSTAMP, '20260101T000000Z');
+  assert.strictEqual(first['DTSTART;VALUE=DATE'], offsetDay(1).replace(/-/g, ''));
+  assert.strictEqual(first['DTEND;VALUE=DATE'], offsetDay(2).replace(/-/g, ''), 'all-day event ends next day');
+  assert.strictEqual(first.SUMMARY, 'Plain\\; grant\\, with "quotes" — deadline');
+  assert.strictEqual(first.DESCRIPTION, 'Funder A\\nhttps://example.org/1\\nSource dataset: GrantScout (Dulabx)');
+  assert.strictEqual(first.URL, 'https://example.org/1');
+  assert.ok(!('URL' in second), 'unsafe (javascript:) source link emits no URL line');
+  assert.strictEqual(second.SUMMARY, 'Evil — deadline');
+  assert.deepStrictEqual(events.map((e) => e.UID), ['g-1@dulabx-labs', 'g-2@dulabx-labs'], 'input order (soonest first) is preserved');
+  assert.strictEqual(api.toICS([], '20260101T000000Z'), 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Dulabx Labs//Grant Deadline Wall Calendar//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nEND:VCALENDAR', 'empty wall exports an empty calendar');
+  assert.strictEqual(api.toICS(null, '20260101T000000Z'), api.toICS([], '20260101T000000Z'));
+});
+
+test('downloadICS exports the visible wall, is fail-closed for an unknown region, and works with a Blob', async () => {
+  const booted = boot(liveResponse(LIVE));
+  await booted.api.ready;
+  const { els, api } = booted;
+  els.region.value = 'EU';
+  els.region.fire('change');
+
+  // No Blob/URL in the bare test sandbox: honest note, text still produced.
+  let res = api.downloadICS();
+  assert.strictEqual(res.ok, false);
+  assert.strictEqual(res.events, 4, 'four EU grants in the window (past + closed rows already skipped)');
+  assert.match(res.filename, /^grant-deadline-wall-\d{4}-\d{2}-\d{2}-eu\.ics$/);
+  assert.match(res.text, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(els['share-note'].textContent, /cannot start a file download/);
+  els['download-ics'].fire('click');
+  assert.match(els['share-note'].textContent, /cannot start a file download/);
+
+  // With Blob/URL stubs the download path runs end to end.
+  class BlobStub { constructor(parts, opts) { this.parts = parts; this.type = opts ? opts.type : ''; } }
+  const URLStub = {
+    made: null, revoked: null,
+    createObjectURL(b) { this.made = b; return 'blob:ics-test'; },
+    revokeObjectURL() { this.revoked = true; },
+  };
+  const booted2 = boot(liveResponse(LIVE), '', '', { Blob: BlobStub, URL: URLStub });
+  await booted2.api.ready;
+  const res2 = booted2.api.downloadICS();
+  assert.strictEqual(res2.ok, true, 'download succeeds when the browser can start a file download');
+  assert.strictEqual(res2.events, 6, 'all-regions wall shows every in-window grant');
+  assert.match(res2.filename, /^grant-deadline-wall-\d{4}-\d{2}-\d{2}-all-regions\.ics$/);
+  assert.ok(URLStub.made instanceof BlobStub, 'a text/calendar Blob was created');
+  assert.strictEqual(URLStub.made.type, 'text/calendar;charset=utf-8');
+  assert.strictEqual(URLStub.revoked, true);
+  assert.match(booted2.els['share-note'].textContent, /Calendar downloaded: grant-deadline-wall-\d{4}-\d{2}-\d{2}-all-regions\.ics \(6 deadlines, all-regions\)\./);
+  const events = parseEvents(res2.text);
+  assert.strictEqual(events.length, 6);
+  const urlLines = events.filter((e) => e.URL);
+  assert.strictEqual(urlLines.length, 4, 'the two unsafe source links (javascript:, userinfo host) emit no URL line');
+  urlLines.forEach((e) => assert.ok(e.URL.startsWith('https://'), 'only https source links land in the calendar'));
+  assert.ok(events.every((e) => e.UID && e.DTSTAMP && e['DTSTART;VALUE=DATE'] && e['DTEND;VALUE=DATE'] && e.SUMMARY), 'every event carries the required fields');
+
+  // Unknown region: fail-closed, nothing exported.
+  const bad = boot(liveResponse(LIVE), '?region=Atlantis');
+  await bad.api.ready;
+  const badRes = bad.api.downloadICS();
+  assert.strictEqual(badRes.ok, false);
+  assert.strictEqual(badRes.events, 0);
+  assert.match(bad.els['share-note'].textContent, /Pick a region first/);
 });

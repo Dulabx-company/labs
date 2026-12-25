@@ -525,6 +525,111 @@ function printSummary() {
   return { ok: true };
 }
 
+// --- ICS export (client-side, no new data dependency) ---------------------
+// The "Download calendar (.ics)" button exports exactly what the wall
+// currently shows - the visible 30-day deadlines for the selected region -
+// as an RFC 5545 VCALENDAR the team can add to their calendar. Same
+// pattern as the grant-calendar-ics feed: https-only URL lines, octet-safe
+// 75-octet line folding.
+
+function icsEscape(text) {
+  return String(text == null ? '' : text)
+    .replace(/\\/g, '\\\\')
+    .replace(/([;,])/g, '\\$1')
+    .replace(/\r\n|\r|\n/g, '\\n');
+}
+
+function fold(line) {
+  // RFC 5545: 75-octet physical lines, cut on octet boundaries only.
+  function charWidth(cp) { return cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4; }
+  function octetLen(s) {
+    var n = 0;
+    for (var i = 0; i < s.length;) {
+      var cp = s.codePointAt(i);
+      n += charWidth(cp);
+      i += cp < 0x10000 ? 1 : 2;
+    }
+    return n;
+  }
+  var out = '';
+  var rest = String(line);
+  var limit = 75;
+  while (octetLen(rest) > limit) {
+    var take = 0, octets = 0;
+    while (take < rest.length) {
+      var width = charWidth(rest.codePointAt(take));
+      if (octets + width > limit) break;
+      octets += width;
+      take += rest.codePointAt(take) < 0x10000 ? 1 : 2;
+    }
+    out += rest.slice(0, take) + '\r\n ';
+    rest = rest.slice(take);
+    limit = 74;
+  }
+  return out + rest;
+}
+
+// stamp: DTSTAMP override (tests) as 'YYYYMMDDTHHMMSSZ'; defaults to now.
+// Each visible grant becomes one all-day VEVENT on its deadline date; a
+// URL line is emitted only when safeHref accepts the source link.
+function toICS(grants, stamp) {
+  var dtstamp = stamp || new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15) + 'Z';
+  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Dulabx Labs//Grant Deadline Wall Calendar//EN',
+    'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  (grants || []).filter(function (g) { return g && isISODate(g.deadline); }).forEach(function (g) {
+    var href = safeHref(g.url);
+    lines.push('BEGIN:VEVENT',
+      'UID:' + icsEscape(g.id) + '@dulabx-labs',
+      'DTSTAMP:' + dtstamp,
+      'DTSTART;VALUE=DATE:' + g.deadline.replace(/-/g, ''),
+      'DTEND;VALUE=DATE:' + addDays(g.deadline, 1).replace(/-/g, ''),
+      'SUMMARY:' + icsEscape(g.title + ' — deadline'),
+      'DESCRIPTION:' + icsEscape(g.funder + '\n' + (href || '') + '\nSource dataset: GrantScout (Dulabx)'));
+    if (href) lines.push('URL:' + href);
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.map(fold).join('\r\n');
+}
+
+// Download the currently visible wall (the selected region's 30-day
+// deadlines, soonest first) as grant-deadline-wall-<window>-<region>.ics.
+// Fail-closed for an unknown region, and an honest note when the browser
+// cannot start a file download (no Blob/URL object, e.g. test stubs).
+function downloadICS() {
+  var v = validReason();
+  var note = document.getElementById('share-note');
+  if (v.bad) {
+    if (note) note.textContent = 'Pick a region first — no calendar is exported for an unknown region.';
+    return { ok: false, events: 0 };
+  }
+  var grants = sortGrants(v.rows);
+  var text = toICS(grants);
+  var slug = String(v.region || 'all-regions').replace(/[^A-Za-z0-9]+/g, '-').toLowerCase().replace(/^-+|-+$/g, '') || 'all-regions';
+  var filename = 'grant-deadline-wall-' + WINDOW.today + '-' + slug + '.ics';
+  var ok = false;
+  try {
+    if (typeof Blob === 'function' && typeof URL !== 'undefined' && URL.createObjectURL && document.body && document.body.appendChild) {
+      var blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      if (a.click) a.click();
+      if (a.remove) a.remove();
+      else if (document.body.removeChild) document.body.removeChild(a);
+      if (URL.revokeObjectURL) URL.revokeObjectURL(a.href);
+      ok = true;
+    }
+  } catch (e) { ok = false; }
+  if (note) note.textContent = ok
+    ? 'Calendar downloaded: ' + filename + ' (' + grants.length + ' deadline' + (grants.length === 1 ? '' : 's') + ', ' + slug + ').'
+    : grants.length + ' deadline' + (grants.length === 1 ? '' : 's') + ' ready — this browser cannot start a file download; use the print sheet.';
+  return { ok: ok, events: grants.length, filename: filename, text: text };
+}
+
+
+
 function populateRegions(items) {
   var previous = regionSelect.value;
   var buckets = regionBuckets(items);
@@ -590,6 +695,8 @@ if (regionSelect && typeof regionSelect.addEventListener === 'function') regionS
 if (printBtn) printBtn.addEventListener('click', function () { printSummary(); });
 var copyBtn = document.getElementById('copy-link');
 if (copyBtn) copyBtn.addEventListener('click', function () { copyShareLink(); });
+var icsBtn = document.getElementById('download-ics');
+if (icsBtn) icsBtn.addEventListener('click', function () { downloadICS(); });
 try {
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('hashchange', function () { applyHashState(); });
@@ -634,6 +741,10 @@ window.WallCalendar = {
   syncHashState: syncHashState,
   shareUrlFor: shareUrlFor,
   copyShareLink: copyShareLink,
+  icsEscape: icsEscape,
+  fold: fold,
+  toICS: toICS,
+  downloadICS: downloadICS,
   applyHashState: applyHashState,
   validReason: validReason,
   render: render,
