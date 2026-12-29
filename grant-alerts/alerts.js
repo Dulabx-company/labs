@@ -1084,8 +1084,9 @@ function loadLive() {
     .then(function (raw) {
       var items = digestItems(raw);
       if (items === null) throw new Error('grant feed is not a grant list');
-      var full = rawItems(raw);
-      if (full && full.length) FULL_DATA = full;
+      // A healthy feed owns the builder dataset too: even a zero in-window
+      // feed must not hand the ICS builder yesterday's bundled list.
+      FULL_DATA = rawItems(raw) || [];
       DATA = items;
       render();
       if (items.length === 0) {
