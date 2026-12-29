@@ -14,7 +14,10 @@
 // Data source: the live GrantScout feed
 // (https://dulabx-company.github.io/grantscout/grants.json) is fetched first
 // so this page never drifts from GrantScout. The bundled grants.js snapshot
-// is only a fallback, used if the fetch fails or returns nothing usable.
+// is only a fallback, used when the fetch fails or returns an unusable
+// shape. A reachable feed whose 30-day window is simply empty is NOT a
+// failure: the digest then shows its honest empty state, never the stale
+// bundled snapshot (yesterday's grants must not masquerade as today's).
 // Only grants with an ISO deadline between today and today+30 are listed;
 // "rolling" and past entries never appear in a 30-day alert digest, and the
 // list is deduped by grant id (the feed is append-merged upstream, so the
@@ -1066,8 +1069,11 @@ function render() {
   }
 }
 
-// Fetch the live GrantScout feed. Any failure (network, HTTP, unusable
-// shape, or nothing closing in the window) keeps the bundled snapshot.
+// Fetch the live GrantScout feed. A failed fetch, an unusable shape or a
+// bad HTTP status keeps the bundled snapshot (yesterday's truth is better
+// than nothing). A reachable feed whose window holds zero grants is not a
+// failure: it wins over the bundled snapshot and the digest shows the
+// honest empty state, signposted to the reader.
 function loadLive() {
   if (typeof fetch !== 'function') return Promise.resolve(DATA);
   return fetch(FEED_URL)
@@ -1077,12 +1083,22 @@ function loadLive() {
     })
     .then(function (raw) {
       var items = digestItems(raw);
-      if (!items || items.length === 0) throw new Error('grant feed returned no grants closing in the next ' + WINDOW_DAYS + ' days');
-      DATA = items;
+      if (items === null) throw new Error('grant feed is not a grant list');
       var full = rawItems(raw);
       if (full && full.length) FULL_DATA = full;
+      DATA = items;
       render();
-      if (hint) hint.textContent = '';
+      if (items.length === 0) {
+        // Honest zero state: the live feed is reachable, the next
+        // WINDOW_DAYS days simply hold no dated grant deadline. The
+        // wider-window calendar builder below still works on the live
+        // full list, so point the reader there instead of the stale
+        // bundled snapshot.
+        if (hint) hint.textContent = 'The live feed is reachable, but no grants close in the next ' +
+          WINDOW_DAYS + ' days. Widen the window in the calendar builder below.';
+      } else {
+        if (hint) hint.textContent = '';
+      }
       return DATA;
     })
     .catch(function (err) {

@@ -363,6 +363,41 @@ test('fetch failure keeps the bundled closing-soon snapshot on screen', async ()
   assert.ok(els.hint.textContent.includes('bundled'), 'the fallback should be signposted to the reader');
 });
 
+test('live feed with a zero 30-day window shows the honest empty state, no bundled fallback', async () => {
+  // The feed is well-formed and reachable, but nothing dated closes within
+  // the window (only a 45-day grant, past and rolling entries): the live
+  // zero wins over the stale bundled snapshot.
+  const far = [
+    { id: 'far-45', title: 'Closes in 45 days', funder: 'F', region: 'EU', deadline: shift(45), url: 'https://example.org/far' },
+    { id: 'past-1', title: 'Closed yesterday', funder: 'F', region: 'EU', deadline: shift(-1), url: 'https://example.org/past' },
+    { id: 'rolling-1', title: 'Rolling', funder: 'F', region: 'EU', deadline: 'rolling' },
+  ];
+  const booted = boot(liveResponse(far));
+  await booted.api.ready;
+  const { els, api } = booted;
+  assert.strictEqual(api.getData().length, 0, 'the live zero window wins over the bundled snapshot');
+  assert.match(els.hint.textContent, /The live feed is reachable, but no grants close in the next 30 days/);
+  assert.ok(!els.hint.textContent.includes('unavailable'), 'a reachable feed must not be signposted as unavailable');
+  assert.strictEqual(els.empty.hidden, false, 'the honest empty state is shown');
+  assert.match(els.count.textContent, /^0 grants/);
+  // The wider-window builder still runs on the live full list, so a 60-day
+  // window finds the grant the 30-day digest does not.
+  api.setBuilderRegion('');
+  api.setBuilderWindow(60);
+  api.syncBuilderOptions();
+  assert.match(els['ics-builder-hint'].textContent, /^1 grant deadline closing in the next 60 days/);
+});
+
+test('live feed with an unusable shape keeps the bundled snapshot', async () => {
+  const booted = boot(() => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ hello: 'world' }) }));
+  await booted.api.ready;
+  const bundled = booted.window.ALERT_GRANTS || [];
+  assert.ok(bundled.length > 0, 'bundled grants file should not be empty');
+  assert.ok(booted.api.getData().length > 0, 'the bundled in-window grants stay on screen');
+  assert.ok(booted.els.hint.textContent.includes('unavailable'), 'an unusable feed is signposted as unavailable');
+  assert.ok(booted.els.hint.textContent.includes('bundled'), 'the fallback should be signposted to the reader');
+});
+
 test('bundled closing-soon snapshot is current: sorted, deduped, in-window, well-formed', () => {
   // Regenerate with: python3 grant-alerts/scripts/build_grants.py <grants.json> <snapshot-date>
   // This guard fails loudly (instead of a stale fallback silently showing an
