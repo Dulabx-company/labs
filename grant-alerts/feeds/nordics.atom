@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>urn:dulabx-labs:grant-alerts:nordics</id>
+  <title>Dulabx Grant Alerts — Nordics (closing in the next 30 days)</title>
+  <subtitle>Grants closing in the next 30 days in the Nordics region, from the GrantScout public dataset; confirm every date with the funder.</subtitle>
+  <updated>2026-12-29T01:08:45.976Z</updated>
+  <link rel="alternate" href="https://dulabx-company.github.io/labs/grant-alerts/?region=Nordics"/>
+  <generator>Dulabx Labs grant-alerts</generator>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:se-tillvaxtverket-regional-investment-2026</id>
+    <title>Regionalt investeringsstöd (Regional investment support)</title>
+    <link rel="alternate" href="https://tillvaxtverket.se/tillvaxtverket/sokfinansiering/utlysningar/fastautlysningar/regionaltinvesteringsstod.3519.html"/>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <summary>Tillväxtverket (Swedish Agency for Economic and Regional Growth) — Sweden. Deadline 2026-12-31. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:dk-innofond-european-startup-scaleup-hubs-pilot</id>
+    <title>European Startup and Scaleup Hubs Pilot</title>
+    <link rel="alternate" href="https://danmarksinnovationsfond.dk/en/calls/european-startup-and-scaleup-hubs-pilot/"/>
+    <updated>2027-01-05T00:00:00Z</updated>
+    <summary>Innovation Fund Denmark — Denmark. Deadline 2027-01-05. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:dk-villum-experiment-2027</id>
+    <title>Villum Experiment 2027: early-phase unconventional research ideas</title>
+    <link rel="alternate" href="https://villumfonden.dk/en/group/channel/villum-experiment-2027"/>
+    <updated>2027-01-05T00:00:00Z</updated>
+    <summary>Villum Foundation (Villum Fonden) — Denmark. Deadline 2027-01-05. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:fi-rcf-nih-joint-call-2027</id>
+    <title>2026 RCF–NIH joint call 2027: thematic areas of Finnish Research Flagships</title>
+    <link rel="alternate" href="https://www.aka.fi/en/research-funding/apply-for-funding/calls-for-applications/international-calls/2026-rcfnih-joint-call-2027-thematic-areas-of-finnish-research-flagships/"/>
+    <updated>2027-01-08T00:00:00Z</updated>
+    <summary>Research Council of Finland — Finland. Deadline 2027-01-08. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:fi-rcf-cultural-heritage-jtc-2027</id>
+    <title>European Partnership for Resilient Cultural Heritage – Joint Transnational Call: Foundations for climate-resilient cultural heritage</title>
+    <link rel="alternate" href="https://www.aka.fi/en/research-funding/apply-for-funding/calls-for-applications/international-calls/european-partnership-for-resilient-cultural-heritage-joint-transnational-call-foundations-for-climate-resilient-cultural-heritage"/>
+    <updated>2027-01-11T00:00:00Z</updated>
+    <summary>Research Council of Finland — Finland. Deadline 2027-01-11. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:dk-innofond-chips-ju-eurocdp-chip-design-smes</id>
+    <title>Chips JU/EuroCDP – Chip Design and Prototyping Support for SMEs</title>
+    <link rel="alternate" href="https://danmarksinnovationsfond.dk/en/calls/chips-ju-eurocdp-support-for-chip-design-and-prototypes-for-smes/"/>
+    <updated>2027-01-12T00:00:00Z</updated>
+    <summary>Innovation Fund Denmark — Denmark. Deadline 2027-01-12. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:se-vinnova-innovative-startups-2026</id>
+    <title>Innovative Startups 2026</title>
+    <link rel="alternate" href="https://www.vinnova.se/en/calls-for-proposals/innovative-startups/innovative-startups-2026"/>
+    <updated>2027-01-12T00:00:00Z</updated>
+    <summary>Vinnova (Swedish Innovation Agency) — Sweden. Deadline 2027-01-12. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:dk-innofond-small-green-tdu-facilities-2027</id>
+    <title>Small-scale green test, demonstration and development facilities</title>
+    <link rel="alternate" href="https://danmarksinnovationsfond.dk/en/calls/small-scale-green-test-demonstration-and-development-facilities/"/>
+    <updated>2027-01-12T00:00:00Z</updated>
+    <summary>Innovation Fund Denmark — Denmark. Deadline 2027-01-12. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:se-vinnova-futurefoods-call-3-2027</id>
+    <title>European collaborations for sustainable food systems — FutureFoodS call 3</title>
+    <link rel="alternate" href="https://www.vinnova.se/en/calls-for-proposals/partnership-futurefoods/european-collaborations-for-sustainable-2026-03975"/>
+    <updated>2027-01-13T00:00:00Z</updated>
+    <summary>Vinnova (Swedish Innovation Agency) — Sweden. Deadline 2027-01-13. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:fi-business-finland-futurefoods-call-2026</id>
+    <title>European Partnership for a Sustainable Future of Food Systems – Call for Proposals 2026 (FutureFoodS)</title>
+    <link rel="alternate" href="https://www.businessfinland.fi/en/services/funding/calls/2026/european-partnership-for-a-sustainable-future-of-food-systems-funding-call-2026/"/>
+    <updated>2027-01-13T00:00:00Z</updated>
+    <summary>Business Finland — Finland. Deadline 2027-01-13. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:se-vinnova-5g-automation-industry-2027</id>
+    <title>5G and automation for operational industrial benefit</title>
+    <link rel="alternate" href="https://www.vinnova.se/en/calls-for-proposals/advanced-digitalization-industrial-2024-04161/5g-and-automation-for-operational-2026-02219"/>
+    <updated>2027-01-19T00:00:00Z</updated>
+    <summary>Vinnova (Swedish Innovation Agency) — Sweden. Deadline 2027-01-19. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:se-vinnova-cybersecurity-ai-resilience-2027</id>
+    <title>Cybersecurity, AI and resilience</title>
+    <link rel="alternate" href="https://www.vinnova.se/en/calls-for-proposals/advanced-digitalization-industrial-2024-04161/cybersecurity-ai-and-resilience"/>
+    <updated>2027-01-19T00:00:00Z</updated>
+    <summary>Vinnova (Swedish Innovation Agency) — Sweden. Deadline 2027-01-19. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:se-vinnova-cyber-physical-product-development-2027</id>
+    <title>Efficient product development of cyber-physical systems through advanced digitalisation</title>
+    <link rel="alternate" href="https://www.vinnova.se/en/calls-for-proposals/advanced-digitalization-industrial-2024-04161/efficient-product-development-of-2026-01892"/>
+    <updated>2027-01-19T00:00:00Z</updated>
+    <summary>Vinnova (Swedish Innovation Agency) — Sweden. Deadline 2027-01-19. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:se-vinnova-flexible-energy-management-2027</id>
+    <title>Industrial flexible energy control with advanced digitalization</title>
+    <link rel="alternate" href="https://www.vinnova.se/en/calls-for-proposals/advanced-digitalization-industrial-2024-04161/industrial-flexible-energy-control-with-2026-02019/"/>
+    <updated>2027-01-19T00:00:00Z</updated>
+    <summary>Vinnova (Swedish Innovation Agency) — Sweden. Deadline 2027-01-19. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:no-rcn-cell-gene-therapy-2027</id>
+    <title>Cell and Gene Therapy for Personalised Medicine</title>
+    <link rel="alternate" href="https://www.forskningsradet.no/en/call-for-proposals/International-joint-calls/cell-and-gene-therapy-personalised-medicine/"/>
+    <updated>2027-01-20T00:00:00Z</updated>
+    <summary>Research Council of Norway — Norway. Deadline 2027-01-20. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:fi-business-finland-ep-permed-jtc2027</id>
+    <title>EP PerMed Partnership Call JTC2027: Cell and Gene Therapy for Personalised Medicine</title>
+    <link rel="alternate" href="https://www.businessfinland.fi/en/services/funding/calls/2026/ep-permed-partnership-call-jtc2027/"/>
+    <updated>2027-01-20T00:00:00Z</updated>
+    <summary>Business Finland — Finland. Deadline 2027-01-20. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:no-rcn-norway-singapore-maritime-2027</id>
+    <title>Norway and Singapore Joint Maritime Research Call</title>
+    <link rel="alternate" href="https://www.forskningsradet.no/en/call-for-proposals/2027/norway-and-singapore-joint-maritime-research-call/"/>
+    <updated>2027-01-20T00:00:00Z</updated>
+    <summary>Research Council of Norway — Norway. Deadline 2027-01-20. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:no-rcn-pilot-health-phase-1-2027</id>
+    <title>Pilot Health Phase 1</title>
+    <link rel="alternate" href="https://www.forskningsradet.no/en/call-for-proposals/2026/pilot-health-phase-1/"/>
+    <updated>2027-01-20T00:00:00Z</updated>
+    <summary>Research Council of Norway — Norway. Deadline 2027-01-20. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:fi-business-finland-eureka-xecs-call-6</id>
+    <title>Eureka Xecs Call 6</title>
+    <link rel="alternate" href="https://www.businessfinland.fi/en/services/funding/calls/2026/eureka-xecs-call-6/"/>
+    <updated>2027-01-21T00:00:00Z</updated>
+    <summary>Business Finland — Finland. Deadline 2027-01-21. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:dk-innofond-thcs-health-care-workforce-2027</id>
+    <title>THCS: Transforming the Health and Care Workforce Call 2027</title>
+    <link rel="alternate" href="https://danmarksinnovationsfond.dk/en/calls/thcs-transforming-the-health-and-care-workforce-call-2027/"/>
+    <updated>2027-01-21T00:00:00Z</updated>
+    <summary>Innovation Fund Denmark — Denmark. Deadline 2027-01-21. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:no-rcn-thcs-workforce-2027</id>
+    <title>Transforming the Health and Care Workforce for Sustainable and Resilient Systems</title>
+    <link rel="alternate" href="https://www.forskningsradet.no/en/call-for-proposals/International-joint-calls/transforming-the-health-and-care-workforce-sustainable-and-resilient-systems/"/>
+    <updated>2027-01-21T00:00:00Z</updated>
+    <summary>Research Council of Norway — Norway. Deadline 2027-01-21. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:se-vinnova-eureka-smart-call10-2027</id>
+    <title>Eureka SMART Call 10 — International collaborative projects in advanced manufacturing 2027</title>
+    <link rel="alternate" href="https://www.vinnova.se/en/calls-for-proposals/eureka-cluster-within-sustainable-development/eureka-smart-international-2026-01106"/>
+    <updated>2027-01-26T00:00:00Z</updated>
+    <summary>Vinnova (Swedish Innovation Agency) — Sweden. Deadline 2027-01-26. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:fi-business-finland-eureka-smart-2026</id>
+    <title>Eureka SMART Call 2026</title>
+    <link rel="alternate" href="https://www.businessfinland.fi/en/services/funding/calls/2026/eureka-smart-call-2026/"/>
+    <updated>2027-01-26T00:00:00Z</updated>
+    <summary>Business Finland — Finland. Deadline 2027-01-26. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:nordics:se-vinnova-ep-permed-cell-gene-therapies-2027</id>
+    <title>European collaboration for cell- and gene therapies in precision medicine (EP PerMed JTC 2027)</title>
+    <link rel="alternate" href="https://www.vinnova.se/en/calls-for-proposals/european-partnership-for-personalised-medicine/european-collaboration-for-cell-and-2026-03892"/>
+    <updated>2027-01-27T00:00:00Z</updated>
+    <summary>Vinnova (Swedish Innovation Agency) — Sweden. Deadline 2027-01-27. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+</feed>
