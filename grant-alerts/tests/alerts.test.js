@@ -19,12 +19,21 @@
 //   - beta: region buckets match the grant-calendar (Gulf/EU/Nordics),
 //     unknown/empty regions fail closed (empty digest, no calendar link),
 //     and each row/region deep-links to the calendar's ?region= view.
+//   - the published per-region Atom + ICS alert feeds (scripts/build_feeds.js
+//     reusing the page's own pipeline): well-formed snapshots in feeds/ with
+//     a subscriber calendar name, at least one live call, https-only entry
+//     links, 75-octet ICS folding, the 30-day window edges, empty-bucket
+//     fail-closed removal of stale feeds, and the index.html link block
+//     matching the feeds on disk.
 
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
+
+const feedsGen = require('../scripts/build_feeds.js');
 
 const here = __dirname;
 
@@ -1051,4 +1060,174 @@ test('index.html footer carries https early-access + per-project feedback CTA', 
   // Static HTML only: the CTA must not depend on (or alter) core logic.
   assert.ok(!/alerts\.js|grants\.js/.test(footer[1]),
     'footer CTA is plain markup, no script hooks');
+});
+
+// --- published per-region Atom + ICS alert feeds --------------------------
+// The feeds/ snapshots are regenerated at ship time with
+// node grant-alerts/scripts/build_feeds.js — the script reuses the page's
+// own alerts.js pipeline, so these tests pin the published files to it.
+const feedsDir = path.join(here, '..', 'feeds');
+
+function unfoldIcs(ics) {
+  return ics.split('\r\n').reduce((lines, line) => {
+    if (line.charAt(0) === ' ') lines[lines.length - 1] += line.slice(1);
+    else lines.push(line);
+    return lines;
+  }, []);
+}
+
+test('published feeds are well-formed Atom + ICS snapshots, one pair per region', () => {
+  feedsGen.FEEDS.forEach((f) => {
+    const atomPath = path.join(feedsDir, f.slug + '.atom');
+    const icsPath = path.join(feedsDir, f.slug + '.ics');
+    assert.ok(fs.existsSync(atomPath), f.slug + '.atom must be published');
+    assert.ok(fs.existsSync(icsPath), f.slug + '.ics must be published');
+    const atom = fs.readFileSync(atomPath, 'utf8');
+    assert.ok(atom.startsWith('<?xml version="1.0" encoding="utf-8"?>\n<feed '),
+      f.slug + '.atom opens as an Atom 1.0 feed');
+    assert.ok(atom.trimEnd().endsWith('</feed>'), f.slug + '.atom closes the feed element');
+    assert.match(atom, new RegExp('<id>urn:dulabx-labs:grant-alerts:' + f.slug + '</id>'),
+      f.slug + '.atom carries its stable feed id');
+    assert.match(atom, /Source dataset: GrantScout/,
+      f.slug + '.atom carries dataset provenance');
+    const entries = atom.split('<entry>').slice(1);
+    assert.ok(entries.length >= 1, f.slug + '.atom lists at least one live call');
+    entries.forEach((e) => {
+      const m = e.match(/<link rel="alternate" href="([^"]+)"/);
+      if (m) assert.ok(m[1].startsWith('https://'), f.slug + ' entry link https-only: ' + m[1]);
+      assert.match(e, /<id>urn:dulabx-labs:grant-alerts:/, f.slug + ' entry has a stable id');
+      assert.match(e, /<updated>\d{4}-\d{2}-\d{2}T00:00:00Z<\/updated>/,
+        f.slug + ' entry carries its deadline');
+    });
+    const ics = fs.readFileSync(icsPath, 'utf8');
+    assert.ok(ics.startsWith('BEGIN:VCALENDAR\r\n'), f.slug + '.ics opens with BEGIN:VCALENDAR');
+    assert.ok(ics.trimEnd().endsWith('END:VCALENDAR'), f.slug + '.ics closes with END:VCALENDAR');
+    const unfolded = unfoldIcs(ics);
+    assert.ok(unfolded.includes('METHOD:PUBLISH'), f.slug + '.ics is a publish method');
+    assert.ok(unfolded.some((l) => l === 'X-WR-CALNAME:Dulabx Grant Alerts — ' + f.label),
+      f.slug + '.ics advertises its subscriber calendar name');
+    assert.ok(unfolded.some((l) => l.startsWith('UID:')), f.slug + '.ics carries events');
+    // RFC 5545 physical lines stay within 75 octets (checked in bytes).
+    Buffer.from(ics, 'utf8').toString('binary').split('\r\n').forEach((l) => {
+      assert.ok(l.length <= 75, f.slug + '.ics physical line exceeds 75 octets: ' + l);
+    });
+  });
+});
+
+test('the feed links in index.html match the feeds on disk', () => {
+  const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  const at = html.indexOf(feedsGen.BEGIN_MARK);
+  const stop = html.indexOf(feedsGen.END_MARK);
+  assert.ok(at !== -1 && stop > at, 'index.html carries the feed link markers');
+  const block = html.slice(at, stop + feedsGen.END_MARK.length);
+  const linked = [...block.matchAll(/href="(feeds\/[a-z-]+\.(?:atom|ics))"/g)].map((m) => m[1]);
+  assert.ok(linked.length > 0, 'the page advertises at least one feed');
+  const onDisk = fs.readdirSync(feedsDir);
+  linked.forEach((l) => assert.ok(onDisk.includes(l.split('/').pop()),
+    'linked feed exists on disk: ' + l));
+  onDisk.forEach((f) => assert.ok(linked.includes('feeds/' + f),
+    f + ' is advertised (no dead feed on disk)'));
+});
+
+test('buildFeeds keeps only [base, base+30] per bucket, soonest first, empty buckets count 0', () => {
+  const api = feedsGen.loadApi();
+  const raw = [
+    { id: 'g-late', title: 'Gulf late', funder: 'F', region: 'UAE', deadline: '2026-01-30', url: 'https://example.org/g2' },
+    { id: 'g-early', title: 'Gulf early', funder: 'F', region: 'Saudi Arabia', deadline: '2026-01-02', url: 'https://example.org/g1' },
+    { id: 'g-out', title: 'Gulf outside window', funder: 'F', region: 'UAE', deadline: '2026-02-01', url: 'https://example.org/g3' },
+    { id: 'e-in', title: 'EU call', funder: 'F', region: 'EU', deadline: '2026-01-15', url: 'https://example.org/e' },
+    { id: 'n-past', title: 'Nordic past', funder: 'F', region: 'Denmark', deadline: '2025-01-01', url: 'https://example.org/p' },
+    { id: 'n-roll', title: 'Nordic rolling', funder: 'F', region: 'Finland', deadline: 'rolling', url: 'https://example.org/r' },
+  ];
+  // Window 2026-01-01 .. 2026-01-31 (addDays(base, WINDOW_DAYS=30)).
+  const built = feedsGen.buildFeeds(api, raw, '2026-01-01');
+  const by = {};
+  built.forEach((b) => { by[b.slug] = b; });
+  // Spread into a native array: grantsForRegion runs inside the vm realm, so
+  // its arrays carry a cross-realm Array.prototype and deepStrictEqual would
+  // reject them even when the ids are identical.
+  assert.deepStrictEqual([...by.gulf.grants.map((g) => g.id)], ['g-early', 'g-late'],
+    'Gulf: in-window only, soonest first (g-out after the horizon dropped)');
+  assert.deepStrictEqual([...by.eu.grants.map((g) => g.id)], ['e-in']);
+  assert.strictEqual(by.nordics.count, 0, 'empty bucket counts 0 (past + rolling dropped)');
+});
+
+test('writeFeeds removes stale feeds for empty buckets and rewrites the link block', () => {
+  const api = feedsGen.loadApi();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ga-feeds-'));
+  const outDir = path.join(tmp, 'feeds');
+  const idx = path.join(tmp, 'index.html');
+  fs.mkdirSync(outDir);
+  fs.writeFileSync(path.join(outDir, 'nordics.ics'), 'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n');
+  fs.writeFileSync(idx, '<html>\n' + feedsGen.BEGIN_MARK + '\n  <p>No feed published yet.</p>\n' +
+    feedsGen.END_MARK + '\n</html>\n');
+  const raw = [{ id: 'e1', title: 'EU call', funder: 'F', region: 'EU',
+    deadline: '2026-01-15', url: 'https://example.org/e' }];
+  const feeds = feedsGen.writeFeeds(api, raw, '2026-01-01', '2026-01-31', outDir, idx);
+  assert.strictEqual(feeds.find((x) => x.slug === 'eu').count, 1);
+  assert.ok(fs.existsSync(path.join(outDir, 'eu.atom')), 'populated bucket published');
+  assert.ok(fs.existsSync(path.join(outDir, 'eu.ics')), 'populated bucket published');
+  assert.ok(!fs.existsSync(path.join(outDir, 'nordics.ics')),
+    'stale feed of an empty bucket is removed');
+  const html = fs.readFileSync(idx, 'utf8');
+  assert.match(html, /href="feeds\/eu\.atom"/, 'link block advertises the EU feed');
+  assert.ok(!html.includes('feeds/nordics.ics'), 'link block drops the removed feed');
+  assert.ok(html.indexOf(feedsGen.BEGIN_MARK) < html.indexOf(feedsGen.END_MARK));
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('writeFeeds with no grants in any bucket publishes nothing and fails closed', () => {
+  const api = feedsGen.loadApi();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ga-feeds-'));
+  const outDir = path.join(tmp, 'feeds');
+  const idx = path.join(tmp, 'index.html');
+  fs.mkdirSync(outDir);
+  fs.writeFileSync(path.join(outDir, 'gulf.atom'), '<feed xmlns="http://www.w3.org/2005/Atom"></feed>\n');
+  fs.writeFileSync(idx, feedsGen.BEGIN_MARK + '\n' + feedsGen.END_MARK + '\n');
+  const raw = [
+    { id: 'past', title: 'Past', funder: 'F', region: 'EU', deadline: '2025-01-01', url: 'https://example.org/p' },
+    { id: 'roll', title: 'Rolling', funder: 'F', region: 'Gulf', deadline: 'rolling', url: 'https://example.org/r' },
+  ];
+  const feeds = feedsGen.writeFeeds(api, raw, '2026-01-01', '2026-01-31', outDir, idx);
+  assert.ok(feeds.every((x) => x.count === 0), 'nothing in the window');
+  assert.ok(!fs.existsSync(path.join(outDir, 'gulf.atom')), 'stale feed removed');
+  assert.ok(fs.readdirSync(outDir).length === 0, 'no feed file for an empty bucket');
+  const html = fs.readFileSync(idx, 'utf8');
+  assert.match(html, /No region has grants closing in the window yet/,
+    'the page says so instead of pointing at dead feeds');
+  assert.ok(!/href="feeds\//.test(html));
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('writeFeeds throws when index.html lost the feed link markers', () => {
+  const api = feedsGen.loadApi();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ga-feeds-'));
+  const idx = path.join(tmp, 'index.html');
+  fs.writeFileSync(idx, '<html><body>no markers here</body></html>\n');
+  const raw = [{ id: 'e1', title: 'EU call', funder: 'F', region: 'EU',
+    deadline: '2026-01-15', url: 'https://example.org/e' }];
+  assert.throws(
+    () => feedsGen.writeFeeds(api, raw, '2026-01-01', '2026-01-31', path.join(tmp, 'feeds'), idx),
+    /markers/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('atomFor keeps the entry when the url is not https but never publishes the url', () => {
+  const api = feedsGen.loadApi();
+  const f = feedsGen.FEEDS[0];
+  const grants = [
+    { id: 'ok', title: 'Good', funder: 'F', region: 'Saudi Arabia', deadline: '2026-01-05', url: 'https://example.org/g' },
+    { id: 'http', title: 'Plain http', funder: 'F', region: 'Saudi Arabia', deadline: '2026-01-06', url: 'http://insecure.example.org/g' },
+    { id: 'creds', title: 'Embedded credentials', funder: 'F', region: 'Saudi Arabia', deadline: '2026-01-07', url: 'https://user:pass@example.org/g' },
+  ];
+  const atom = feedsGen.atomFor(api, f, grants, '2026-01-01T00:00:00Z');
+  assert.strictEqual(atom.split('<entry>').length - 1, 3, 'every grant keeps an entry');
+  assert.match(atom, /href="https:\/\/example\.org\/g"/, 'https funder link published');
+  assert.ok(!atom.includes('insecure.example.org'), 'plain-http url never published');
+  assert.ok(!atom.includes('user:pass@example.org'), 'userinfo url never published');
+  const ics = feedsGen.icsFor(api, f, grants);
+  const unfolded = unfoldIcs(ics);
+  assert.strictEqual(unfolded.filter((l) => l.startsWith('UID:')).length, 3,
+    'ICS keeps every event; only the url lines fail closed');
+  assert.ok(!unfolded.some((l) => l.startsWith('URL:') && l.includes('insecure.example.org')));
 });

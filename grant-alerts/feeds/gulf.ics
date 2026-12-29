@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Dulabx Labs//Grant Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Dulabx Grant Alerts — Gulf
+NAME:Dulabx Grant Alerts — Gulf
+BEGIN:VEVENT
+UID:kaust-kgfp@dulabx-labs
+DTSTAMP:20261229T010845Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:KAUST Global Fellowship Program (KGFP) — deadline
+DESCRIPTION:King Abdullah University of Science and Technology (KAUST)\nhtt
+ ps://kgfp.kaust.edu.sa/\nSource dataset: GrantScout (Dulabx)
+URL:https://kgfp.kaust.edu.sa/
+END:VEVENT
+END:VCALENDAR
