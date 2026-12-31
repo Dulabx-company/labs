@@ -1,0 +1,29 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Dulabx Labs//Grant Calendar ICS//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Dulabx Grant Deadlines — Gulf
+NAME:Dulabx Grant Deadlines — Gulf
+BEGIN:VEVENT
+UID:kaust-kgfp@dulabx-labs
+DTSTAMP:20261231T201621Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:KAUST Global Fellowship Program (KGFP) — deadline
+DESCRIPTION:King Abdullah University of Science and Technology (KAUST)\nhtt
+ ps://kgfp.kaust.edu.sa/\nSource dataset: GrantScout (Dulabx)
+URL:https://kgfp.kaust.edu.sa/
+END:VEVENT
+BEGIN:VEVENT
+UID:uaerep-research-grant@dulabx-labs
+DTSTAMP:20261231T201621Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:UAEREP Research Grant — Rain Enhancement Science — deadline
+DESCRIPTION:National Centre of Meteorology (NCM)\nhttps://assets.ncm.gov.ae
+ /assets/uaerep-2026-solicitation-c7.pdf\nSource dataset: GrantScout (Dulab
+ x)
+URL:https://assets.ncm.gov.ae/assets/uaerep-2026-solicitation-c7.pdf
+END:VEVENT
+END:VCALENDAR
