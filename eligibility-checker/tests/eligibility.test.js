@@ -259,6 +259,28 @@ test('a live payload with no usable GCC grants keeps the bundled copy', async ()
   assert.match(booted.els.status.textContent, /showing the bundled copy/);
 });
 
+test('a malformed live payload (unparseable JSON) keeps the bundled copy', async () => {
+  const booted = boot(() => Promise.resolve({
+    ok: true,
+    status: 200,
+    json: () => Promise.reject(new SyntaxError('Unexpected token < in JSON')),
+  }));
+  await booted.api.ready;
+  assert.ok(booted.api.getData().length > 0, 'bundled copy stays when the feed is not JSON');
+  assert.match(booted.els.status.textContent, /showing the bundled copy/);
+});
+
+test('a live HTTP error (non-2xx) keeps the bundled copy', async () => {
+  const booted = boot(() => Promise.resolve({
+    ok: false,
+    status: 503,
+    json: () => Promise.reject(new Error('response body unavailable')),
+  }));
+  await booted.api.ready;
+  assert.ok(booted.api.getData().length > 0, 'bundled copy stays on HTTP errors');
+  assert.match(booted.els.status.textContent, /showing the bundled copy/);
+});
+
 test('picking controls syncs the hash live; hashchange reapplies a pasted link', async () => {
   const booted = boot(liveResponse(LIVE));
   await booted.api.ready;
@@ -318,6 +340,34 @@ test('a shared hash on first load applies before the results render', async () =
   assert.strictEqual(els.sector.value, 'fintech');
   assert.strictEqual(els.stage.value, 'startup');
   assert.match(els.count.textContent, /^1 matching programme\.$/);
+});
+
+test('normalizeItems rejects malformed grant objects and keeps valid ones', () => {
+  const { api } = boot(null);
+  const raw = [
+    null,
+    { title: 'Valid', funder: 'F', region: 'UAE', sectors: ['tech'], deadline: 'rolling', url: 'https://x.org', summary: '' },
+    { title: '', funder: 'F', region: 'UAE', sectors: ['tech'], deadline: 'rolling', url: 'https://x.org', summary: '' },
+    { funder: 'F', region: 'UAE', sectors: ['tech'], deadline: 'rolling', url: 'https://x.org', summary: '' },
+    { title: 'Valid2', funder: '', region: 'UAE', sectors: ['tech'], deadline: 'rolling', url: 'https://x.org', summary: '' },
+    { title: 'Valid3', funder: 'F', region: 'EU', sectors: ['tech'], deadline: 'rolling', url: 'https://x.org', summary: '' },
+    { title: 'Valid4', funder: 'F', region: 'UAE', sectors: ['tech'], deadline: '2000-01-01', url: 'https://x.org', summary: '' },
+    { title: 'Valid5', funder: 'F', region: 'UAE', sectors: ['tech'], deadline: 'bad-date', url: 'https://x.org', summary: '' },
+    { title: 'Valid6', funder: 'F', region: 'UAE', sectors: 'not-array', deadline: 'rolling', url: 'https://x.org', summary: '' },
+    { title: 'Valid7', funder: 'F', region: 'UAE', sectors: ['tech'], deadline: 'rolling', url: 'javascript:alert(1)', summary: '' },
+    { title: 'Valid8', funder: 'F', region: 'UAE', sectors: ['tech'], deadline: 'rolling', url: 123, summary: '' },
+    { title: 'Valid9', funder: 'F', region: 'UAE', sectors: ['tech'], deadline: 'rolling', url: 'https://x.org', summary: 123 },
+  ];
+  const out = api.normalizeItems(raw);
+  // Kept: Valid (full), Valid6 (sectors->[], url ok), Valid7 (unsafe url kept, safeHref at render), Valid8 (url->'123' kept, safeHref at render), Valid9 (summary->'123' kept)
+  assert.strictEqual(out.length, 5, '5 valid GCC grants survive normalization');
+  assert.strictEqual(out[0].title, 'Valid');
+  assert.strictEqual(out[1].title, 'Valid6');
+  assert.strictEqual(out[1].sectors.length, 0, 'non-array sectors become empty');
+  assert.strictEqual(out[2].title, 'Valid7');
+  assert.strictEqual(out[2].url, 'javascript:alert(1)', 'unsafe url kept in data, safeHref handles it at render');
+  assert.strictEqual(out[3].title, 'Valid8');
+  assert.strictEqual(out[4].title, 'Valid9');
 });
 
 test('printable one-page summary reflects the current selections', async () => {
