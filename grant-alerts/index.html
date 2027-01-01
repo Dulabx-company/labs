@@ -26,6 +26,11 @@ td a{color:var(--accent)}
 #ics-builder-region{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.45rem .6rem}
 #ics-builder-download{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.45rem .7rem;cursor:pointer}
 #ics-builder-download:hover{border-color:var(--accent)}
+#watchlist .watchlist-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.25rem 0}
+#watchlist-download{font:inherit;background:var(--surface);color:var(--text);border:1px solid #223;border-radius:6px;padding:.45rem .7rem;cursor:pointer}
+#watchlist-download:hover{border-color:var(--accent)}
+#watchlist-hint{color:var(--muted);font-size:.9rem}
+#watchlist-note{color:var(--muted);font-size:.85rem}
 #ics-builder-hint{color:var(--muted);font-size:.9rem;margin-top:.5rem}
 .badge{display:inline-block;padding:.1rem .45rem;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:.75rem;white-space:nowrap}
 #feed-links{border:1px solid #1a2133;border-radius:.5rem;padding:1rem;margin:.25rem 0 .75rem}
@@ -113,10 +118,12 @@ button:disabled{background:#666;cursor:not-allowed}
       calendar app at the file. A feed is published only while its region has
       grants closing in the window.</p>
       <!-- grant-alerts-feeds:begin -->
-  <p class="feed-links"><strong>Gulf</strong> — 1 grant closing 2026-12-29 to 2027-01-28: <a href="feeds/gulf.atom">Atom</a> · <a href="feeds/gulf.ics">ICS</a></p>
-  <p class="feed-links"><strong>EU</strong> — 75 grants closing 2026-12-29 to 2027-01-28: <a href="feeds/eu.atom">Atom</a> · <a href="feeds/eu.ics">ICS</a></p>
-  <p class="feed-links"><strong>Nordics</strong> — 24 grants closing 2026-12-29 to 2027-01-28: <a href="feeds/nordics.atom">Atom</a> · <a href="feeds/nordics.ics">ICS</a></p>
+  <p class="feed-links"><strong>Gulf</strong> — 1 grant closing 2027-01-01 to 2027-01-31: <a href="feeds/gulf.atom">Atom</a> · <a href="feeds/gulf.ics">ICS</a></p>
+  <p class="feed-links"><strong>EU</strong> — 74 grants closing 2027-01-01 to 2027-01-31: <a href="feeds/eu.atom">Atom</a> · <a href="feeds/eu.ics">ICS</a></p>
+  <p class="feed-links"><strong>Nordics</strong> — 23 grants closing 2027-01-01 to 2027-01-31: <a href="feeds/nordics.atom">Atom</a> · <a href="feeds/nordics.ics">ICS</a></p>
 <!-- grant-alerts-feeds:end -->
+
+
 
 
 
@@ -126,6 +133,25 @@ button:disabled{background:#666;cursor:not-allowed}
       <tbody id="rows"></tbody>
     </table>
     <p id="empty" hidden>No grants close in the next 30 days.</p>
+    <section id="watchlist" aria-labelledby="watchlist-title">
+      <h2 id="watchlist-title">Watchlist — new since your last visit</h2>
+      <p>Grants in the selected region that were not visible on your last live visit.
+      The comparison set is stored in this browser only (your first visit is the
+      baseline, everything visible since then counts as new) — nothing leaves the page.
+      The .ics download is built in your browser from the same ICS pipeline as the
+      calendar above.</p>
+      <div class="watchlist-bar">
+        <span id="watchlist-count" role="status"></span>
+        <button id="watchlist-download" type="button">Download watchlist (.ics)</button>
+        <span id="watchlist-hint"></span>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Deadline</th><th scope="col">Grant</th><th scope="col">Funder</th><th scope="col">Region</th></tr></thead>
+        <tbody id="watchlist-rows"></tbody>
+      </table>
+      <p id="watchlist-empty" hidden>No new grants since your last visit.</p>
+      <p id="watchlist-note" class="stats"></p>
+    </section>
     <div id="print-area" aria-hidden="true"></div>
   </section>
   <section id="subscribe">

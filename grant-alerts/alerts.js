@@ -35,12 +35,22 @@
 // a remove action, and prove no backend exists yet. Nothing is ever sent;
 // the page copy says reminders are not being sent until early access opens.
 // The address is rendered via textContent only.
+//
+// Per-region watchlist: localStorage also holds the first-visit date
+// (FIRST_VISIT_KEY) and the visible grant set of the last live visit
+// (WATCH_KEY: {at, regions, ids}). The watchlist lists the selected
+// region's grants new since that visit (everything when nothing is
+// recorded yet), stays empty with an honest message while the live feed
+// is unavailable, and exports to .ics through the same ICS pipeline as
+// the digest and the builder.
 
 var FEED_URL = 'https://dulabx-company.github.io/grantscout/grants.json';
 var CALENDAR_BASE = 'https://dulabx-company.github.io/labs/grant-calendar/';
 var WINDOW_DAYS = 30;
 var SUBSCRIBE_KEY = 'grant-alerts-email';
 var SUBSCRIBE_REGION_KEY = 'grant-alerts-region';
+var FIRST_VISIT_KEY = 'grant-alerts-first-visit';
+var WATCH_KEY = 'grant-alerts-watch';
 
 // Only absolute https:// URLs may become links. Whitespace, quotes or angle
 // brackets are rejected outright, as is any authority containing '@'
@@ -635,6 +645,238 @@ function downloadBuilderICS() {
   return true;
 }
 
+// --- Per-region watchlist (new since the last live visit) ------------------
+// Client-side only: localStorage holds the first-visit date (key
+// FIRST_VISIT_KEY, ISO date, write-once) and the visible grant set of the
+// last live visit (key WATCH_KEY: JSON {at, regions, ids} — the visible
+// region set and the grant ids that were on screen, plus the visit date).
+// The watchlist lists the selected region's grants whose ids were NOT
+// visible on the last recorded live visit; with no recorded visit yet,
+// everything visible is new (the first visit is the baseline). Only a
+// visit where the LIVE feed loaded records a set — the bundled fallback is
+// not live data, and comparing against it would be dishonest, so while the
+// feed is unavailable the watchlist shows that honestly instead of a fake
+// empty state (the digest's own #104 empty-state behaviour is untouched).
+// The ICS export reuses the digest/builder ICS pipeline (toICS + folding);
+// rows render via textContent only, and only safeHref-passing https urls
+// become links (rel=noopener), exactly like the digest.
+
+function watchStorage() {
+  try {
+    return (typeof localStorage !== 'undefined' && localStorage) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Guarded read: absent/malformed storage or JSON yields null ("nothing
+// recorded yet"), never a crash and never a half-trusted shape.
+function readWatchState() {
+  var store = watchStorage();
+  if (!store) return null;
+  var v;
+  try {
+    v = store.getItem(WATCH_KEY);
+  } catch (e) {
+    return null;
+  }
+  if (typeof v !== 'string' || !v) return null;
+  var s;
+  try {
+    s = JSON.parse(v);
+  } catch (e) {
+    return null;
+  }
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+  var ids = {};
+  if (Array.isArray(s.ids)) s.ids.forEach(function (id) { ids[String(id)] = true; });
+  var regions = Array.isArray(s.regions) ? s.regions.map(String) : [];
+  return { at: typeof s.at === 'string' ? s.at : '', regions: regions, ids: ids };
+}
+
+function writeWatchState(state) {
+  var store = watchStorage();
+  if (!store || !state) return false;
+  try {
+    store.setItem(WATCH_KEY, JSON.stringify(state));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// Record this visit's visible set (grant ids + the region set the dataset
+// carries) for the NEXT visit's comparison.
+function recordWatchVisit(items, regions) {
+  return writeWatchState({
+    at: todayStr(),
+    regions: (regions || []).map(String),
+    ids: (items || []).map(function (g) { return g.id; }),
+  });
+}
+
+// First-visit baseline: the stored ISO date, or today (persisted once).
+// Read-only storage or no storage degrades to today without persisting.
+function firstVisitDate() {
+  var store = watchStorage();
+  var v = '';
+  if (store) {
+    try { v = store.getItem(FIRST_VISIT_KEY) || ''; } catch (e) { v = ''; }
+  }
+  if (typeof v !== 'string' || !isISODate(v)) {
+    v = todayStr();
+    if (store) { try { store.setItem(FIRST_VISIT_KEY, v); } catch (e) { /* ignore */ } }
+  }
+  return v;
+}
+
+// Pure: the region's grants whose ids are absent from the last recorded
+// visit's visible set (lastSeen null = nothing recorded, all are new).
+function watchlistItems(items, region, lastSeen) {
+  var picked = filterByRegion(items || [], region);
+  if (!lastSeen) return picked.slice();
+  return picked.filter(function (g) { return !lastSeen.ids[g.id]; });
+}
+
+function watchlistSlug(region) {
+  return 'watchlist-' + regionSlug(region);
+}
+
+function getWatchlistItems() {
+  var resolved = resolvedRegion();
+  if (resolved === null) return null;
+  return watchlistItems(DATA, resolved, watchSeen);
+}
+
+function watchlistFileName(region) {
+  return 'grant-alerts-' + watchlistSlug(region) + '.ics';
+}
+
+// Download the selected region's watchlist, reusing the digest/builder ICS
+// pipeline (toICS + folding, https-only URL lines). Fail-closed: an
+// unknown region, or a not-yet-loaded live feed, downloads nothing.
+function downloadWatchlistICS() {
+  var resolved = resolvedRegion();
+  if (resolved === null || !liveFeedOk) return false;
+  if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return false;
+  var items = watchlistItems(DATA, resolved, watchSeen);
+  var blob = new Blob([toICS(items)], { type: 'text/calendar;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = watchlistFileName(resolved);
+  if (document.body && document.body.append) document.body.append(a);
+  a.click();
+  if (a.remove) a.remove();
+  if (URL.revokeObjectURL) URL.revokeObjectURL(a.href);
+  return true;
+}
+
+var watchSeen = readWatchState(); // last recorded live visit; fixed for this load
+var liveFeedOk = false;           // true only once the live feed has loaded
+var watchRows = document.getElementById('watchlist-rows');
+var watchCount = document.getElementById('watchlist-count');
+var watchEmpty = document.getElementById('watchlist-empty');
+var watchHint = document.getElementById('watchlist-hint');
+var watchDownload = document.getElementById('watchlist-download');
+var watchNote = document.getElementById('watchlist-note');
+
+function clearWatchRows() {
+  if (watchRows && watchRows.textContent !== undefined) watchRows.textContent = '';
+}
+
+function hideWatchDownload() {
+  if (watchDownload) watchDownload.hidden = true;
+}
+
+// Render the watchlist area for the current data + selected region.
+// Three honest states: unknown region (fail-closed, no rows), live feed not
+// loaded yet (waiting — never a fake empty state, and never the bundled
+// snapshot masquerading as live), and live (zero new grants is the honest
+// empty state, exactly like the digest's #104 zero-window state).
+function renderWatchlist() {
+  if (!watchCount && !watchRows && !watchDownload && !watchEmpty) return;
+  if (watchNote) {
+    watchNote.textContent = 'Compared against the grants visible on your last live visit ' +
+      '(first visit ' + firstVisitDate() + ', stored in this browser only — nothing leaves the page).';
+  }
+  var resolved = resolvedRegion();
+  if (resolved === null) {
+    clearWatchRows();
+    hideWatchDownload();
+    if (watchCount) watchCount.textContent = 'Unknown region "' + String(DESIRED_REGION) + '" — pick a region above.';
+    if (watchEmpty) {
+      watchEmpty.hidden = false;
+      watchEmpty.textContent = 'No watchlist for an unknown region.';
+    }
+    if (watchHint) watchHint.textContent = '';
+    return;
+  }
+  if (!liveFeedOk) {
+    clearWatchRows();
+    hideWatchDownload();
+    if (watchCount) watchCount.textContent = 'Watchlist waiting for the live feed.';
+    if (watchEmpty) {
+      watchEmpty.hidden = false;
+      watchEmpty.textContent = 'The live feed is unavailable right now, so the watchlist shows nothing (it compares live data only).';
+    }
+    if (watchHint) watchHint.textContent = '';
+    return;
+  }
+  var items = watchlistItems(DATA, resolved, watchSeen);
+  clearWatchRows();
+  items.forEach(function (g) {
+    var tr = document.createElement('tr');
+    var td1 = document.createElement('td');
+    td1.className = 'date';
+    td1.textContent = g.deadline;
+    var td2 = document.createElement('td');
+    var href = safeHref(g.url);
+    if (href) {
+      var a = document.createElement('a');
+      a.href = href;
+      a.textContent = g.title;
+      a.rel = 'noopener';
+      td2.append(a);
+    } else {
+      td2.textContent = g.title;
+    }
+    var td3 = document.createElement('td');
+    td3.textContent = g.funder;
+    var td4 = document.createElement('td');
+    td4.textContent = g.region;
+    tr.append(td1, td2, td3, td4);
+    watchRows.append(tr);
+  });
+  if (watchCount) {
+    watchCount.textContent = items.length + ' new grant' + (items.length === 1 ? '' : 's') +
+      ' since your last visit' + (resolved ? ' in ' + resolved : '') + '.';
+  }
+  if (watchEmpty) {
+    watchEmpty.hidden = items.length > 0;
+    if (items.length === 0) {
+      watchEmpty.textContent = 'No new grants since your last visit' +
+        (resolved ? ' in ' + resolved : '') + '.';
+    }
+  }
+  if (watchDownload) {
+    if (items.length === 0) {
+      watchDownload.hidden = true;
+      if (watchHint) watchHint.textContent = 'Nothing new to add to a calendar yet.';
+    } else {
+      watchDownload.hidden = false;
+      watchDownload.textContent = 'Download watchlist (.ics)';
+      if (watchHint) {
+        watchHint.textContent = items.length + ' grant' + (items.length === 1 ? '' : 's') +
+          ' — file ' + watchlistFileName(resolved) + '.';
+      }
+    }
+  }
+}
+
+if (watchDownload && watchDownload.addEventListener) {
+  watchDownload.addEventListener('click', downloadWatchlistICS);
+}
+
 function bundledData() {
   return window.ALERT_GRANTS || [];
 }
@@ -1067,6 +1309,7 @@ function render() {
       }
     }
   }
+  renderWatchlist();
 }
 
 // Fetch the live GrantScout feed. A failed fetch, an unusable shape or a
@@ -1087,6 +1330,12 @@ function loadLive() {
       var full = rawItems(raw);
       if (full && full.length) FULL_DATA = full;
       DATA = items;
+      // Live visit: record this visit's visible set (grant ids + the region
+      // set the dataset carries) for the next visit's watchlist
+      // comparison. The watchlist UI keeps comparing against the previous
+      // visit (watchSeen), so the record lands after the render decision.
+      liveFeedOk = true;
+      recordWatchVisit(DATA, distinctRegions(DATA));
       render();
       if (items.length === 0) {
         // Honest zero state: the live feed is reachable, the next
@@ -1106,6 +1355,10 @@ function loadLive() {
         console.warn('Live GrantScout feed unavailable, keeping bundled snapshot:', err && err.message);
       }
       if (hint) hint.textContent = 'Live GrantScout feed unavailable — showing the bundled snapshot.';
+      // The bundled snapshot is not live data: re-render so the watchlist
+      // area stays in its honest "waiting for the live feed" state.
+      liveFeedOk = false;
+      render();
       return DATA;
     });
 }
@@ -1146,6 +1399,8 @@ window.GrantAlerts = {
   WINDOW_DAYS: WINDOW_DAYS,
   SUBSCRIBE_KEY: SUBSCRIBE_KEY,
   SUBSCRIBE_REGION_KEY: SUBSCRIBE_REGION_KEY,
+  FIRST_VISIT_KEY: FIRST_VISIT_KEY,
+  WATCH_KEY: WATCH_KEY,
   CALENDAR_BASE: CALENDAR_BASE,
   isEmailLike: isEmailLike,
   storedEmail: storedEmail,
@@ -1155,6 +1410,17 @@ window.GrantAlerts = {
   handleSubscribeSubmit: handleSubscribeSubmit,
   handleSubscribeRemove: handleSubscribeRemove,
   refreshSubscribeUI: refreshSubscribeUI,
+  readWatchState: readWatchState,
+  writeWatchState: writeWatchState,
+  recordWatchVisit: recordWatchVisit,
+  firstVisitDate: firstVisitDate,
+  watchlistItems: watchlistItems,
+  watchlistSlug: watchlistSlug,
+  getWatchlistItems: getWatchlistItems,
+  watchlistFileName: watchlistFileName,
+  downloadWatchlistICS: downloadWatchlistICS,
+  renderWatchlist: renderWatchlist,
+  isLiveFeedOk: function () { return liveFeedOk; },
   safeHref: safeHref,
   isISODate: isISODate,
   digestItems: digestItems,
