@@ -1161,7 +1161,10 @@ test('watchlist: lists only grants new since the recorded visit, for the selecte
 
   api.setRegion('Gulf');
   assert.strictEqual(els['watchlist-rows'].children.length, 1);
-  assert.deepStrictEqual(api.getWatchlistItems().map((g) => g.id), ['gcc-2']);
+  // Spread into a native array: getWatchlistItems runs inside the vm realm,
+  // so its array carries a cross-realm Array.prototype and deepStrictEqual
+  // would reject it even when the ids are identical.
+  assert.deepStrictEqual([...api.getWatchlistItems().map((g) => g.id)], ['gcc-2']);
   assert.match(els['watchlist-count'].textContent, /^1 new grant since your last visit in Gulf\.$/);
   assert.match(els['watchlist-hint'].textContent, /grant-alerts-watchlist-gulf\.ics/);
 
@@ -1231,7 +1234,10 @@ test('watchlist pure helpers: comparison, guards, and the write-once first-visit
   const { api } = booted;
   const items = [{ id: 'a', region: 'EU' }, { id: 'b', region: 'GCC' }];
   assert.strictEqual(api.watchlistItems(items, '', null).length, 2, 'no recorded visit: everything is new');
-  assert.deepStrictEqual(api.watchlistItems(items, 'Gulf', { ids: { a: true }, regions: [], at: '' }).map((g) => g.id), ['b']);
+  // Spread into a native array: watchlistItems runs inside the vm realm,
+  // so its array carries a cross-realm Array.prototype and deepStrictEqual
+  // would reject it even when the ids are identical.
+  assert.deepStrictEqual([...api.watchlistItems(items, 'Gulf', { ids: { a: true }, regions: [], at: '' }).map((g) => g.id)], ['b']);
   assert.strictEqual(api.watchlistItems(items, 'EU', { ids: { a: true }, regions: [], at: '' }).length, 0, 'a seen EU grant is not new');
   assert.strictEqual(api.watchlistItems(items, 'Atlantis', null).length, 0, 'unknown region stays empty');
   assert.strictEqual(api.watchlistFileName(''), 'grant-alerts-watchlist-all.ics');
@@ -1241,7 +1247,12 @@ test('watchlist pure helpers: comparison, guards, and the write-once first-visit
   const bad = boot(null, { storage: { [WATCH_KEY]: '{not json' } });
   assert.strictEqual(bad.api.readWatchState(), null);
   const not = boot(null, { storage: { [WATCH_KEY]: '{"ids":"oops","regions":7}' } });
-  assert.deepStrictEqual(not.api.readWatchState(), { at: '', regions: [], ids: {} }, 'bad field types normalize, keys survive');
+  const state = not.api.readWatchState();
+  // readWatchState returns an object from the vm realm; compare properties
+  // individually to avoid cross-realm deepStrictEqual prototype issues.
+  assert.strictEqual(state.at, '');
+  assert.deepStrictEqual([...state.regions], []);
+  assert.strictEqual(JSON.stringify(state.ids), JSON.stringify({}));
 
   // The first-visit date is write-once; without any storage it degrades to
   // today without persisting.
