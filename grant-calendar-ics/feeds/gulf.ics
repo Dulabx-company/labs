@@ -7,7 +7,7 @@ X-WR-CALNAME:Dulabx Grant Deadlines — Gulf
 NAME:Dulabx Grant Deadlines — Gulf
 BEGIN:VEVENT
 UID:kaust-kgfp@dulabx-labs
-DTSTAMP:20261231T201621Z
+DTSTAMP:20270101T005152Z
 DTSTART;VALUE=DATE:20270115
 DTEND;VALUE=DATE:20270116
 SUMMARY:KAUST Global Fellowship Program (KGFP) — deadline
@@ -17,7 +17,7 @@ URL:https://kgfp.kaust.edu.sa/
 END:VEVENT
 BEGIN:VEVENT
 UID:uaerep-research-grant@dulabx-labs
-DTSTAMP:20261231T201621Z
+DTSTAMP:20270101T005152Z
 DTSTART;VALUE=DATE:20270312
 DTEND;VALUE=DATE:20270313
 SUMMARY:UAEREP Research Grant — Rain Enhancement Science — deadline
