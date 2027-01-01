@@ -3,16 +3,9 @@
   <id>urn:dulabx-labs:grant-alerts:nordics</id>
   <title>Dulabx Grant Alerts — Nordics (closing in the next 30 days)</title>
   <subtitle>Grants closing in the next 30 days in the Nordics region, from the GrantScout public dataset; confirm every date with the funder.</subtitle>
-  <updated>2026-12-29T01:08:45.976Z</updated>
+  <updated>2027-01-01T13:06:31.471Z</updated>
   <link rel="alternate" href="https://dulabx-company.github.io/labs/grant-alerts/?region=Nordics"/>
   <generator>Dulabx Labs grant-alerts</generator>
-  <entry>
-    <id>urn:dulabx-labs:grant-alerts:nordics:se-tillvaxtverket-regional-investment-2026</id>
-    <title>Regionalt investeringsstöd (Regional investment support)</title>
-    <link rel="alternate" href="https://tillvaxtverket.se/tillvaxtverket/sokfinansiering/utlysningar/fastautlysningar/regionaltinvesteringsstod.3519.html"/>
-    <updated>2026-12-31T00:00:00Z</updated>
-    <summary>Tillväxtverket (Swedish Agency for Economic and Regional Growth) — Sweden. Deadline 2026-12-31. Source dataset: GrantScout (Dulabx).</summary>
-  </entry>
   <entry>
     <id>urn:dulabx-labs:grant-alerts:nordics:dk-innofond-european-startup-scaleup-hubs-pilot</id>
     <title>European Startup and Scaleup Hubs Pilot</title>

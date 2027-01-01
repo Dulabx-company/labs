@@ -3,44 +3,9 @@
   <id>urn:dulabx-labs:grant-alerts:eu</id>
   <title>Dulabx Grant Alerts — EU (closing in the next 30 days)</title>
   <subtitle>Grants closing in the next 30 days in the EU region, from the GrantScout public dataset; confirm every date with the funder.</subtitle>
-  <updated>2026-12-29T01:08:45.976Z</updated>
+  <updated>2027-01-01T13:06:31.471Z</updated>
   <link rel="alternate" href="https://dulabx-company.github.io/labs/grant-alerts/?region=EU"/>
   <generator>Dulabx Labs grant-alerts</generator>
-  <entry>
-    <id>urn:dulabx-labs:grant-alerts:eu:eu-euratom-2021-adhoc-iba</id>
-    <title>Euratom-Adhoc-2021-2027</title>
-    <link rel="alternate" href="https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/competitive-calls-cs/43549596"/>
-    <updated>2026-12-31T00:00:00Z</updated>
-    <summary>European Commission — EU. Deadline 2026-12-31. Source dataset: GrantScout (Dulabx).</summary>
-  </entry>
-  <entry>
-    <id>urn:dulabx-labs:grant-alerts:eu:nl-rvo-innovation-credit</id>
-    <title>Innovation Credit (Innovatiekrediet)</title>
-    <link rel="alternate" href="https://english.rvo.nl/subsidies-financing/innovation-credit"/>
-    <updated>2026-12-31T00:00:00Z</updated>
-    <summary>Netherlands Enterprise Agency (RVO), Netherlands — EU. Deadline 2026-12-31. Source dataset: GrantScout (Dulabx).</summary>
-  </entry>
-  <entry>
-    <id>urn:dulabx-labs:grant-alerts:eu:eu-horizon-ju-cbe-2024-csa-01</id>
-    <title>New forms of cooperation in agriculture and the forest-based sector</title>
-    <link rel="alternate" href="https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/competitive-calls-cs/46908840"/>
-    <updated>2026-12-31T00:00:00Z</updated>
-    <summary>European Commission — EU. Deadline 2026-12-31. Source dataset: GrantScout (Dulabx).</summary>
-  </entry>
-  <entry>
-    <id>urn:dulabx-labs:grant-alerts:eu:nl-rvo-proof-of-concept-funding</id>
-    <title>Proof-of-concept Funding (VFF)</title>
-    <link rel="alternate" href="https://english.rvo.nl/subsidies-financing/proof-concept-funding"/>
-    <updated>2026-12-31T00:00:00Z</updated>
-    <summary>Netherlands Enterprise Agency (RVO), Netherlands — EU. Deadline 2026-12-31. Source dataset: GrantScout (Dulabx).</summary>
-  </entry>
-  <entry>
-    <id>urn:dulabx-labs:grant-alerts:eu:anr-srsei-2026</id>
-    <title>SRSEI 2026: Setting up European or International Scientific Networks (ANR)</title>
-    <link rel="alternate" href="https://anr.fr/en/call-for-proposals-details/call/setting-up-european-or-international-scientific-networks-srsei-2026/"/>
-    <updated>2026-12-31T00:00:00Z</updated>
-    <summary>French National Research Agency (ANR) — EU. Deadline 2026-12-31. Source dataset: GrantScout (Dulabx).</summary>
-  </entry>
   <entry>
     <id>urn:dulabx-labs:grant-alerts:eu:eu-horizon-cl4-2025-03-data-11</id>
     <title>Open Internet Stack: development of technological commons/open-source 3C building blocks (RIA)</title>
@@ -530,5 +495,33 @@
     <link rel="alternate" href="https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/EUBA-EFSA-2027-FIP-01"/>
     <updated>2027-01-28T00:00:00Z</updated>
     <summary>European Commission — EU. Deadline 2027-01-28. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:eu:eu-europeaid-185824-dd-act-ph</id>
+    <title>2026 Democracy and Human Rights Call for Proposals - Philippines</title>
+    <link rel="alternate" href="https://webgate.ec.europa.eu/prospect/external/publishedcalls.htm?callId=185824"/>
+    <updated>2027-01-29T00:00:00Z</updated>
+    <summary>European Commission — EU. Deadline 2027-01-29. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:eu:eu-horizon-miss-2024-ocean-iba</id>
+    <title>EU Public Infrastructure for the European Digital Twin Ocean, phase 2</title>
+    <link rel="alternate" href="https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/competitive-calls-cs/47374969"/>
+    <updated>2027-01-29T00:00:00Z</updated>
+    <summary>European Commission — EU. Deadline 2027-01-29. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:eu:eu-digital-eccc-2024-deploy-cyber-06-strengthencra</id>
+    <title>Strengthen Cybersecurity capacities of European SMEs in line with CRA requirements and obligations</title>
+    <link rel="alternate" href="https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/competitive-calls-cs/46695847"/>
+    <updated>2027-01-29T00:00:00Z</updated>
+    <summary>European Commission — EU. Deadline 2027-01-29. Source dataset: GrantScout (Dulabx).</summary>
+  </entry>
+  <entry>
+    <id>urn:dulabx-labs:grant-alerts:eu:eu-europeaid-187607-dd-act-uz</id>
+    <title>Support to Civil Society, Human Rights and Democracy in Uzbekistan 2026-2027</title>
+    <link rel="alternate" href="https://webgate.ec.europa.eu/prospect/publishedcalls.htm?callId=187607"/>
+    <updated>2027-01-29T00:00:00Z</updated>
+    <summary>European Commission — EU. Deadline 2027-01-29. Source dataset: GrantScout (Dulabx).</summary>
   </entry>
 </feed>

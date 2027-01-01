@@ -19,6 +19,11 @@
 //   - beta: region buckets match the grant-calendar (Gulf/EU/Nordics),
 //     unknown/empty regions fail closed (empty digest, no calendar link),
 //     and each row/region deep-links to the calendar's ?region= view.
+//   - the per-region watchlist: the localStorage FIRST_VISIT_KEY baseline +
+//     WATCH_KEY visible-set list the selected region's grants new since the
+//     last live visit, .ics export reuses the digest/builder pipeline, and
+//     the states stay honest (waiting on the live feed, zero-new, fail-
+//     closed on unknown region or unavailable feed);
 //   - the published per-region Atom + ICS alert feeds (scripts/build_feeds.js
 //     reusing the page's own pipeline): well-formed snapshots in feeds/ with
 //     a subscriber calendar name, at least one live call, https-only entry
@@ -36,6 +41,11 @@ const vm = require('node:vm');
 const feedsGen = require('../scripts/build_feeds.js');
 
 const here = __dirname;
+
+// Browser-local watchlist storage keys (mirror alerts.js): the visible-set
+// of the last recorded live visit. The first-visit key is asserted via
+// api.FIRST_VISIT_KEY where needed.
+const WATCH_KEY = 'grant-alerts-watch';
 
 function makeElement(tag) {
   const el = {
@@ -141,6 +151,8 @@ function boot(fetchImpl, opts) {
   ['rows', 'count', 'empty', 'hint', 'scope', 'region', 'calendar-link',
    'ics-download', 'ics-hint',
    'ics-builder-region', 'ics-builder-window', 'ics-builder-download', 'ics-builder-hint',
+   'watchlist-rows', 'watchlist-count', 'watchlist-empty', 'watchlist-hint',
+   'watchlist-download', 'watchlist-note',
    'subscribe-form', 'subscribe-email', 'subscribe-status', 'subscribe-remove',
    'copy-link', 'share-note', 'print-summary', 'print-area']
     .forEach((id) => {
@@ -1095,6 +1107,174 @@ test('index.html footer carries https early-access + per-project feedback CTA', 
   // Static HTML only: the CTA must not depend on (or alter) core logic.
   assert.ok(!/alerts\.js|grants\.js/.test(footer[1]),
     'footer CTA is plain markup, no script hooks');
+});
+
+// --- per-region watchlist (new since the last live visit) -------------------
+// localStorage holds the first-visit date (FIRST_VISIT_KEY) and the visible
+// grant set of the last live visit (WATCH_KEY). The watchlist lists the
+// selected region's grants new since that visit and exports them to .ics
+// through the same pipeline as the digest and the builder.
+
+test('watchlist: first visit (nothing recorded) treats every visible grant as new and records the visit', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  await booted.api.ready;
+  const { els, api } = booted;
+
+  assert.strictEqual(api.isLiveFeedOk(), true);
+  assert.strictEqual(els['watchlist-rows'].children.length, 10, 'nothing recorded yet: every visible grant is new');
+  assert.match(els['watchlist-count'].textContent, /^10 new grants since your last visit\.$/);
+  assert.strictEqual(els['watchlist-empty'].hidden, true);
+  assert.strictEqual(els['watchlist-download'].hidden, false);
+  assert.match(els['watchlist-hint'].textContent, /grant-alerts-watchlist-all\.ics/);
+
+  // The live visit recorded the visible set (ids + region set) and the
+  // first-visit baseline, browser-local only.
+  const recorded = JSON.parse(booted.storage._dump()[api.WATCH_KEY]);
+  assert.strictEqual(
+    JSON.stringify(recorded.ids.slice().sort()),
+    JSON.stringify(api.getData().map((g) => g.id).sort()),
+  );
+  assert.strictEqual(JSON.stringify(recorded.regions.slice().sort()),
+    JSON.stringify(api.distinctRegions(api.getData()).slice().sort()));
+  assert.match(booted.storage._dump()[api.FIRST_VISIT_KEY], /^\d{4}-\d{2}-\d{2}$/);
+
+  // The ICS export reuses the digest/builder pipeline: all 10 events,
+  // 75-octet folding, https-only URLs, per-scope file name.
+  els['watchlist-download'].fire('click');
+  assert.strictEqual(booted.lastNameRef(), 'grant-alerts-watchlist-all.ics');
+  const lines = unfold(booted.lastBlobRef()._parts.join(''));
+  assert.strictEqual(lines.filter((l) => l === 'BEGIN:VEVENT').length, 10);
+  assert.ok(lines.some((l) => l.startsWith('BEGIN:VCALENDAR')) && lines.some((l) => l.startsWith('END:VCALENDAR')));
+  assert.ok(lines.some((l) => l.startsWith('PRODID:-//Dulabx Labs//Grant Alerts//EN')));
+  assert.ok(lines.some((l) => l.startsWith('URL:https://ec.europa.eu/')));
+  assert.ok(!lines.some((l) => l.includes('evil.example')));
+  assert.ok(!lines.some((l) => l.startsWith('URL:javascript:')));
+});
+
+test('watchlist: lists only grants new since the recorded visit, for the selected region', async () => {
+  // A previous visit saw everything except gcc-2; selecting Gulf leaves
+  // exactly one new grant.
+  const seen = { at: shift(-2), regions: ['GCC', 'Kuwait', 'Saudi Arabia'], ids: ['kw-4', 'sa-6', 'gcc-9', 'in-0'] };
+  const booted = boot(liveResponse(LIVE), { storage: { [WATCH_KEY]: JSON.stringify(seen) } });
+  await booted.api.ready;
+  const { els, api } = booted;
+
+  api.setRegion('Gulf');
+  assert.strictEqual(els['watchlist-rows'].children.length, 1);
+  // Spread into a native array: getWatchlistItems runs inside the vm realm,
+  // so its array carries a cross-realm Array.prototype and deepStrictEqual
+  // would reject it even when the ids are identical.
+  assert.deepStrictEqual([...api.getWatchlistItems().map((g) => g.id)], ['gcc-2']);
+  assert.match(els['watchlist-count'].textContent, /^1 new grant since your last visit in Gulf\.$/);
+  assert.match(els['watchlist-hint'].textContent, /grant-alerts-watchlist-gulf\.ics/);
+
+  els['watchlist-download'].fire('click');
+  assert.strictEqual(booted.lastNameRef(), 'grant-alerts-watchlist-gulf.ics');
+  const lines = unfold(booted.lastBlobRef()._parts.join(''));
+  assert.strictEqual(lines.filter((l) => l === 'BEGIN:VEVENT').length, 1);
+  assert.ok(lines.some((l) => l.startsWith('SUMMARY:GCC grant due soon')));
+
+  // This visit's record replaces the stale one (the full live set).
+  const recorded = JSON.parse(booted.storage._dump()[WATCH_KEY]);
+  assert.ok(recorded.ids.includes('gcc-2'), 'the newly-seen grant is recorded for the next visit');
+  assert.strictEqual(recorded.at, shift(0), 'the visit is stamped with today');
+});
+
+test('watchlist: zero new grants shows the honest empty state, not a fake one', async () => {
+  // Previous visit saw every grant in the live feed: zero new.
+  const seen = {
+    at: shift(-1),
+    regions: ['Denmark', 'EU', 'GCC', 'Kuwait', 'Saudi Arabia'],
+    ids: LIVE.map((g) => g.id),
+  };
+  const booted = boot(liveResponse(LIVE), { storage: { [WATCH_KEY]: JSON.stringify(seen) } });
+  await booted.api.ready;
+  const { els } = booted;
+
+  assert.strictEqual(els['watchlist-rows'].children.length, 0);
+  assert.match(els['watchlist-count'].textContent, /^0 new grants since your last visit\.$/);
+  assert.strictEqual(els['watchlist-empty'].hidden, false);
+  assert.match(els['watchlist-empty'].textContent, /No new grants since your last visit/);
+  assert.ok(!/unavailable/i.test(els['watchlist-empty'].textContent),
+    'a reachable live feed with zero new grants is not "unavailable"');
+  assert.strictEqual(els['watchlist-download'].hidden, true, 'no download when there is nothing new');
+  assert.match(els['watchlist-hint'].textContent, /Nothing new to add to a calendar yet/);
+});
+
+test('watchlist: unavailable live feed shows the waiting state and disables the export', async () => {
+  const booted = boot('reject', { storage: {} });
+  await booted.api.ready;
+  const { els, api } = booted;
+
+  assert.strictEqual(api.isLiveFeedOk(), false);
+  assert.match(els['watchlist-count'].textContent, /waiting for the live feed/i);
+  assert.match(els['watchlist-empty'].textContent, /unavailable/i);
+  assert.strictEqual(els['watchlist-download'].hidden, true);
+  assert.strictEqual(api.downloadWatchlistICS(), false, 'no download while the live feed is unavailable');
+  assert.strictEqual(JSON.stringify(api.getWatchlistItems()), JSON.stringify(api.getData()),
+    'items are computable; only the live flag gates the UI and the export');
+  // The digest itself still shows the bundled snapshot (no #104 regression).
+  assert.match(els.hint.textContent, /bundled snapshot/);
+});
+
+test('watchlist fails closed on an unknown region (no rows, no download)', async () => {
+  const booted = boot(liveResponse(LIVE), { storage: {} });
+  await booted.api.ready;
+  const { els, api } = booted;
+
+  api.setRegion('Atlantis');
+  assert.strictEqual(api.getWatchlistItems(), null, 'unknown region fails closed');
+  assert.strictEqual(els['watchlist-download'].hidden, true);
+  assert.strictEqual(api.downloadWatchlistICS(), false, 'export is fail-closed on unknown region');
+  assert.match(els['watchlist-count'].textContent, /Unknown region "Atlantis"/);
+});
+
+test('watchlist pure helpers: comparison, guards, and the write-once first-visit baseline', async () => {
+  const booted = boot(null, { storage: {} });
+  const { api } = booted;
+  const items = [{ id: 'a', region: 'EU' }, { id: 'b', region: 'GCC' }];
+  assert.strictEqual(api.watchlistItems(items, '', null).length, 2, 'no recorded visit: everything is new');
+  // Spread into a native array: watchlistItems runs inside the vm realm,
+  // so its array carries a cross-realm Array.prototype and deepStrictEqual
+  // would reject it even when the ids are identical.
+  assert.deepStrictEqual([...api.watchlistItems(items, 'Gulf', { ids: { a: true }, regions: [], at: '' }).map((g) => g.id)], ['b']);
+  assert.strictEqual(api.watchlistItems(items, 'EU', { ids: { a: true }, regions: [], at: '' }).length, 0, 'a seen EU grant is not new');
+  assert.strictEqual(api.watchlistItems(items, 'Atlantis', null).length, 0, 'unknown region stays empty');
+  assert.strictEqual(api.watchlistFileName(''), 'grant-alerts-watchlist-all.ics');
+  assert.strictEqual(api.watchlistFileName('Gulf'), 'grant-alerts-watchlist-gulf.ics');
+
+  // A malformed stored state reads back as "nothing recorded", never crashes.
+  const bad = boot(null, { storage: { [WATCH_KEY]: '{not json' } });
+  assert.strictEqual(bad.api.readWatchState(), null);
+  const not = boot(null, { storage: { [WATCH_KEY]: '{"ids":"oops","regions":7}' } });
+  const state = not.api.readWatchState();
+  // readWatchState returns an object from the vm realm; compare properties
+  // individually to avoid cross-realm deepStrictEqual prototype issues.
+  assert.strictEqual(state.at, '');
+  assert.deepStrictEqual([...state.regions], []);
+  assert.strictEqual(JSON.stringify(state.ids), JSON.stringify({}));
+
+  // The first-visit date is write-once; without any storage it degrades to
+  // today without persisting.
+  const d = api.firstVisitDate();
+  assert.match(d, /^\d{4}-\d{2}-\d{2}$/);
+  assert.strictEqual(booted.storage._dump()[api.FIRST_VISIT_KEY], d, 'the baseline date is persisted');
+  assert.strictEqual(api.firstVisitDate(), d, 'first visit is write-once');
+  const bare = boot(null);
+  assert.match(bare.api.firstVisitDate(), /^\d{4}-\d{2}-\d{2}$/);
+  assert.strictEqual(bare.api.readWatchState(), null, 'no storage: nothing recorded, no crash');
+});
+
+test('index.html carries the watchlist section, its table and the .ics download control', () => {
+  const html = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  assert.match(html, /id="watchlist-rows"/, 'watchlist table body');
+  assert.match(html, /id="watchlist-count"/, 'watchlist status line');
+  assert.match(html, /id="watchlist-empty"/, 'watchlist empty state');
+  assert.match(html, /id="watchlist-hint"/, 'watchlist file hint');
+  assert.match(html, /id="watchlist-download"/, 'watchlist download control');
+  assert.match(html, /id="watchlist-note"/, 'watchlist provenance note');
+  assert.match(html, /Download watchlist \(\.ics\)/, 'the .ics download button');
+  assert.match(html, /new since your last visit/i, 'the "new since your last visit" copy');
 });
 
 // --- published per-region Atom + ICS alert feeds --------------------------
