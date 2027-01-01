@@ -75,6 +75,8 @@ button:disabled{background:#666;cursor:not-allowed}
       <span id="scope"></span>
       <label for="region">Region</label>
       <select id="region" name="region"><option value="">All regions</option></select>
+      <label for="window">Window</label>
+      <select id="window" name="window"><option value="30">30 days</option><option value="7">7 days</option></select>
       <a id="calendar-link" href="https://dulabx-company.github.io/labs/grant-calendar/">Open in Grant Deadline Calendar (all regions)</a>
       <span id="hint"></span>
     </div>
@@ -93,9 +95,9 @@ button:disabled{background:#666;cursor:not-allowed}
       <button id="ics-download" type="button">Download all regions calendar (.ics)</button>
       <span id="ics-hint" role="status"></span>
     </div>
-    <p id="ics-note">The download holds exactly the selected region's grants closing in the next
-    30 days, from the live GrantScout dataset — pick a region above first. A downloaded .ics
-    is a snapshot: re-download when the window passes, or subscribe to a standing per-region
+    <p id="ics-note">The download holds exactly the selected region's grants closing in the chosen
+    window (7 or 30 days), from the live GrantScout dataset — pick a region and window above first.
+    A downloaded .ics is a snapshot: re-download when the window passes, or subscribe to a standing per-region
     feed in the <a href="https://dulabx-company.github.io/labs/grant-calendar-ics/">Grant Deadline Calendar Feed</a>.</p>
     <section id="ics-builder" aria-labelledby="ics-builder-title">
       <h2 id="ics-builder-title">Build your own calendar file</h2>
@@ -122,6 +124,7 @@ button:disabled{background:#666;cursor:not-allowed}
   <p class="feed-links"><strong>EU</strong> — 74 grants closing 2027-01-01 to 2027-01-31: <a href="feeds/eu.atom">Atom</a> · <a href="feeds/eu.ics">ICS</a></p>
   <p class="feed-links"><strong>Nordics</strong> — 23 grants closing 2027-01-01 to 2027-01-31: <a href="feeds/nordics.atom">Atom</a> · <a href="feeds/nordics.ics">ICS</a></p>
 <!-- grant-alerts-feeds:end -->
+
 
 
 
