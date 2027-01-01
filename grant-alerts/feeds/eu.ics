@@ -7,7 +7,7 @@ X-WR-CALNAME:Dulabx Grant Alerts — EU
 NAME:Dulabx Grant Alerts — EU
 BEGIN:VEVENT
 UID:eu-horizon-cl4-2025-03-data-11@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270103
 DTEND;VALUE=DATE:20270104
 SUMMARY:Open Internet Stack: development of technological commons/open-sour
@@ -20,7 +20,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-eit-2025-kic-iba-f@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
 SUMMARY:EITFOOD Business Plan 2026 — deadline
@@ -32,7 +32,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-eie-2027-02-connect-01@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
 SUMMARY:European Startup and Scaleup Hubs pilot — deadline
@@ -44,7 +44,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-ucpm-2027-response-iba@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
 SUMMARY:UCPM response emergency actions — deadline
@@ -56,7 +56,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-eccc-2024-deploy-cyber-07-largeoper@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 SUMMARY:Preparedness Support and Mutual Assistance\, Targeting Larger Indus
@@ -69,7 +69,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-ed-2026-czechia-fpa@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:Selection of partners to carry out EUROPE DIRECT activities in CZEC
@@ -82,7 +82,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-pppa-sport-2026-emergency-youth@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:Sport Supports - emergency sport actions for youth — deadline
@@ -94,7 +94,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-cl4-2024-human-03-04@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270109
 SUMMARY:Facilitate the engagement in global ICT standardisation development
@@ -107,7 +107,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-cl2-2025-03-heritage-01@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Co-funded European partnership for Resilient Cultural Heritage — 
@@ -120,7 +120,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-edf-2025-da-si-ground-damm@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Drone-based affordable mass munitions — deadline
@@ -132,7 +132,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-europeaid-187968-dd-act-me@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Support to the regulation of the financial services — deadline
@@ -144,7 +144,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-europeaid-187909-dd-act-cg@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270111
 DTEND;VALUE=DATE:20270112
 SUMMARY:Une société civile engagée pour des villes résilientes et inclu
@@ -156,7 +156,7 @@ URL:https://webgate.ec.europa.eu/prospect/publishedcalls.htm?callId=187909
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-erc-2027-cog@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270112
 DTEND;VALUE=DATE:20270113
 SUMMARY:ERC Consolidator Grant — deadline
@@ -168,7 +168,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:erc-consolidator-grant-2026@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270112
 DTEND;VALUE=DATE:20270113
 SUMMARY:ERC Consolidator Grant 2026–2027 — deadline
@@ -178,7 +178,7 @@ URL:https://erc.europa.eu/apply-grant/consolidator-grant
 END:VEVENT
 BEGIN:VEVENT
 UID:ukri-compute-roadmap-community-centres@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270112
 DTEND;VALUE=DATE:20270113
 SUMMARY:UK Compute Roadmap — Community Centres of Excellence — deadline
@@ -190,7 +190,7 @@ URL:https://www.ukri.org/opportunity/uk-compute-roadmap-community-centres-o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-miss-2026-07-cross-04@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270113
 DTEND;VALUE=DATE:20270114
 SUMMARY:Demonstrating place-based experimentation and innovation spaces as 
@@ -203,7 +203,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-eit-2025-kic-iba-h@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270113
 DTEND;VALUE=DATE:20270114
 SUMMARY:EITHEALTH Business Plan 2026 — deadline
@@ -215,7 +215,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-cl6-2023-farm2fork-01-9@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270113
 DTEND;VALUE=DATE:20270114
 SUMMARY:European partnership on sustainable food systems for people\, plane
@@ -228,7 +228,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-eit-2025-kic-iba-hei@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270113
 DTEND;VALUE=DATE:20270114
 SUMMARY:Higher Education Initiative Business Plan 2026 — deadline
@@ -240,7 +240,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-imreg-2026-infome@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270113
 DTEND;VALUE=DATE:20270114
 SUMMARY:Information measures for the EU Cohesion policy for 2026 — deadli
@@ -253,7 +253,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-nature-2027-02-01@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Assessing direct and indirect drivers of biodiversity decline of in
@@ -266,7 +266,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-nature-2027-01-02@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Better understanding\, anticipating and addressing the biod
@@ -280,7 +280,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-eccc-2027-deploy-cyber-11-coordprep@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Coordinated preparedness testing and other preparedness actions —
@@ -293,7 +293,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-nature-2027-02-05@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Cost-effective biodiversity monitoring for EU policies — deadline
@@ -305,7 +305,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-eccc-2027-deploy-cyber-11-cyberai@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Cybersecure tools\, technologies and services relying on AI — dea
@@ -318,7 +318,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-eccc-2027-deploy-cyber-11-dualuse@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Dual-use technologies — deadline
@@ -330,7 +330,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-eccc-2027-deploy-cyber-11-ncc@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Enhancing the NCC Network — deadline
@@ -342,7 +342,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-hlth-2022-disease-03-01@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:European partnership fostering a European Research Area (ERA) for h
@@ -355,7 +355,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-nature-2027-02-04@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Innovative solutions to fight wildlife trafficking and to reduce in
@@ -368,7 +368,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-crea-media-2027-innovbusmod@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Innovative tools and business models — deadline
@@ -380,7 +380,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:dfg-jst-2026-energy@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:JST-DFG 2026: Japan-Germany joint call on next-generation energy te
@@ -393,7 +393,7 @@ URL:https://www.dfg.de/de/aktuelles/neuigkeiten-themen/info-wissenschaft/20
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-nature-2027-02-02@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Living labs co-creating solutions for the restoration of ecosystems
@@ -407,7 +407,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-nature-2027-02-03@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Networking to scale up living labs for nature restoration solutions
@@ -420,7 +420,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-cl4-2024-data-01-03@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Piloting emerging Smart IoT Platforms and decentralized intelligenc
@@ -433,7 +433,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-eccc-2027-deploy-cyber-11-regcabh@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Regional Cable Hubs — deadline
@@ -445,7 +445,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-eccc-2027-deploy-cyber-11-ai4sme@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Strengthening cybersecurity capacities of European SMEs  with cyber
@@ -458,7 +458,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-eccc-2027-deploy-cyber-11-euleg@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Strengthening EU cybersecurity capacities & capabilities in line wi
@@ -471,7 +471,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-nature-2027-01-03@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Systemic approaches to accelerate transformative change for biodive
@@ -484,7 +484,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-nature-2027-01-01@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270114
 DTEND;VALUE=DATE:20270115
 SUMMARY:Understanding the nature and the extent of the effects of PFAS on b
@@ -497,7 +497,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-europeaid-187670-dd-act-multi@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270115
 DTEND;VALUE=DATE:20270116
 SUMMARY:Cross-border Programme North Macedonia - Albania under the Instrume
@@ -508,7 +508,7 @@ URL:https://webgate.ec.europa.eu/prospect/publishedcalls.htm?callId=187670
 END:VEVENT
 BEGIN:VEVENT
 UID:innovate-uk-icure-exploit-2027-2029@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270115
 DTEND;VALUE=DATE:20270116
 SUMMARY:ICURe Exploit 2027–2029 — deadline
@@ -518,7 +518,7 @@ URL:https://www.ukri.org/opportunity/icure-exploit-2027-to-2029/
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-eit-2025-kic-iba-inbc@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270118
 DTEND;VALUE=DATE:20270119
 SUMMARY:Cross KIC EIT Innovation & Business Creation Business Plan 2026 —
@@ -531,7 +531,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-i3-2024-inv2a@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270118
 DTEND;VALUE=DATE:20270119
 SUMMARY:Interregional Innovation Investments Strand 2a — deadline
@@ -543,7 +543,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-cl4-2024-resilience-01-41@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
 SUMMARY:'Innovate to transform' support for SME's sustainability transition
@@ -556,7 +556,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-eu4h-2027-sante-og@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
 SUMMARY:Call for proposals for operating grants in 2027 to non-governmental
@@ -571,7 +571,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-erasmus-sport-2027-lssncese@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
 SUMMARY:Large scale not-for-profit European sport event — deadline
@@ -583,7 +583,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-erasmus-sport-2027-sncese@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
 SUMMARY:Not-for-profit European sport events — deadline
@@ -595,7 +595,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:nl-rvo-techbridge-germany-battery-2026@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
 SUMMARY:TechBridge Germany Call 2026: Next-Generation Battery Technologies 
@@ -608,7 +608,7 @@ URL:https://english.rvo.nl/subsidies-financing/techbridge/germany-call-2026
 END:VEVENT
 BEGIN:VEVENT
 UID:innovate-uk-ai-hardware-energy-efficiency-strand2@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270120
 DTEND;VALUE=DATE:20270121
 SUMMARY:AI Hardware: Increasing Energy Efficiency — Strand 2 — deadline
@@ -619,7 +619,7 @@ URL:https://www.ukri.org/opportunity/ai-hardware-increasing-energy-efficien
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-smp-cosme-2026-eujapan-iba@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270120
 DTEND;VALUE=DATE:20270121
 SUMMARY:EU-Japan Centre for Industrial Cooperation — deadline
@@ -631,7 +631,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-hlth-2023-care-08-01@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270120
 DTEND;VALUE=DATE:20270121
 SUMMARY:European Partnership on Personalised Medicine — deadline
@@ -644,7 +644,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:innovate-uk-increasing-energy-efficiency-of-ai-systems-strand-one@dulab
  x-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270120
 DTEND;VALUE=DATE:20270121
 SUMMARY:Increasing energy efficiency of AI systems strand one — deadline
@@ -655,7 +655,7 @@ URL:https://www.ukri.org/opportunity/increasing-energy-efficiency-of-ai-sys
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-crea-cross-2027-medialiteracy@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270120
 DTEND;VALUE=DATE:20270121
 SUMMARY:NEWS - Media Literacy — deadline
@@ -667,7 +667,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-europeaid-187805-id-act-ma@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270120
 DTEND;VALUE=DATE:20270121
 SUMMARY:Strengthening Bank Al Maghrib capacities  in payment systems securi
@@ -681,7 +681,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-eurohpc-ju-2023-sme-01-01@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270120
 DTEND;VALUE=DATE:20270121
 SUMMARY:Supporting competitiveness and innovation potential of SMEs — dea
@@ -694,7 +694,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-crea-media-2027-filmove@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270121
 DTEND;VALUE=DATE:20270122
 SUMMARY:Films on the Move — deadline
@@ -706,7 +706,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-imcap-2027-infome@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270121
 DTEND;VALUE=DATE:20270122
 SUMMARY:Support for information measures relating to the common agricultura
@@ -719,7 +719,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-cl6-2024-governance-01-7@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270125
 DTEND;VALUE=DATE:20270126
 SUMMARY:Enhancing working conditions and strengthening the work force throu
@@ -733,7 +733,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:nl-rvo-innovation-impact-challenge-qdnl@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270125
 DTEND;VALUE=DATE:20270126
 SUMMARY:Innovation Impact Challenge QDNL — deadline
@@ -745,7 +745,7 @@ URL:https://english.rvo.nl/subsidies-financing/innovation-impact-challenge/
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-2024-cloud-data-ai-07-digitaltwin@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270125
 DTEND;VALUE=DATE:20270126
 SUMMARY:Towards networked Local Digital Twins in the EU — deadline
@@ -757,7 +757,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-europeaid-188187-dd-act-dz@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270126
 DTEND;VALUE=DATE:20270127
 SUMMARY:Appui au renforcement du dispositif d’accompagnement des microent
@@ -771,7 +771,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-cl2-2024-heritage-eccch-01-05@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270127
 DTEND;VALUE=DATE:20270128
 SUMMARY:A European Collaborative Cloud for Cultural Heritage – Innovative
@@ -785,7 +785,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-crea-cult-2027-lit@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270127
 DTEND;VALUE=DATE:20270128
 SUMMARY:Circulation of European literary works — deadline
@@ -797,7 +797,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-cl4-2024-digital-emerging-01-04@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270127
 DTEND;VALUE=DATE:20270128
 SUMMARY:Industrial leadership in AI\, Data and Robotics boosting competitiv
@@ -813,7 +813,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:innovate-uk-knowledge-transfer-partnership-2026-2027-round-4@dulabx-lab
  s
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270127
 DTEND;VALUE=DATE:20270128
 SUMMARY:Knowledge Transfer Partnership: 2026 to 2027 round 4 — deadline
@@ -824,7 +824,7 @@ URL:https://www.ukri.org/opportunity/knowledge-transfer-partnership-2026-to
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-crea-cross-2027-mfp@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270127
 DTEND;VALUE=DATE:20270128
 SUMMARY:NEWS - Media Freedom Rapid Response Mechanism — deadline
@@ -836,7 +836,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-bridging-2027-02-05@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
 SUMMARY:Advancing promising results from Pillar II collaborative research t
@@ -849,7 +849,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-eit-2025-kic-iba-um@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
 SUMMARY:EITURBANMOBILITY Business Plan 2026 — deadline
@@ -861,7 +861,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-ju-eurohpc-2026-qml-07-01@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
 SUMMARY:Quantum Machine Learning — deadline
@@ -873,7 +873,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-euba-efsa-2027-fip-01@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
 SUMMARY:Support to the re-evaluation of approved food additives under Regul
@@ -886,7 +886,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-europeaid-185824-dd-act-ph@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270129
 DTEND;VALUE=DATE:20270130
 SUMMARY:2026 Democracy and Human Rights Call for Proposals - Philippines 
@@ -898,7 +898,7 @@ URL:https://webgate.ec.europa.eu/prospect/external/publishedcalls.htm?callI
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-horizon-miss-2024-ocean-iba@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270129
 DTEND;VALUE=DATE:20270130
 SUMMARY:EU Public Infrastructure for the European Digital Twin Ocean\, phas
@@ -911,7 +911,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-digital-eccc-2024-deploy-cyber-06-strengthencra@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270129
 DTEND;VALUE=DATE:20270130
 SUMMARY:Strengthen Cybersecurity capacities of European SMEs in line with C
@@ -924,7 +924,7 @@ URL:https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/o
 END:VEVENT
 BEGIN:VEVENT
 UID:eu-europeaid-187607-dd-act-uz@dulabx-labs
-DTSTAMP:20270101T041511Z
+DTSTAMP:20270101T063508Z
 DTSTART;VALUE=DATE:20270129
 DTEND;VALUE=DATE:20270130
 SUMMARY:Support to Civil Society\, Human Rights and Democracy in Uzbekistan
