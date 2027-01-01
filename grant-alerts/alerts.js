@@ -47,6 +47,7 @@
 var FEED_URL = 'https://dulabx-company.github.io/grantscout/grants.json';
 var CALENDAR_BASE = 'https://dulabx-company.github.io/labs/grant-calendar/';
 var WINDOW_DAYS = 30;
+var WINDOW_OPTIONS = [7, 30];
 var SUBSCRIBE_KEY = 'grant-alerts-email';
 var SUBSCRIBE_REGION_KEY = 'grant-alerts-region';
 var FIRST_VISIT_KEY = 'grant-alerts-first-visit';
@@ -342,6 +343,25 @@ function regionFromUrl() {
   return '';
 }
 
+function windowFromUrl() {
+  // Hash wins per field over the legacy ?window= query param.
+  var fromHash = hashState();
+  if (fromHash && fromHash.window) return fromHash.window;
+  try {
+    if (typeof window !== 'undefined' && window.location && window.location.search) {
+      var v = new URLSearchParams(window.location.search).get('window');
+      if (v !== null && v !== undefined) return String(v);
+    }
+  } catch (e) { /* malformed search string: treat as no window */ }
+  return '30';
+}
+
+function cleanHashWindow(v) {
+  var s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  var n = parseInt(s, 10);
+  return (WINDOW_OPTIONS.indexOf(n) !== -1) ? String(n) : '30';
+}
+
 // --- Shareable URL-hash state (#region=<bucket>) ---------------------------
 // Parity with grant-proposal-outline (labs PR80-83) and eu-partner-shortlist:
 // the current setup rides live in the hash, so copying the address bar at
@@ -373,8 +393,11 @@ function hashState(hash) {
   } catch (e) {
     return null;
   }
-  if (!p.has('region')) return null;
-  return { region: p.get('region') || '' };
+  if (!p.has('region') && !p.has('window')) return null;
+  var state = { region: p.get('region') || '' };
+  var window = p.get('window');
+  if (window && window !== '30') state.window = window; // only include non-default window
+  return state;
 }
 
 // Bounds for the hash value: a region name is short text. Trimmed, control
@@ -388,16 +411,20 @@ function cleanHashRegion(v) {
 function encodeHashState(state) {
   var st = state || {};
   var region = cleanHashRegion(st.region);
-  if (!region) return '';
+  var window = cleanHashWindow(st.window);
+  var params = {};
+  if (region) params.region = region;
+  if (window && window !== '30') params.window = window; // 30 is default, omit for cleaner URLs
+  if (!region && !params.window) return '';
   try {
-    return '#' + new URLSearchParams({ region: region }).toString();
+    return '#' + new URLSearchParams(params).toString();
   } catch (e) {
     return '';
   }
 }
 
 function currentHashState() {
-  return { region: cleanHashRegion(DESIRED_REGION) };
+  return { region: cleanHashRegion(DESIRED_REGION), window: cleanHashWindow(DESIRED_WINDOW) };
 }
 
 function setHashState(state) {
@@ -410,8 +437,11 @@ function setHashState(state) {
         ? loc.pathname
         : '/labs/grant-alerts/';
       // Both shapes ride live (hash is the shareable link; the legacy
-      // ?region= query keeps syncing too, so published links keep working).
-      var query = DESIRED_REGION ? '?region=' + encodeURIComponent(DESIRED_REGION) : '';
+      // ?region= and ?window= queries keep syncing too, so published links keep working).
+      var queryParts = [];
+      if (DESIRED_REGION) queryParts.push('region=' + encodeURIComponent(DESIRED_REGION));
+      if (DESIRED_WINDOW && DESIRED_WINDOW !== '30') queryParts.push('window=' + encodeURIComponent(DESIRED_WINDOW));
+      var query = queryParts.length ? '?' + queryParts.join('&') : '';
       window.history.replaceState(window.history.state || null, '', path + query + hash);
       return true;
     }
@@ -1122,10 +1152,12 @@ var empty = document.getElementById('empty');
 var hint = document.getElementById('hint');
 var scope = document.getElementById('scope');
 var regionSelect = document.getElementById('region');
+var windowSelect = document.getElementById('window');
 var calendarLink = document.getElementById('calendar-link');
 var icsDownload = document.getElementById('ics-download');
 var icsHint = document.getElementById('ics-hint');
 var DESIRED_REGION = regionFromUrl();
+var DESIRED_WINDOW = windowFromUrl();
 var activeRegion = '';
 var builderRegionSelect = document.getElementById('ics-builder-region');
 var builderWindowInput = document.getElementById('ics-builder-window');
@@ -1134,6 +1166,11 @@ var builderHint = document.getElementById('ics-builder-hint');
 
 function resolvedRegion() {
   return resolveRegionParam(DESIRED_REGION, distinctRegions(DATA));
+}
+
+function resolvedWindow() {
+  var n = parseInt(DESIRED_WINDOW, 10);
+  return (WINDOW_OPTIONS.indexOf(n) !== -1) ? n : 30;
 }
 
 function visibleItems() {
@@ -1171,6 +1208,34 @@ function syncRegionOptions() {
       render();
     });
     regionSelect._listenersAttached = true;
+  }
+}
+
+function syncWindowOptions() {
+  if (!windowSelect) return;
+  var current = resolvedWindow();
+  // Rebuild options with textContent only (never innerHTML).
+  if (windowSelect.replaceChildren) windowSelect.replaceChildren();
+  else windowSelect.textContent = '';
+  WINDOW_OPTIONS.forEach(function (w) {
+    var opt = document.createElement('option');
+    opt.value = String(w);
+    opt.textContent = w + ' days';
+    windowSelect.append(opt);
+  });
+  windowSelect.value = String(current);
+  if (windowSelect._listenersAttached !== true && windowSelect.addEventListener) {
+    windowSelect.addEventListener('change', function () {
+      DESIRED_WINDOW = windowSelect.value || '30';
+      WINDOW_DAYS = resolvedWindow(); // update the global used by digestItems
+      try {
+        syncHashState();
+      } catch (e) { /* URL sync is best-effort */ }
+      // Re-filter DATA for the new window from FULL_DATA
+      DATA = digestItems(FULL_DATA) || [];
+      render();
+    });
+    windowSelect._listenersAttached = true;
   }
 }
 
@@ -1226,10 +1291,16 @@ function syncBuilderOptions() {
 function render() {
   var items = visibleItems();
   syncRegionOptions();
+  syncWindowOptions();
   syncBuilderOptions();
   var regionNow = resolvedRegion();
+  var windowNow = resolvedWindow();
   activeRegion = regionNow;
   var invalid = regionNow === null;
+  // Update the scope text for the current window
+  if (scope) {
+    scope.textContent = 'Grants closing between ' + todayStr() + ' and ' + addDays(todayStr(), windowNow) + ', soonest first.';
+  }
   rowsBody.textContent = '';
   items.forEach(function (g) {
     var tr = document.createElement('tr');
@@ -1269,17 +1340,17 @@ function render() {
     count.textContent = 'Unknown region "' + String(DESIRED_REGION) + '" — pick a region below.';
   } else {
     count.textContent = items.length + ' grant' + (items.length === 1 ? '' : 's') +
-      ' closing in the next ' + WINDOW_DAYS + ' days' +
+      ' closing in the next ' + windowNow + ' days' +
       (regionNow ? ' in ' + regionNow : '');
   }
   empty.hidden = items.length > 0;
   if (empty.textContent) {
     if (invalid) {
-      empty.textContent = 'No grants in the selected region close in the next ' + WINDOW_DAYS + ' days.';
+      empty.textContent = 'No grants in the selected region close in the next ' + windowNow + ' days.';
     } else {
       empty.textContent = regionNow
-        ? 'No grants in ' + regionNow + ' close in the next ' + WINDOW_DAYS + ' days.'
-        : 'No grants close in the next ' + WINDOW_DAYS + ' days.';
+        ? 'No grants in ' + regionNow + ' close in the next ' + windowNow + ' days.'
+        : 'No grants close in the next ' + windowNow + ' days.';
     }
   }
   if (calendarLink) {
@@ -1304,7 +1375,7 @@ function render() {
       icsDownload.textContent = 'Download ' + (regionNow || 'all regions') + ' calendar (.ics)';
       if (icsHint) {
         icsHint.textContent = items.length + ' grant deadline' + (items.length === 1 ? '' : 's') +
-          ' closing in the next ' + WINDOW_DAYS + ' days' + (regionNow ? ' in ' + regionNow : '') +
+          ' closing in the next ' + windowNow + ' days' + (regionNow ? ' in ' + regionNow : '') +
           ' — file grant-alerts-' + feedSlug(regionNow) + '.ics.';
       }
     }
@@ -1361,10 +1432,6 @@ function loadLive() {
       render();
       return DATA;
     });
-}
-
-if (scope) {
-  scope.textContent = 'Grants closing between ' + todayStr() + ' and ' + addDays(todayStr(), WINDOW_DAYS) + ', soonest first.';
 }
 refreshSubscribeUI();
 if (icsDownload && icsDownload.addEventListener) {
